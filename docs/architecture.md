@@ -1,0 +1,83 @@
+# Architecture
+
+## Scope and status
+
+AegisAI is a modular monolith with a dedicated worker planned for background work.
+P1-01 implements application settings and the HTTP liveness endpoint only.
+All domain modules, the worker runtime and external integrations shown below
+are planned. The product is a reusable agent harness.
+
+## High-level design
+
+```mermaid
+flowchart TD
+    Client[Local HTTP client] --> API[apps.api: implemented composition root]
+    API --> Health[GET /health: implemented liveness]
+    API --> Config[aegis.core: implemented settings]
+    API -. future wiring .-> Harness[aegis.harness: planned]
+    Worker[apps.worker: planned composition root] -. future wiring .-> Harness
+    Worker -. future configuration .-> Config
+    Harness -.-> LLM[aegis.llm: planned]
+    Harness -.-> Prompts[aegis.prompts: planned]
+    Harness -.-> RAG[aegis.rag: planned]
+    Harness -.-> MCP[aegis.mcp: planned]
+    Harness -.-> Sandbox[aegis.sandbox: planned]
+    Harness -.-> Security[aegis.security: planned]
+    Harness -.-> Gateway[aegis.gateway: planned]
+    Harness -.-> Evaluation[aegis.evaluation: planned]
+    MCP -. controlled tools or APIs, future .-> BNPL[External BNPL_BIG_DATA]
+```
+
+Solid arrows represent current behavior; dotted arrows represent intended future
+composition, not existing imports or integrations. No broker or task transport has
+been selected. P1-01 does not create connections at startup or import time.
+
+## Module responsibilities
+
+| Location | Responsibility | Current state |
+| --- | --- | --- |
+| `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
+| `apps/worker` | Background application composition and lifecycle | Package marker only |
+| `aegis/core` | Shared framework-independent settings and future contracts | Typed settings |
+| `aegis/llm` | Model access and provider-independent contracts | Planned |
+| `aegis/prompts` | Prompt management and versioning | Planned |
+| `aegis/rag` | Retrieval and context assembly | Planned |
+| `aegis/mcp` | Controlled tool integration boundary | Planned |
+| `aegis/sandbox` | Isolated execution boundary | Planned |
+| `aegis/security` | Authorization and policy decisions | Planned |
+| `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
+| `aegis/evaluation` | Quality, safety and cost evaluation | Planned |
+| `aegis/harness` | Reusable agent orchestration | Planned |
+| `evals/datasets`, `evals/configs` | Future versioned evaluation inputs | Empty placeholders |
+| `fixtures` | Future nonsecret test inputs | Empty placeholder |
+| `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
+
+## Dependency rules
+
+1. `aegis` must not import `apps`, FastAPI, Uvicorn or concrete external
+   infrastructure implementations. Pydantic and pydantic-settings are permitted
+   validation/configuration dependencies; the core is independent of the web framework.
+2. `apps` may import `aegis` and infrastructure adapters to assemble applications.
+   API and worker composition roots must not depend on each other.
+3. Future module interactions must use explicit typed contracts and dependency
+   injection. Keep transport and provider details outside core business logic.
+4. Do not implement speculative interfaces or empty service classes. Define
+   contracts when a requested module has concrete requirements.
+5. BNPL_BIG_DATA is external. Integrate only through controlled MCP tools or APIs
+   in later phases, without importing its implementation or connecting to its database.
+6. Future execution and tool access must respect authorization and security
+   policies. This task contains no such execution paths or policy enforcement.
+
+## Current application lifecycle
+
+`Settings` validates constructor/environment/dotenv values without contacting
+services. `create_app(settings)` accepts an explicit settings instance for tests
+and composition; without one it loads fresh settings. A module-level ASGI `app`
+supports Uvicorn. Each factory instance owns its settings without a global cache.
+`GET /health` returns a typed liveness response whose service and version come from
+that configuration. It makes no readiness claims.
+
+The distribution explicitly includes `aegis` and `apps`. Python 3.12 and
+`uv.lock` define the development dependency environment. Tests isolate process
+configuration and local files and need no external services. Ruff, strict mypy
+and pytest run in CI. See [ADR 0001](adr/0001-architecture.md) for trade-offs.

@@ -1,0 +1,26 @@
+"""Validated application configuration without application-framework dependencies."""
+
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Load settings from constructor values, environment variables, then .env."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="forbid",
+        str_strip_whitespace=True,
+        frozen=True,
+    )
+
+    app_name: str = Field(default="aegis-ai", min_length=1)
+    app_version: str = Field(default="0.1.0", min_length=1)
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    api_host: str = Field(default="127.0.0.1", min_length=1, pattern=r"^\S+$")
+    api_port: int = Field(default=8000, ge=1, le=65535)
