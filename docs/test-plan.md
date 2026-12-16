@@ -11,7 +11,8 @@ T01–T08 và AT-01–AT-12 giữ nguyên từ nguồn; ID case dưới đây do
 validation contracts/typed errors và FND-02 ở lớp kiểm tra import tĩnh. Phần bảo vệ
 error payload trong FND-03 được unit test; API/log/audit redaction vẫn chưa triển khai.
 P1-03 bổ sung provider contract tests cho fake và OpenAI SDK qua MockTransport,
-phủ một phần LLM-01/02/03/06. Chưa có lượt gọi provider thật, provider thứ hai hoặc retry loop.
+phủ một phần LLM-01/02/03/06. Bản cập nhật theo yêu cầu bổ sung Ollama local mặc định;
+chưa có lượt gọi provider thật hoặc retry loop.
 Các case còn lại vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -95,6 +96,23 @@ mới sau parametrization). Contract suite có 68 executions cho cùng 34 scenar
 38 test riêng kiểm tra adapter. Ruff lint/format và mypy đều đạt (23 source files);
 `uv sync --locked`, `uv build`, nội dung wheel và ví dụ fake offline cũng đạt.
 Không chạy live OpenAI call hoặc benchmark; chưa xác minh model/account thật.
+
+### Bản cập nhật Ollama local
+
+- Cùng 34 contract scenarios chạy trên fake/OpenAI/Ollama (102 executions offline).
+- Test riêng kiểm tra native `/api/chat`, schema action, mapping role/token counts,
+  truncated/malformed output, status/error mapping, deadline/cancel và không follow redirect.
+- Test composition/CLI kiểm tra mặc định Ollama, override env/model, ownership client,
+  safe errors, Windows JSON output và hoạt động khi OpenAI SDK không có.
+- Không auto-start/pull model, không fallback cloud hoặc retry. Live smoke test hoãn
+  theo lựa chọn của người dùng; không tính là pass và không tạo skipped placeholder.
+
+Kết quả local sau chuyển Ollama: **358 tests passed** (281 baseline + 77 tests mới).
+Contract suite có 102 executions (34 scenarios × 3 implementations), 30 tests riêng
+cho native Ollama và các tests cấu hình/composition/CLI. Ruff lint/format, mypy
+(25 source files), locked sync và build đạt. Bản cài runtime isolated với `--no-dev`
+import được local composition khi OpenAI SDK không được cài. CLI `--help` đã kiểm tra;
+không chạy live inference/model benchmark theo lựa chọn của người dùng.
 
 Lệnh hiện chạy được:
 
@@ -425,5 +443,5 @@ gắn với run. Failed/NOT RUN phải hiện rõ; planned tests không được
 - Quality/performance/cost targets và coverage 80% chưa được đo; chưa có benchmark result.
 
 Next task theo backlog nguồn: **P1-04 provider thứ hai và usage/retry handling**.
-P1-03 dừng ở fake + adapter OpenAI đầu tiên và các tests offline; chưa bắt đầu
-provider thứ hai, retry loop, routing hoặc harness.
+Ollama đã được thêm theo yêu cầu người dùng, nhưng usage/retry handling, live
+acceptance, routing và harness vẫn chưa hoàn thành.

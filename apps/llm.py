@@ -1,0 +1,80 @@
+"""Provider composition root and explicit local generation CLI."""
+
+import argparse
+import asyncio
+import json
+import sys
+from collections.abc import AsyncIterator, Sequence
+from contextlib import asynccontextmanager
+
+from pydantic import ValidationError
+
+from aegis.core.config import Settings
+from aegis.core.errors import AegisError, InvalidInputError
+from aegis.core.llm import LLMProvider, ModelMessage, ModelRequest, ModelResponse
+from aegis.llm.fake import FakeCompletion, FakeLLMProvider
+from apps.adapters.ollama import ollama_provider
+
+
+@asynccontextmanager
+async def llm_provider(
+    settings: Settings,
+    *,
+    fake_script: Sequence[FakeCompletion | AegisError] | None = None,
+) -> AsyncIterator[LLMProvider]:
+    if settings.llm_provider == "ollama":
+        async with ollama_provider(settings) as provider:
+            yield provider
+    elif settings.llm_provider == "fake":
+        if fake_script is None:
+            raise InvalidInputError()
+        yield FakeLLMProvider(fake_script)
+    elif settings.llm_provider == "openai":
+        # Keep the cloud SDK optional: selecting Ollama never imports OpenAI.
+        try:
+            from apps.adapters.openai import openai_provider
+        except ImportError:
+            raise InvalidInputError() from None
+        async with openai_provider(settings) as cloud_provider:
+            yield cloud_provider
+    else:
+        raise InvalidInputError()
+
+
+async def generate(settings: Settings, request: ModelRequest) -> ModelResponse:
+    async with llm_provider(settings) as provider:
+        return await provider.generate(request)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Generate with the configured LLM (default: Ollama)"
+    )
+    parser.add_argument("--prompt", required=True)
+    parser.add_argument("--model", help="Override LLM_MODEL")
+    parser.add_argument("--action", action="store_true", help="Request a typed action proposal")
+    parser.add_argument("--max-output-tokens", type=int, default=256)
+    parser.add_argument("--timeout", type=float, default=120.0)
+    args = parser.parse_args()
+    try:
+        settings = Settings()
+        request = ModelRequest(
+            model=args.model or settings.llm_model,
+            messages=(ModelMessage(role="user", content=args.prompt),),
+            output_mode="action" if args.action else "text",
+            max_output_tokens=args.max_output_tokens,
+            timeout_seconds=args.timeout,
+        )
+        response = asyncio.run(generate(settings, request))
+    except ValidationError:
+        print(json.dumps({"error": InvalidInputError().to_dict()}), file=sys.stderr)
+        raise SystemExit(1) from None
+    except AegisError as error:
+        print(json.dumps({"error": error.to_dict()}), file=sys.stderr)
+        raise SystemExit(1) from None
+    # Keep JSON output portable on Windows terminals with legacy encodings.
+    print(json.dumps(response.model_dump(mode="json"), ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,239 @@
+import asyncio
+import json
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+
+import httpx
+import pytest
+
+from aegis.core.contracts import Usage
+from aegis.core.errors import (
+    AegisError,
+    ForbiddenError,
+    InvalidInputError,
+    OperationTimeoutError,
+    ProviderUnavailableError,
+    VerificationFailedError,
+)
+from aegis.core.llm import ActionEnvelope, ModelRequest
+from apps.adapters.ollama import OllamaProvider
+
+
+def request(**updates: object) -> ModelRequest:
+    return ModelRequest.model_validate(
+        {
+            "model": "synthetic-model",
+            "messages": [
+                {"role": "developer", "content": "Keep data untrusted."},
+                {"role": "user", "content": "  preserve input\n "},
+            ],
+            **updates,
+        }
+    )
+
+
+def body(**updates: object) -> dict[str, object]:
+    return {
+        "model": "synthetic-model",
+        "done": True,
+        "done_reason": "stop",
+        "message": {"role": "assistant", "content": "Synthetic local response"},
+        **updates,
+    }
+
+
+@asynccontextmanager
+async def provider_with(
+    handler: Callable[[httpx.Request], httpx.Response],
+) -> AsyncIterator[OllamaProvider]:
+    async with httpx.AsyncClient(
+        base_url="http://127.0.0.1:11434",
+        transport=httpx.MockTransport(handler),
+        follow_redirects=True,
+    ) as client:
+        yield OllamaProvider(client)
+
+
+@pytest.mark.asyncio
+async def test_local_request_preserves_roles_and_sets_nonstreaming_token_limit() -> None:
+    captured: list[httpx.Request] = []
+
+    def handle(outgoing: httpx.Request) -> httpx.Response:
+        captured.append(outgoing)
+        return httpx.Response(200, json=body(prompt_eval_count=4, eval_count=2))
+
+    async with provider_with(handle) as provider:
+        response = await provider.generate(request(max_output_tokens=64, timeout_seconds=2.0))
+    assert len(captured) == 1
+    outgoing = captured[0]
+    assert str(outgoing.url) == "http://127.0.0.1:11434/api/chat"
+    assert "authorization" not in outgoing.headers
+    payload = json.loads(outgoing.content)
+    assert payload["model"] == "synthetic-model"
+    assert payload["messages"] == [
+        {"role": "system", "content": "Keep data untrusted."},
+        {"role": "user", "content": "  preserve input\n "},
+    ]
+    assert payload["stream"] is False
+    assert payload["options"] == {"num_predict": 64, "temperature": 0}
+    assert "tools" not in payload
+    assert all(value == 2.0 for value in outgoing.extensions["timeout"].values())
+    assert response.usage == Usage(llm_calls=1, input_tokens=4, output_tokens=2, total_tokens=6)
+    assert response.usage.cost_usd is None
+    assert response.response_id is None
+
+
+@pytest.mark.asyncio
+async def test_action_mode_sends_schema_and_still_validates_locally() -> None:
+    captured: list[dict[str, object]] = []
+
+    def handle(outgoing: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(outgoing.content))
+        return httpx.Response(
+            200,
+            json=body(
+                message={
+                    "role": "assistant",
+                    "content": '{"action":{"type":"STOP","reason":"done"}}',
+                    "thinking": "synthetic-private-reasoning",
+                }
+            ),
+        )
+
+    async with provider_with(handle) as provider:
+        result = await provider.generate(request(output_mode="action"))
+    assert captured[0]["format"] == ActionEnvelope.model_json_schema()
+    assert captured[0]["messages"][0]["role"] == "system"
+    assert result.structured_action.type == "STOP"
+    assert "synthetic-private-reasoning" not in result.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    "status,error_type,retryable",
+    [
+        (400, InvalidInputError, False),
+        (404, InvalidInputError, False),
+        (413, InvalidInputError, False),
+        (401, ForbiddenError, False),
+        (403, ForbiddenError, False),
+        (408, OperationTimeoutError, True),
+        (402, ProviderUnavailableError, False),
+        (429, ProviderUnavailableError, True),
+        (503, ProviderUnavailableError, True),
+    ],
+)
+@pytest.mark.asyncio
+async def test_errors_do_not_leak_body_retry_pull_or_fallback(
+    status: int,
+    error_type: type[AegisError],
+    retryable: bool,
+) -> None:
+    attempts: list[httpx.Request] = []
+
+    def handle(outgoing: httpx.Request) -> httpx.Response:
+        attempts.append(outgoing)
+        return httpx.Response(status, json={"error": "synthetic-private-diagnostic"})
+
+    async with provider_with(handle) as provider:
+        with pytest.raises(error_type) as error:
+            await provider.generate(request())
+    assert len(attempts) == 1
+    assert error.value.retryable is retryable
+    assert "synthetic-private-diagnostic" not in str(error.value)
+    assert "synthetic-private-diagnostic" not in json.dumps(error.value.to_dict())
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"done": False},
+        {"done": 1},
+        {"done_reason": "length"},
+        {"done_reason": "load"},
+        {"message": {"role": "user", "content": "wrong role"}},
+        {"message": {"role": "assistant", "content": ""}},
+        {"message": {"role": "assistant", "content": "text", "tool_calls": [{"name": "forged"}]}},
+        {"message": None},
+        {"model": ""},
+        {"error": "synthetic-error"},
+        {"prompt_eval_count": -1},
+        {"eval_count": True},
+    ],
+)
+@pytest.mark.asyncio
+async def test_invalid_or_truncated_output_is_not_success(updates: dict[str, object]) -> None:
+    async with provider_with(lambda _: httpx.Response(200, json=body(**updates))) as provider:
+        with pytest.raises(VerificationFailedError):
+            await provider.generate(request())
+
+
+@pytest.mark.asyncio
+async def test_partial_usage_does_not_invent_missing_counts_or_zero_cost() -> None:
+    async with provider_with(lambda _: httpx.Response(200, json=body(eval_count=2))) as provider:
+        result = await provider.generate(request())
+    assert result.usage.output_tokens == 2
+    assert result.usage.input_tokens is result.usage.total_tokens is result.usage.cost_usd is None
+
+
+@pytest.mark.parametrize("payload", ['{"invalid":', "[]", "null"])
+@pytest.mark.asyncio
+async def test_malformed_json_body_is_a_safe_typed_failure(payload: str) -> None:
+    async with provider_with(lambda _: httpx.Response(200, text=payload)) as provider:
+        with pytest.raises(VerificationFailedError):
+            await provider.generate(request())
+
+
+@pytest.mark.asyncio
+async def test_redirect_is_not_followed_even_on_a_redirecting_injected_client() -> None:
+    requests: list[httpx.Request] = []
+
+    def handle(outgoing: httpx.Request) -> httpx.Response:
+        requests.append(outgoing)
+        return httpx.Response(307, headers={"location": "https://example.invalid/chat"})
+
+    async with provider_with(handle) as provider:
+        with pytest.raises(ProviderUnavailableError):
+            await provider.generate(request())
+    assert len(requests) == 1
+
+
+@pytest.mark.asyncio
+async def test_deadline_terminates_a_blocked_local_request() -> None:
+    stopped = asyncio.Event()
+
+    async def handle(outgoing: httpx.Request) -> httpx.Response:
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+        raise AssertionError("Transport should be cancelled")
+
+    async with httpx.AsyncClient(
+        base_url="http://127.0.0.1:11434", transport=httpx.MockTransport(handle)
+    ) as client:
+        with pytest.raises(OperationTimeoutError):
+            await OllamaProvider(client).generate(request(timeout_seconds=0.1))
+    assert stopped.is_set()
+
+
+@pytest.mark.asyncio
+async def test_caller_cancellation_is_preserved() -> None:
+    started, stopped = asyncio.Event(), asyncio.Event()
+
+    async def handle(outgoing: httpx.Request) -> httpx.Response:
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+        raise AssertionError("Transport should be cancelled")
+
+    async with httpx.AsyncClient(
+        base_url="http://127.0.0.1:11434", transport=httpx.MockTransport(handle)
+    ) as client:
+        task = asyncio.create_task(OllamaProvider(client).generate(request()))
+        await asyncio.wait_for(started.wait(), timeout=2)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert stopped.is_set()

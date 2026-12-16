@@ -7,6 +7,8 @@ P1-01 implements settings and HTTP liveness; P1-02 adds shared data contracts,
 state vocabulary and typed errors in `aegis.core` (see [contract reference](contracts.md)).
 P1-03 adds the provider port, fake implementation and OpenAI SDK adapter, tested
 offline. Other modules, worker runtime and runtime integration remain planned.
+Ollama now provides local generation by default through `apps.llm`; OpenAI is an
+optional backend. This does not add task submission or agent execution to the API.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -19,7 +21,7 @@ flowchart TD
     API -. future wiring .-> Harness[aegis.harness: planned]
     Worker[apps.worker: planned composition root] -. future wiring .-> Harness
     Worker -. future configuration .-> Config
-    Harness -. future runtime wiring .-> LLM[Provider port + fake + OpenAI adapter: implemented foundation]
+    Harness -. future runtime wiring .-> LLM[Provider port: Ollama default / fake / optional OpenAI]
     Harness -.-> Prompts[aegis.prompts: planned]
     Harness -.-> RAG[aegis.rag: planned]
     Harness -.-> MCP[aegis.mcp: planned]
@@ -40,7 +42,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | --- | --- | --- |
 | `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
-| `apps/adapters` | Concrete SDK/infrastructure translation | First OpenAI Responses adapter, not wired to API |
+| `apps/adapters` | Concrete SDK/infrastructure translation | Native Ollama and optional OpenAI, not wired to API |
+| `apps/llm.py` | Explicit provider composition and CLI | Ollama default, configurable model, no cloud fallback |
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes and P1-03 model contracts/LLMProvider |
 | `aegis/llm` | Provider-independent completion validation and fake generation | FakeLLMProvider and shared text/action validation |
 | `aegis/prompts` | Prompt management and versioning | Planned |
@@ -65,7 +68,7 @@ been selected. P1-01 does not create connections at startup or import time.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
    Static import tests currently guard core, the empty harness package and the LLM
-   domain package. The OpenAI SDK is confined to `apps/adapters/openai.py`.
+   domain package. HTTPX/Ollama and optional OpenAI details remain in apps adapters.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
 5. BNPL_BIG_DATA is external. Integrate only through controlled MCP tools or APIs
@@ -86,7 +89,7 @@ P1-02 contracts validate data and expose safe typed validation errors. They do n
 authenticate principals, resolve references, enforce permissions, reserve budget or
 execute state transitions. Those behaviors remain separate runtime responsibilities.
 
-P1-03's OpenAI adapter and scripted fake implement the same async generation port.
+The native Ollama adapter, optional OpenAI adapter and scripted fake implement the same async port.
 Success returns a validated response; failures raise typed errors. Each request makes
 one attempt. Native SDK retries are disabled; request deadlines, cancellation and
 client cleanup are tested via MockTransport. There are no external connections at

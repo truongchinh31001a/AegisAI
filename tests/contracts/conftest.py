@@ -20,6 +20,7 @@ from aegis.core.errors import (
 )
 from aegis.core.llm import LLMProvider
 from aegis.llm.fake import FakeCompletion, FakeLLMProvider
+from apps.adapters.ollama import OllamaProvider
 from apps.adapters.openai import OpenAIProvider
 
 
@@ -66,7 +67,7 @@ type ProviderFactory = Callable[
 ]
 
 
-@pytest.fixture(params=["fake", "openai-sdk-mock"])
+@pytest.fixture(params=["fake", "openai-sdk-mock", "ollama-http-mock"])
 def provider_factory(request: pytest.FixtureRequest) -> ProviderFactory:
     @asynccontextmanager
     async def factory(
@@ -78,12 +79,26 @@ def provider_factory(request: pytest.FixtureRequest) -> ProviderFactory:
             return
         entries = iter(script)
         requests: list[httpx.Request] = []
+        is_ollama = request.param == "ollama-http-mock"
 
         def handle(outgoing: httpx.Request) -> httpx.Response:
             requests.append(outgoing)
             item = next(entries)
             if isinstance(item, FakeCompletion):
                 model = json.loads(outgoing.content)["model"]
+                if is_ollama:
+                    body = {
+                        "model": item.model if item.model is not None else model,
+                        "message": {"role": "assistant", "content": item.text},
+                        "done": True,
+                        "done_reason": "stop",
+                    }
+                    if item.usage is not None:
+                        body.update(
+                            prompt_eval_count=item.usage.input_tokens,
+                            eval_count=item.usage.output_tokens,
+                        )
+                    return httpx.Response(200, json=body)
                 return httpx.Response(200, json=response_body(item, model))
             if isinstance(item, OperationTimeoutError):
                 raise httpx.ReadTimeout("synthetic timeout", request=outgoing)
@@ -94,12 +109,19 @@ def provider_factory(request: pytest.FixtureRequest) -> ProviderFactory:
             if isinstance(item, VerificationFailedError):
                 return httpx.Response(200, json={"status": "incomplete"})
             if isinstance(item, ProviderUnavailableError):
-                status = 503 if item.retryable else 429
+                status = 503 if item.retryable else (402 if is_ollama else 429)
                 code = "service_unavailable" if item.retryable else "insufficient_quota"
                 return httpx.Response(
                     status, json={"error": {"message": "synthetic", "code": code}}
                 )
             raise AssertionError(f"Unsupported scripted contract error: {type(item).__name__}")
+
+        if is_ollama:
+            async with httpx.AsyncClient(
+                base_url="http://127.0.0.1:11434", transport=httpx.MockTransport(handle)
+            ) as http_client:
+                yield ProviderHarness(OllamaProvider(http_client), lambda: len(requests), requests)
+            return
 
         async with AsyncOpenAI(
             api_key="synthetic-test-key",

@@ -71,7 +71,7 @@ Nguồn: Module 01, FR-01, §0.6; Phase 1. Ưu tiên P0/P1.
 - [x] P1-03: port async `generate`, model contracts và bốn typed action proposals;
   [provider reference](providers.md) nêu rõ native tool calling/streaming chưa có.
 - [x] Fake provider scripted deterministic để test không cần mạng/keys/GPU.
-- [x] Adapter OpenAI đầu tiên qua cùng contract suite với fake bằng MockTransport;
+- [x] OpenAI tùy chọn và Ollama local mặc định qua cùng contract suite với fake bằng MockTransport;
   request deadline/cancel, lỗi chuẩn hóa và client cleanup có tests.
 - [ ] Hai model/provider qua cùng bộ contract tests; có smoke test adapter thật opt-in.
 - [ ] Streaming có vòng đời kết thúc/hủy rõ ràng; không công bố output bị cắt là hoàn chỉnh.

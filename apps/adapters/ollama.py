@@ -1,0 +1,128 @@
+"""Local Ollama /api/chat adapter using HTTPX, without a cloud SDK or API key."""
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Literal
+
+import httpx
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr, ValidationError
+
+from aegis.core.config import Settings
+from aegis.core.contracts import Identifier, NonNegativeInt, Usage, validate_contract
+from aegis.core.errors import (
+    ForbiddenError,
+    InvalidInputError,
+    OperationTimeoutError,
+    ProviderUnavailableError,
+    VerificationFailedError,
+)
+from aegis.core.llm import ActionEnvelope, LLMProvider, ModelRequest, ModelResponse
+from aegis.llm.validation import normalize_completion
+
+
+class _Message(BaseModel):
+    model_config = ConfigDict(extra="ignore", hide_input_in_errors=True)
+    role: Literal["assistant"]
+    content: StrictStr
+    tool_calls: list[dict[str, object]] | None = None
+
+
+class _ChatResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore", hide_input_in_errors=True)
+    model: Identifier
+    message: _Message
+    done: StrictBool
+    done_reason: Literal["stop"]
+    prompt_eval_count: NonNegativeInt | None = None
+    eval_count: NonNegativeInt | None = None
+    error: object = None
+
+
+class OllamaProvider(LLMProvider):
+    """Caller owns the injected HTTP client; there is no implicit pull or fallback."""
+
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        self._client = client
+
+    async def generate(self, request: ModelRequest) -> ModelResponse:
+        validated = validate_contract(ModelRequest, request).model_copy(deep=True)
+        # Ollama uses system/user/assistant; developer instructions retain the
+        # instruction role rather than being mixed into user content.
+        messages = [
+            {
+                "role": "system" if message.role == "developer" else message.role,
+                "content": message.content,
+            }
+            for message in validated.messages
+        ]
+        body: dict[str, object] = {
+            "model": validated.model,
+            "messages": messages,
+            "stream": False,
+            "options": {"num_predict": validated.max_output_tokens, "temperature": 0},
+        }
+        if validated.output_mode == "action":
+            schema = ActionEnvelope.model_json_schema()
+            body["format"] = schema
+            messages.insert(
+                0,
+                {
+                    "role": "system",
+                    "content": "Return only a JSON object matching this action schema: "
+                    + json.dumps(schema),
+                },
+            )
+        try:
+            async with asyncio.timeout(validated.timeout_seconds):
+                response = await self._client.post(
+                    "/api/chat",
+                    json=body,
+                    timeout=validated.timeout_seconds,
+                    follow_redirects=False,
+                )
+            response.raise_for_status()
+            wire = _ChatResponse.model_validate(response.json())
+            if not wire.done or wire.error is not None or wire.message.tool_calls:
+                raise VerificationFailedError()
+            total = None
+            if wire.prompt_eval_count is not None and wire.eval_count is not None:
+                total = wire.prompt_eval_count + wire.eval_count
+            return normalize_completion(
+                validated,
+                provider="ollama",
+                model=wire.model,
+                text=wire.message.content,
+                usage=Usage(
+                    llm_calls=1,
+                    input_tokens=wire.prompt_eval_count,
+                    output_tokens=wire.eval_count,
+                    total_tokens=total,
+                ),
+            )
+        except (httpx.TimeoutException, TimeoutError):
+            raise OperationTimeoutError(retryable=True) from None
+        except httpx.HTTPStatusError as error:
+            status = error.response.status_code
+            if status in {401, 403}:
+                raise ForbiddenError() from None
+            if status in {400, 404, 413, 422}:
+                raise InvalidInputError() from None
+            if status == 408:
+                raise OperationTimeoutError(retryable=True) from None
+            raise ProviderUnavailableError(retryable=status == 429 or status >= 500) from None
+        except httpx.RequestError:
+            raise ProviderUnavailableError(retryable=True) from None
+        except (ValidationError, ValueError, TypeError):
+            raise VerificationFailedError() from None
+
+
+@asynccontextmanager
+async def ollama_provider(settings: Settings) -> AsyncIterator[OllamaProvider]:
+    async with httpx.AsyncClient(
+        base_url=str(settings.ollama_base_url),
+        trust_env=False,
+        follow_redirects=False,
+    ) as client:
+        yield OllamaProvider(client)

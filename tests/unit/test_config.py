@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
+from pydantic import HttpUrl, ValidationError
 
 from aegis.core.config import Settings
 
@@ -15,6 +15,9 @@ def test_settings_defaults() -> None:
         "api_host": "127.0.0.1",
         "api_port": 8000,
         "openai_api_key": None,
+        "llm_provider": "ollama",
+        "llm_model": "qwen2.5:7b-instruct",
+        "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
     }
 
 
@@ -34,6 +37,9 @@ def test_environment_overrides_application_settings(monkeypatch: pytest.MonkeyPa
         **{variable.lower(): value for variable, value in overrides.items()},
         "api_port": 9000,
         "openai_api_key": None,
+        "llm_provider": "ollama",
+        "llm_model": "qwen2.5:7b-instruct",
+        "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
     }
 
 
@@ -61,6 +67,8 @@ def test_dotenv_loading_and_configuration_precedence(
         ("API_PORT", "0", "api_port"),
         ("API_PORT", "65536", "api_port"),
         ("API_PORT", "not-a-port", "api_port"),
+        ("LLM_PROVIDER", "invalid", "llm_provider"),
+        ("LLM_MODEL", "", "llm_model"),
     ],
 )
 def test_invalid_environment_is_rejected(

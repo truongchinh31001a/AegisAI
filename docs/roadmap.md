@@ -37,6 +37,14 @@ The same contract suite runs against fake and actual SDK translation behind
 MockTransport; no live cloud call has been verified. Text and locally validated
 action proposals work; there is no action execution. See [providers](providers.md).
 
-Next: **P1-04 — second provider adapter and usage/retry handling**. Keep
+## Local provider update
+
+The user-requested Ollama adapter now runs through the same offline contract tests
+as fake/OpenAI and is selected by default. The generation CLI uses configurable
+`LLM_MODEL`, defaulting to the locally identified `qwen2.5:7b-instruct` tag.
+OpenAI remains optional. Live smoke testing was deferred by the user.
+
+Next: complete **P1-04 usage/retry handling and remaining provider acceptance**.
+The second concrete adapter is present, but this does not complete P1-04. Keep
 future provider SDKs and infrastructure dependencies out until their task requires
 them. Benchmark results must come from actual measured runs; none exist yet.

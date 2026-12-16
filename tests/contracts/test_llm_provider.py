@@ -33,7 +33,7 @@ async def test_text_generation_obeys_the_same_contract(
     async with provider_factory([completion]) as harness:
         result = await harness.provider.generate(model_request())
         assert isinstance(result, ModelResponse)
-        assert result.provider in {"fake", "openai"}
+        assert result.provider in {"fake", "openai", "ollama"}
         assert result.model == "synthetic-model-v1"
         assert result.messages == (ModelMessage(role="assistant", content="  Synthetic result.  "),)
         assert result.structured_action is None
@@ -169,4 +169,4 @@ async def test_responses_keep_actual_model_provenance(provider_factory: Provider
     ) as harness:
         result = await harness.provider.generate(model_request())
         assert result.model == "synthetic-snapshot-v2"
-        assert result.response_id == "response-1"
+        assert result.response_id == (None if result.provider == "ollama" else "response-1")

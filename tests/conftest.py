@@ -16,6 +16,9 @@ def isolated_settings_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
         "API_HOST",
         "API_PORT",
         "OPENAI_API_KEY",
+        "LLM_PROVIDER",
+        "LLM_MODEL",
+        "OLLAMA_BASE_URL",
     }
     for variable in tuple(os.environ):
         if variable.upper() in settings_variables:
