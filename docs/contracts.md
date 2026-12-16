@@ -150,3 +150,9 @@ except InvalidInputError as error:
 
 Run the existing Ruff, mypy and pytest commands in the README. Tests need no network,
 keys, database, Docker or GPU. No runtime benchmark or coverage percentage is claimed.
+
+P2-01 adds versioned [RAG ingestion contracts](rag.md) in `aegis.core.rag`:
+DocumentMetadata, IngestionConfig, DocumentChunk, PreparedDocument, IngestReceipt
+and DocumentPublisher. Core models validate shape/intervals; the RAG pipeline checks
+checksums, chunk identity and prepared-bundle consistency before publication.
+Read grants/time metadata do not implement retrieval authorization or `as_of` selection.

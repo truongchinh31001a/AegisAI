@@ -16,6 +16,8 @@ P1-06 adds an explicit offline harness smoke composition with fake ports and per
 budget/trace. It is not wired to API or worker transport.
 P1-07 adds unit fault/regression review and safe validation at CLI/retry boundaries;
 it introduces no new runtime component or infrastructure connection.
+P2-01 adds a pure ingestion/chunking pipeline and local in-memory version publisher;
+embedding/retrieval/context wiring remains planned.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -43,7 +45,9 @@ flowchart TD
     Harness --> Synthetic[Fake policy / addition tool / deterministic verifier]
     Caller[Explicit in-process prompt caller] --> Prompts
     Prompts --> Bundle[PromptBundle: reference / messages / schema / render hash]
-    Harness -.-> RAG[aegis.rag: planned]
+    Harness -. future retrieval/context .-> RAG[aegis.rag: ingestion foundation implemented]
+    Ingest[apps.rag_smoke: explicit synthetic ingestion] --> RAG
+    RAG --> Versions[Atomic in-memory version publisher]
     Harness -.-> MCP[aegis.mcp: planned]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
@@ -69,7 +73,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
-| `aegis/rag` | Retrieval and context assembly | Planned |
+| `aegis/rag` | Document ingestion/version/chunk foundation; future retrieval/context | P2-01 pure UTF-8 pipeline + in-memory publisher; search/filtering/context planned |
+| `apps/rag_smoke.py` | Synthetic ingestion composition | Same version twice, one publication; no model/file/network/database call |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
@@ -78,7 +83,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Future versioned evaluation inputs | Empty placeholders |
-| `fixtures` | Nonsecret test inputs | Synthetic prompt golden bundle; other fixtures planned |
+| `fixtures` | Nonsecret test inputs | Prompt golden, synthetic policy v1/v2 and reviewed chunk bundle; retrieval dataset planned |
 | `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
 
 ## Dependency rules
@@ -91,7 +96,7 @@ been selected. P1-01 does not create connections at startup or import time.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
-   Static import tests currently guard core, harness, prompt and LLM
+   Static import tests currently guard core, harness, prompt, RAG and LLM
    domain package. HTTPX/Ollama and optional OpenAI details remain in apps adapters.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
@@ -153,3 +158,5 @@ The target harness's RETRY_PENDING state is not implemented by the generation
 decorator. Durable task usage, budget reservation and recovery remain planned.
 Page **09 Harness smoke P1-06** shows the current bounded fake loop. Its in-memory
 ledger is separate from the planned durable/shared budget and recovery mechanisms.
+Page **10 RAG ingestion P2-01** shows the current document write path, separate
+from the future read/retrieval path. Schema/grant metadata is not runtime reader filtering.

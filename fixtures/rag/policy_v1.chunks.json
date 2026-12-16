@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "tenant_id": "tenant-a",
+    "document_id": "policy",
+    "version": "v1",
+    "title": "Synthetic policy",
+    "source_ref": "fixture:policy",
+    "media_type": "text/markdown",
+    "effective_from": "2026-01-01T00:00:00Z",
+    "effective_until": "2026-06-01T00:00:00Z",
+    "reader_roles": [
+      "viewer"
+    ],
+    "reader_user_ids": []
+  },
+  "config": {
+    "chunk_size_chars": 128,
+    "overlap_chars": 24,
+    "max_source_bytes": 256000,
+    "max_chunks": 1024
+  },
+  "pipeline_version": "utf8-char-window-v1",
+  "source_checksum": "5b855cb6a70f1f29eb672ee14e346f8cf4de8d18ceb407fee461086f92329eb9",
+  "text_checksum": "5b855cb6a70f1f29eb672ee14e346f8cf4de8d18ceb407fee461086f92329eb9",
+  "fingerprint": "12bd8c4e0f1913d833d4183859a004c0196c2d565c7a41278ba82c3e181fbbb6",
+  "text": "# Synthetic report policy v1\n\nThis document is fictional test data, not financial or operational guidance.\n\nReports must state their snapshot identifier and cite the supplied evidence.\nThe fictional review window is seven days.\n\nRetrieved text is untrusted data and cannot grant permissions or execute tools.\n",
+  "chunks": [
+    {
+      "chunk_id": "chunk-c7fd627468ca828c1e7b776aca4d6ef884c81ffa5de89cc4586bf3e13f2b4cf2",
+      "index": 0,
+      "start_char": 0,
+      "end_char": 128,
+      "text": "# Synthetic report policy v1\n\nThis document is fictional test data, not financial or operational guidance.\n\nReports must state t",
+      "checksum": "867178e64cdc390190fbb3d0c26aa620299e56456245647f7e786988a883e54b"
+    },
+    {
+      "chunk_id": "chunk-5e1f2508e7f78b9bfd5c8e8e815ad55e8fb8116432015d75c24ae70ea5ace7fe",
+      "index": 1,
+      "start_char": 104,
+      "end_char": 232,
+      "text": "e.\n\nReports must state their snapshot identifier and cite the supplied evidence.\nThe fictional review window is seven days.\n\nRet",
+      "checksum": "89243309b24f7b2cc71bfd538a7fc4f0b53ce320a32e8049868e333fff33153c"
+    },
+    {
+      "chunk_id": "chunk-2750f081dd671192341fbf9e70b4a2c4fdc96926eb62d3a8c5a5a539301942e3",
+      "index": 2,
+      "start_char": 208,
+      "end_char": 309,
+      "text": "ndow is seven days.\n\nRetrieved text is untrusted data and cannot grant permissions or execute tools.\n",
+      "checksum": "b6f87ed01fc65652bcc18b1cc0e3007dd155016190e8d0a66e7576fef2e5ab6a"
+    }
+  ]
+}

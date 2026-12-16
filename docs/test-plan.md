@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước P1-07: `e5699e0`; P1-01–P1-07 được kiểm tra offline.
+Ngày: 16/12/2026. Baseline trước P2-01: `f240d32`; P1-01–P1-07 và ingestion P2-01 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -14,6 +14,7 @@ P1-03 bổ sung provider contract tests cho fake và OpenAI SDK qua MockTranspor
 phủ một phần LLM-01/02/03/06. Bản cập nhật theo yêu cầu bổ sung Ollama local mặc định;
 P1-04 bổ sung bounded retry/usage cho composed Ollama; chưa gọi provider thật.
 P1-05 thêm registry, P1-06 có fake smoke harness và P1-07 rà soát các failure paths.
+P2-01 là ID nội bộ cho ingestion text/Markdown và version/chunk publication trong bộ nhớ.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -201,6 +202,29 @@ Pure/stub tests không cần mạng, keys, Ollama server hoặc GPU. Fake clock/
 coordination kiểm tra stopping/cleanup; một test dùng task deadline thật 1 giây
 với outer timeout để chứng minh verifier đang block bị hủy.
 Không đo coverage percentage, benchmark, model quality hay live provider acceptance.
+
+### P2-01 — ingestion/version/chunk foundation (ID nội bộ)
+
+Nguồn chỉ chia Phase 2, chưa có task IDs. P2-01 tại repo này là bước nền đầu tiên;
+không đánh dấu hoàn tất Advanced RAG hoặc toàn bộ RAG-01.
+
+| Case | Evidence | Phạm vi / giới hạn |
+| --- | --- | --- |
+| RAG-01 một phần | `tests/unit/rag/test_ingestion.py`, `tests/integration/test_rag_ingestion.py` | Bytes/text checksum, deterministic windows/offsets/overlap/endings, BOM/Unicode/newline, same-version idempotence, v2 giữ v1, conflicting metadata/config không overwrite, publish sau prepare đầy đủ, thread-safe duplicate publication. Chưa database/embedding ingestion |
+| FND-01/02/03 | RAG unit/integration tests, import guard | Metadata/config validation, aware UTC intervals và conversion overflow, closed typed contracts, malformed/binary/oversized source, limits, forged prepared bundles và bad receipts, safe typed errors/hidden content repr; không file/URL fetch hoặc SDK/database import |
+| SEC-02/03 subset | RAG integration tests | Same-tenant Admin + explicit ingest scope; deny trước parser/publisher, cross-tenant version identity tách biệt. Đây là write-path check với trusted Principal, không authentication hoặc RAG-03 reader filtering |
+| PRM/RAG reproducibility subset | `fixtures/rag/policy_v1.md`, `policy_v2.md`, reviewed `policy_v1.chunks.json` | Byte fixtures pin LF bằng `.gitattributes`, golden không tự rewrite; metadata/config thay đổi thì fingerprint/chunk identity đổi; không retrieval benchmark hoặc Recall@5 |
+
+Kết quả P2-01: **747 tests passed** (669 baseline + 78 tests mới sau parametrization).
+Ruff lint/format và mypy đạt (41 source files); không thêm dependency. CLI
+`uv run python -m apps.rag_smoke` ingest synthetic Markdown hai lần, một version
+được tạo và lần sau trả duplicate receipt. Không cần server/key/model/network/database.
+
+Payload/source references không được fetch; toàn bộ text là dữ liệu, không được render
+HTML hoặc promote thành instruction. Metadata chứa ACL/time không phải bằng chứng
+filter đã chạy. RAG-02–06 (search, authorization/effective-date filtering trước context,
+citations, abstention, revocation) vẫn planned. Durable store/API/worker và distributed
+atomicity cũng chưa được kiểm chứng. Xem [ingestion boundary](rag.md).
 
 Lệnh hiện chạy được:
 
@@ -541,3 +565,7 @@ Live provider acceptance, durable worker, approvals, real-provider budget và fu
 injection/financial verification vẫn chưa hoàn tất. Trước integration tiếp theo,
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
+
+**P2-01:** ingestion foundation đã có partial RAG-01 evidence bên trên. Tiếp theo
+là retrieval/citation contracts có tenant/ACL/effective-date policy và test negative;
+embedding/hybrid/rerank adapters và evaluation sẽ đi theo scope riêng.

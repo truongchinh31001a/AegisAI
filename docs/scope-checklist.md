@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline trước P1-07: `e5699e0`; code P1-01–P1-07
-được test offline; harness chỉ dùng fake ports. Live provider acceptance còn chờ.
+Ngày đối chiếu: 16/12/2026. Baseline trước P2-01: `f240d32`; P1-01–P1-07 và
+P2-01 ingestion foundation được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -113,6 +113,12 @@ Bằng chứng: `PRM-*`, `E2E-11`; bundle render và version/hash đã pin.
 Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
 
 - [ ] Ingest/parse/chunk/embed tài liệu tổng hợp, metadata và version/checksum.
+- [x] P2-01 (ID nội bộ): contracts, strict UTF-8 text/Markdown, deterministic char
+  chunks, source/text checksum, pipeline fingerprint và in-memory version publication.
+- [x] P2-01: ingest cùng bản không duplicate; cùng tenant/doc/version không overwrite;
+  parse/chunk lỗi không publish prefix; concurrent duplicate publication có tests.
+- [x] P2-01: same-tenant Admin + `rag:ingest` được kiểm tra trước parse/publish;
+  metadata giữ explicit read grants/effective interval. Đây chưa phải retrieval ACL filter.
 - [ ] Hybrid search và reranking; top-k, thứ tự và evidence có thể truy vết.
 - [ ] Tenant/ACL/effective date được filter trước khi context tới LLM.
 - [ ] Citation xác định đúng document/chunk/version còn hiệu lực tại `as_of`.
