@@ -3,13 +3,14 @@
 The phases below describe planned direction, not completed functionality.
 Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemented
 and tested offline. Live provider acceptance and durable runtime work remain open.
-Phase 2 starts with P2-01 ingestion, a local task breakdown documented below.
+Phase 2 has P2-01 ingestion and P2-02 authorized lexical retrieval/citations,
+using a local task breakdown documented below.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
-| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01 text ingestion/version/chunk foundation tested offline; retrieval/embedding/context planned |
+| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01 ingestion + P2-02 tenant/ACL/time-aware lexical retrieval/citations offline; hybrid/embedding/context planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
@@ -99,7 +100,20 @@ metadata is retained, and same-tenant Admin plus explicit ingest scope is requir
 Fixtures and tests cover invalid input, bounds, concurrent duplicates and immutable
 versions. See [ingestion details](rag.md); this is partial RAG-01 evidence.
 
-Reader authorization, effective-date/version selection, citation resolution,
-embeddings, lexical/hybrid retrieval, reranking and context assembly are not done.
-Those are the next RAG steps, with their own negative tests and adapters. PostgreSQL,
+P2-02 implements the in-memory read path below. Embeddings, hybrid retrieval,
+reranking and context assembly remain separate steps with their own tests/adapters. PostgreSQL,
 live embedding/model calls, API/worker wiring and benchmarks remain pending.
+
+## P2-02 boundary
+
+InMemoryDocumentStore now implements the core Retriever search/resolve protocol.
+It filters tenant, read scope, live grants and explicit `as_of` before chunk decoding
+and lexical ranking. Citations bind exact version/fingerprint/chunk/checksum and are
+re-authorized at resolution. ACL updates require same-tenant Admin/manage scope,
+remain separate from content identity and survive duplicate ingest. Ambiguous
+active versions are excluded without fallback; empty search does not claim an answer.
+See [read policy, citation and concurrency semantics](retrieval.md).
+
+This adds no embedding/model call, hybrid/rerank, authentication service, durable
+storage or context-to-LLM wiring. Local tests cover RAG-03/04 and parts of RAG-02/05/06;
+complete end-to-end policy/grounding and retrieval-quality evaluation remain open.

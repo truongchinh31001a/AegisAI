@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước P2-01: `f240d32`; P1-01–P1-07 và ingestion P2-01 được test offline.
+Ngày: 16/12/2026. Baseline trước P2-02: `178f237`; P1 và P2-01/02 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -15,6 +15,7 @@ phủ một phần LLM-01/02/03/06. Bản cập nhật theo yêu cầu bổ sung
 P1-04 bổ sung bounded retry/usage cho composed Ollama; chưa gọi provider thật.
 P1-05 thêm registry, P1-06 có fake smoke harness và P1-07 rà soát các failure paths.
 P2-01 là ID nội bộ cho ingestion text/Markdown và version/chunk publication trong bộ nhớ.
+P2-02 thêm scoped lexical retrieval/citations, local ACL revocation và các negative tests.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -223,8 +224,32 @@ Ruff lint/format và mypy đạt (41 source files); không thêm dependency. CLI
 Payload/source references không được fetch; toàn bộ text là dữ liệu, không được render
 HTML hoặc promote thành instruction. Metadata chứa ACL/time không phải bằng chứng
 filter đã chạy. RAG-02–06 (search, authorization/effective-date filtering trước context,
-citations, abstention, revocation) vẫn planned. Durable store/API/worker và distributed
+citations, abstention, revocation) chưa có tại P2-01; P2-02 bổ sung read-path evidence bên dưới.
+Durable store/API/worker và distributed
 atomicity cũng chưa được kiểm chứng. Xem [ingestion boundary](rag.md).
+
+### P2-02 — tenant/ACL/time-aware retrieval và citation (offline)
+
+| Case | Evidence | Assertion và giới hạn |
+| --- | --- | --- |
+| RAG-02 subset | `tests/unit/rag/test_retrieval_contracts.py`, `tests/integration/test_rag_retrieval.py` | Positive term-overlap scores, k bounds, Unicode NFC/casefold, tie-break ổn định và exact provenance; chưa embedding/hybrid/rerank hoặc Recall@5 |
+| RAG-03 local read path | Retrieval integration tests | Foreign/private/future/expired versions bị loại trước body decode/ranking; private high-score không đổi visible result; read scope + role/user grant bắt buộc; Admin không bypass; denied resolve có 0 decode |
+| RAG-04 local read path | Retrieval tests | Start inclusive/end exclusive tại microsecond boundary; v1/v2 actual body/citation đúng cutoff; resolve lại ở thời điểm không hiệu lực bị deny; query phải có aware read point |
+| RAG-05 subset | Citation/ambiguity tests | No positive permitted matches trả empty; unknown/denied/inactive doc có safe ForbiddenError; fingerprint/chunk/checksum bịa fail sau auth; overlapping active versions bị exclude, không fallback version cũ kể cả bản mới private. Chưa semantic contradiction/answer verification |
+| RAG-06 subset | ACL/principal/concurrency tests | Revoke local grants sau retrieval chặn old citation và new search; duplicate ingest không reset grant; current Principal scope được recheck; in-flight read/ACL update linearize bằng lock. Chưa external policy authority hoặc context/model publication boundary |
+| FND-01/02/03, SEC-02 subset | DTO tests, import guard, permission tests | Closed typed requests/citations, exact chunk integrity, UTF-8 data giữ nguyên, repr không lộ text/title/source, safe errors và valid identity trước lookup; only core/stdlib/validation in domain |
+
+Kết quả P2-02: **805 tests passed** (747 baseline + 58 tests mới sau parametrization).
+Ruff lint/format và mypy đạt (43 source files); không thêm dependency. Synthetic CLI
+`uv run python -m apps.retrieval_smoke` chọn đúng v2, resolve citation rồi chứng minh
+ACL revocation. Không model/key/server/network/database hoặc ground-truth benchmark.
+
+Reader API dùng current trusted Principal và scope `rag:read`; ACL updates cần
+same-tenant Admin + `rag:manage_acl`. Immutable content metadata và mutable grant
+overlay tách biệt. Search/resolve giữ một read snapshot có khóa; đã trả bytes rồi thì
+không thể recall, consumer phải resolve lại trước khi dùng context. P2-02 chưa wire
+LLM/context, authenticate session hoặc compare policy version với external authority.
+Xem [retrieval/citation boundary](retrieval.md).
 
 Lệnh hiện chạy được:
 
@@ -566,6 +591,6 @@ injection/financial verification vẫn chưa hoàn tất. Trước integration t
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
 
-**P2-01:** ingestion foundation đã có partial RAG-01 evidence bên trên. Tiếp theo
-là retrieval/citation contracts có tenant/ACL/effective-date policy và test negative;
-embedding/hybrid/rerank adapters và evaluation sẽ đi theo scope riêng.
+**P2-01/02:** ingestion foundation và authorized lexical retrieval/citation đã có
+evidence offline. Embedding/hybrid/rerank adapters, evaluation corpus và context
+assembly/grounding với point-of-use authorization là các bước tiếp theo, chưa hoàn tất.

@@ -14,6 +14,7 @@ rendering and local output schema checks.
 P1-06 adds a bounded offline harness smoke loop using a fake model/tool and verifier.
 Phase 2 starts with **P2-01**, a repository-local task for versioned text/Markdown
 ingestion and deterministic character chunking into an in-memory store.
+P2-02 adds lexical retrieval and citations with current tenant/ACL/effective-date checks.
 
 ## Problem
 
@@ -43,7 +44,7 @@ or connect to it in this task.
 | --- | --- | --- |
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
-| Advanced RAG | `aegis.rag` | P2-01 ingestion/version/chunk foundation; embedding, retrieval, citations and reader filtering planned |
+| Advanced RAG | `aegis.rag` | P2-01 ingestion + P2-02 authorized lexical retrieval/citations; embedding/hybrid/context planned |
 | MCP Gateway | `aegis.mcp` | Planned |
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
@@ -54,7 +55,7 @@ or connect to it in this task.
 ## Current status
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
-P2-01 ingestion is also implemented offline. Live provider acceptance and durable
+P2-01 ingestion and P2-02 scoped retrieval/citations are implemented offline. Live provider acceptance and durable
 worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -74,7 +75,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **747 passing tests**; live
+retry response/usage validation. The local suite has **805 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task
@@ -98,7 +99,18 @@ uv run python -m apps.rag_smoke
 This ingests synthetic inline Markdown twice and prints matching receipts with one
 stored version. It makes no model/network/database call. Ingestion requires a
 trusted same-tenant Admin with explicit scope; reader authorization and retrieval
-are separate future work. See [RAG ingestion reference](docs/rag.md).
+are implemented separately in P2-02. See [RAG ingestion reference](docs/rag.md).
+
+## Run the offline retrieval smoke task
+
+```powershell
+uv run python -m apps.retrieval_smoke
+```
+
+This selects v2 at its effective-date boundary, resolves an exact citation and
+demonstrates denial after ACL revocation. Read scope and explicit role/user grants
+are required; Admin has no implicit read bypass. It makes no model/database/network
+call. See [retrieval and citation semantics](docs/retrieval.md).
 
 ## Installation
 
@@ -233,7 +245,7 @@ with read-only repository permissions and no service secrets.
 ## Current limitations
 
 There is no streaming, automatic provider fallback,
-durable prompt storage/task binding, embedding/retrieval/context pipeline, MCP server, sandbox,
+durable prompt storage/task binding, embedding/hybrid/context pipeline, MCP server, sandbox,
 production authentication/authorization, cache, router, evaluation framework, durable agent execution,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local

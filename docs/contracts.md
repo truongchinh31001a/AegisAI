@@ -156,3 +156,6 @@ DocumentMetadata, IngestionConfig, DocumentChunk, PreparedDocument, IngestReceip
 and DocumentPublisher. Core models validate shape/intervals; the RAG pipeline checks
 checksums, chunk identity and prepared-bundle consistency before publication.
 Read grants/time metadata do not implement retrieval authorization or `as_of` selection.
+P2-02 adds [Retriever, Citation/EvidenceChunk and read request/grant contracts](retrieval.md).
+The in-memory reader enforces tenant/scope/current grants/effective intervals before
+chunk decoding and rechecks at resolve; ingestion metadata remains immutable.

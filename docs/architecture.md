@@ -17,7 +17,9 @@ budget/trace. It is not wired to API or worker transport.
 P1-07 adds unit fault/regression review and safe validation at CLI/retry boundaries;
 it introduces no new runtime component or infrastructure connection.
 P2-01 adds a pure ingestion/chunking pipeline and local in-memory version publisher;
-embedding/retrieval/context wiring remains planned.
+embedding/context wiring remains planned.
+P2-02 adds the current in-memory authorized lexical read path and citation resolver;
+embedding/hybrid/context-to-LLM integration remains planned.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -45,8 +47,9 @@ flowchart TD
     Harness --> Synthetic[Fake policy / addition tool / deterministic verifier]
     Caller[Explicit in-process prompt caller] --> Prompts
     Prompts --> Bundle[PromptBundle: reference / messages / schema / render hash]
-    Harness -. future retrieval/context .-> RAG[aegis.rag: ingestion foundation implemented]
+    Harness -. future context wiring .-> RAG[aegis.rag: ingestion and scoped lexical reads]
     Ingest[apps.rag_smoke: explicit synthetic ingestion] --> RAG
+    Reads[apps.retrieval_smoke: authorized reads and citations] --> RAG
     RAG --> Versions[Atomic in-memory version publisher]
     Harness -.-> MCP[aegis.mcp: planned]
     Harness -.-> Sandbox[aegis.sandbox: planned]
@@ -73,8 +76,9 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
-| `aegis/rag` | Document ingestion/version/chunk foundation; future retrieval/context | P2-01 pure UTF-8 pipeline + in-memory publisher; search/filtering/context planned |
+| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01/02 in-memory foundation + lexical ranking; embedding/hybrid/context planned |
 | `apps/rag_smoke.py` | Synthetic ingestion composition | Same version twice, one publication; no model/file/network/database call |
+| `apps/retrieval_smoke.py` | Synthetic retrieval/citation/revocation composition | Explicit read point; exact citation; no model/network/database call |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
@@ -160,3 +164,6 @@ Page **09 Harness smoke P1-06** shows the current bounded fake loop. Its in-memo
 ledger is separate from the planned durable/shared budget and recovery mechanisms.
 Page **10 RAG ingestion P2-01** shows the current document write path, separate
 from the future read/retrieval path. Schema/grant metadata is not runtime reader filtering.
+Page **11 Retrieval and citations P2-02** adds that in-memory read path, including
+filter-before-scoring, citation rechecks and current ACL overlay. The P2-01 page is
+an ingestion snapshot, not a claim that read filtering remains unimplemented.

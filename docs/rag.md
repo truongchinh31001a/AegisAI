@@ -4,6 +4,8 @@ The source design specifies Phase 2 (ingestion, hybrid retrieval, citations and
 permission filtering), but does not assign Phase 2 task IDs. **P2-01** is a local
 repository work item: versioned text ingestion and deterministic chunking, tested
 offline. It does not complete the Advanced RAG module or the whole RAG-01 gate.
+P2-02 now adds [authorized lexical retrieval and citation resolution](retrieval.md)
+to this same in-memory store; the sections below describe the ingestion boundary.
 
 ## Run the synthetic example
 
@@ -33,11 +35,11 @@ rejects values that overflow the representable UTC range. Read-role and read-use
 grants are explicit sets with empty defaults. Equivalent timezone representations
 and grant ordering canonicalize to the same metadata/fingerprint.
 
-These are declared access/time metadata, not an implemented retriever or live
-policy engine. No `as_of` selection, reader access, version conflict resolution or
-revocation check is claimed. In particular, Admin does not receive implicit global
-read access from this code. A future reader must enforce tenant, current grants and
-effective date **before** returning candidates or context to the model.
+These are immutable declared access/time metadata. P2-02's reader enforces tenant,
+current local grants and effective date before decoding/ranking content, and rejects
+ambiguous active timelines. It keeps mutable current grants separate from version
+metadata. Admin has no global read bypass; this is not an external authentication
+or live identity/policy authority.
 
 ## Ingestion authorization and parsing
 
@@ -87,8 +89,8 @@ The in-memory adapter snapshots canonical JSON under `(tenant, document, version
 Under a lock, identical publication returns a duplicate receipt; different bytes,
 metadata, grants or configuration at the same key are rejected without overwrite.
 A new version or tenant has a different fingerprint and chunk identity. Existing
-versions stay unchanged. A future live policy may revoke access independently of
-these immutable metadata snapshots; the current adapter provides no reader API.
+versions stay unchanged. P2-02 adds a scoped reader and mutable ACL overlay; access
+revocation does not change immutable content hashes or get reset by duplicate ingest.
 
 The DocumentPublisher contract requires complete atomic publication. The local
 adapter uses a single dictionary assignment after full validation and a lock for
@@ -115,11 +117,11 @@ Representations omit text, titles, source references and reader user IDs. Explic
 document serialization still contains content and grants and is not a logging API.
 
 Not implemented: PDF/DOCX/OCR parsing, file/URL loaders, embeddings, vector/database
-storage, lexical/hybrid search, reranking, citation resolution, `as_of` retrieval,
-reader ACL/revocation enforcement, abstention/context assembly, RAG-to-harness
+storage, hybrid search, reranking, external identity/policy authority,
+abstention/context assembly, RAG-to-harness
 wiring, API/worker integration or retrieval/financial benchmarks. Live Ollama
 acceptance remains deferred by the user's earlier choice.
 
-Next is permission/effective-date-aware retrieval and citation contracts, followed
-by the necessary embedding/hybrid/rerank adapters and evaluation fixtures. No source
+P2-02 implements permission/effective-date-aware lexical retrieval and citations;
+embedding/hybrid/rerank adapters and evaluation fixtures remain next. No source
 task IDs beyond Phase 1 are implied by this local breakdown.

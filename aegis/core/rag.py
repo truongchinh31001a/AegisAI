@@ -1,11 +1,20 @@
-"""Versioned document ingestion contracts; no retrieval or infrastructure implementation."""
+"""Versioned ingestion, retrieval and citation contracts without infrastructure dependencies."""
 
-from datetime import UTC
+import hashlib
+from datetime import UTC, datetime
 from typing import Annotated, Literal, Protocol, Self
 
 from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
-from aegis.core.contracts import SHA256, Contract, Identifier, NonNegativeInt, Reference, Role
+from aegis.core.contracts import (
+    SHA256,
+    Contract,
+    Identifier,
+    NonNegativeInt,
+    Principal,
+    Reference,
+    Role,
+)
 from aegis.core.llm import Content
 
 
@@ -93,3 +102,83 @@ class DocumentPublisher(Protocol):
     """Trusted adapter commits a complete version atomically or leaves no change."""
 
     def publish(self, document: PreparedDocument) -> IngestReceipt: ...
+
+
+class ReadGrants(Contract):
+    """Current document-version access; separate from immutable ingestion metadata."""
+
+    reader_roles: tuple[Role, ...] = ()
+    reader_user_ids: tuple[Identifier, ...] = Field(default=(), repr=False)
+
+    @model_validator(mode="after")
+    def canonical_grants(self) -> Self:
+        object.__setattr__(self, "reader_roles", tuple(sorted(set(self.reader_roles))))
+        object.__setattr__(self, "reader_user_ids", tuple(sorted(set(self.reader_user_ids))))
+        return self
+
+
+class _ReadAt(Contract):
+    as_of: Annotated[AwareDatetime, Field(strict=True)]
+
+    @model_validator(mode="after")
+    def utc_read_point(self) -> Self:
+        try:
+            normalized = self.as_of.astimezone(UTC)
+        except OverflowError:
+            raise ValueError("Read point cannot be represented in UTC") from None
+        object.__setattr__(self, "as_of", normalized)
+        return self
+
+
+class RetrievalQuery(_ReadAt):
+    query: Annotated[
+        str, Field(strict=True, min_length=1, max_length=4096, pattern=r"\S", repr=False)
+    ]
+    k: Annotated[int, Field(strict=True, ge=1, le=50)] = 5
+
+
+class Citation(Contract):
+    tenant_id: Identifier
+    document_id: Identifier
+    version: Identifier
+    document_fingerprint: SHA256
+    chunk_id: Identifier
+    checksum: SHA256
+
+
+class CitationRequest(_ReadAt):
+    citation: Citation
+
+
+class EvidenceChunk(Contract):
+    citation: Citation
+    chunk: DocumentChunk = Field(repr=False)
+    title: Content = Field(repr=False)
+    source_ref: Reference = Field(repr=False)
+    effective_from: AwareDatetime
+    effective_until: AwareDatetime | None = None
+    # Number of distinct query terms present, not a probability or hybrid score.
+    score: NonNegativeInt | None = None
+
+    @model_validator(mode="after")
+    def consistent_evidence(self) -> Self:
+        if (
+            self.citation.chunk_id != self.chunk.chunk_id
+            or self.citation.checksum != self.chunk.checksum
+            or hashlib.sha256(self.chunk.text.encode("utf-8")).hexdigest() != self.chunk.checksum
+        ):
+            raise ValueError("Citation and chunk integrity disagree")
+        if self.effective_until is not None and self.effective_until <= self.effective_from:
+            raise ValueError("Invalid evidence interval")
+        return self
+
+
+class Retriever(Protocol):
+    """Filter tenant, live access and time before exposing/scoring chunk content."""
+
+    def search(
+        self, query: str, principal: Principal, as_of: datetime, k: int = 5
+    ) -> tuple[EvidenceChunk, ...]: ...
+    def resolve(
+        self, citation: Citation, principal: Principal, as_of: datetime
+    ) -> EvidenceChunk: ...

@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline trước P2-01: `f240d32`; P1-01–P1-07 và
-P2-01 ingestion foundation được test offline. Live provider acceptance còn chờ.
+Ngày đối chiếu: 16/12/2026. Baseline trước P2-02: `178f237`; P1 và P2-01/02
+được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -120,8 +120,16 @@ Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
 - [x] P2-01: same-tenant Admin + `rag:ingest` được kiểm tra trước parse/publish;
   metadata giữ explicit read grants/effective interval. Đây chưa phải retrieval ACL filter.
 - [ ] Hybrid search và reranking; top-k, thứ tự và evidence có thể truy vết.
+- [x] P2-02: lexical baseline, bounded k và deterministic tie-break; query terms được
+  chuẩn hóa riêng, citation vẫn giữ nguyên source/chunk text/checksum.
+- [x] P2-02: in-memory search/resolve filter tenant, read scope, current role/user
+  grants và effective date trước body decode/ranking; Admin không có read bypass.
 - [ ] Tenant/ACL/effective date được filter trước khi context tới LLM.
+- [x] P2-02: citation bind doc/version/fingerprint/chunk/checksum, resolve recheck
+  current permission/time; unknown/denied refs không trả content hoặc existence detail.
 - [ ] Citation xác định đúng document/chunk/version còn hiệu lực tại `as_of`.
+- [x] P2-02: local grant revocation chặn stale citations; duplicate ingest không reset
+  ACL; overlapping active versions bị exclude, không tự fallback bản cũ.
 - [ ] Thiếu nguồn, nguồn mâu thuẫn hoặc hết hiệu lực thì abstain/partial có lý do.
 - [ ] Có ground truth retrieval, Recall@5 và kiểm tra citation/grounding.
 
