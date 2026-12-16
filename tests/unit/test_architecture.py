@@ -14,6 +14,8 @@ def dependency_violations(source: str, package: str) -> list[str]:
     allowed_packages = ("aegis.core", "pydantic", "pydantic_settings")
     if package.startswith("aegis.harness"):
         allowed_packages += ("aegis.harness",)
+    if package.startswith("aegis.llm"):
+        allowed_packages += ("aegis.llm",)
 
     imports: list[str] = []
     for node in ast.walk(ast.parse(source)):
@@ -35,9 +37,13 @@ def dependency_violations(source: str, package: str) -> list[str]:
     ]
 
 
-def test_core_and_harness_depend_only_on_core_validation_and_standard_library() -> None:
+def test_domain_packages_depend_only_on_core_validation_and_standard_library() -> None:
     violations: dict[str, list[str]] = {}
-    for directory in (REPOSITORY_ROOT / "aegis/core", REPOSITORY_ROOT / "aegis/harness"):
+    for directory in (
+        REPOSITORY_ROOT / "aegis/core",
+        REPOSITORY_ROOT / "aegis/harness",
+        REPOSITORY_ROOT / "aegis/llm",
+    ):
         for path in directory.rglob("*.py"):
             relative = path.relative_to(REPOSITORY_ROOT)
             package = ".".join(relative.parent.parts)
@@ -53,6 +59,7 @@ def test_core_and_harness_depend_only_on_core_validation_and_standard_library() 
         "import fastapi",
         "from apps.api import main",
         "import sqlalchemy as database",
+        "import openai",
         "from aegis.mcp import client",
         "from ..security import policy",
         "from .. import sandbox",

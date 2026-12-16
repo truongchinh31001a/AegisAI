@@ -5,7 +5,8 @@
 AegisAI is an independent AI infrastructure platform whose core product will be a
 reusable agent harness. The first planned business use case is financial risk
 analysis. P1-01 provides the project foundation and a liveness API; P1-02 adds
-shared data contracts and typed errors for future module boundaries.
+shared data contracts and typed errors; P1-03 adds fake generation and the first
+OpenAI provider adapter behind a common async contract.
 
 ## Problem
 
@@ -32,7 +33,7 @@ or connect to it in this task.
 
 | Module | Package | Status |
 | --- | --- | --- |
-| LLM Gateway | `aegis.llm` | Planned |
+| LLM Gateway | `aegis.llm`, `apps.adapters.openai` | Partial: fake + first OpenAI adapter; streaming/retry/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | Planned |
 | Advanced RAG | `aegis.rag` | Planned |
 | MCP Gateway | `aegis.mcp` | Planned |
@@ -44,18 +45,20 @@ or connect to it in this task.
 
 ## Current status
 
-Version **0.1.0**, Phase 1, Tasks **P1-01** and **P1-02** implemented.
+Version **0.1.0**, Phase 1, Tasks **P1-01**, **P1-02** and **P1-03** implemented.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
-The nine modules and worker contain package markers only. Phase 1's LLM and
-prompt capabilities have not been implemented. See [roadmap](docs/roadmap.md),
+The LLM foundation has a deterministic fake and an OpenAI SDK adapter with offline
+contract tests; see [provider usage and boundaries](docs/providers.md).
+The other eight modules and worker contain package markers only. Prompt management
+and agent execution remain planned. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
 Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
 and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
-and regression tests. P1-01 tests and P1-02 contract/error and dependency-boundary
-tests are implemented; the test plan records the remaining planned cases.
+and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
+implemented; the test plan records the remaining planned cases.
 
 ## Installation
 
@@ -98,6 +101,7 @@ process environment variables are ignored. Local `.env` files are ignored by Git
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
 | `API_HOST` | `127.0.0.1` | Nonempty host without whitespace |
 | `API_PORT` | `8000` | Integer from 1 to 65535 |
+| `OPENAI_API_KEY` | unset | Optional SecretStr; required only by the explicit OpenAI composition helper |
 
 `APP_ENV` is metadata; it does not enable production security or alter behavior.
 The startup command below passes host, port and log level from these settings to
@@ -145,15 +149,20 @@ uv run pytest -q
 ```
 
 Use `uv run ruff format .` to format changes. Tests isolate environment variables
-and `.env`, and use an in-process HTTP transport. They need no network, API keys,
-GPU or database. CI runs these same checks on pull requests and pushes to `main`
+and `.env`, and use in-process ASGI/HTTPX MockTransport. Provider contract tests
+exercise fake and real SDK translation without network, keys, GPU or database.
+CI runs these same checks on pull requests and pushes to `main`
 with read-only repository permissions and no service secrets.
 
 ## Current limitations
 
-There is no LLM adapter, prompt registry, RAG pipeline, MCP server, sandbox,
+There is no second external provider, streaming, automatic retry/fallback,
+prompt registry, RAG pipeline, MCP server, sandbox,
 authentication, authorization, cache, router, evaluation framework, agent loop,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local
 development; no production security or readiness guarantees are provided.
 Empty tracked directories are reserved for future work, not implemented features.
+OpenAI generation has been verified with mocked HTTP responses, not a live API call.
+Action output uses JSON object mode plus local validation, not native strict JSON
+Schema or tool execution. Request limits do not enforce a task-level USD budget.

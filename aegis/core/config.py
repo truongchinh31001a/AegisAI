@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,3 +24,4 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     api_host: str = Field(default="127.0.0.1", min_length=1, pattern=r"^\S+$")
     api_port: int = Field(default=8000, ge=1, le=65535)
+    openai_api_key: SecretStr | None = Field(default=None, repr=False)

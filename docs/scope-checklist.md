@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline tài liệu: `fe75fc6`; code hiện gồm P1-01 và P1-02.
+Ngày đối chiếu: 16/12/2026. Baseline trước thay đổi: `376cd79`; code hiện gồm P1-01–P1-03.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -21,7 +21,7 @@ Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1
 - `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
 - `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
 - Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Test plan phân biệt case
-  đã triển khai ở P1-01/P1-02 với các test tương lai còn là đề xuất.
+  đã triển khai ở P1-01/P1-02/P1-03 với các test tương lai còn là đề xuất.
 
 Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
 §0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.
@@ -54,7 +54,8 @@ Nguồn: §0.5–0.7, §0.12–0.13; NFR-05/06. Ưu tiên P0/P1.
 - [x] Chốt state vocabulary và error retryability; các lỗi mặc định không retry.
 - [ ] Thực thi trusted identity binding, policy checks, state transitions và HTTP
   error mapping khi triển khai composition roots/runtime tương ứng.
-- [x] FND-02 kiểm tra import core/harness không phụ thuộc FastAPI/apps/infrastructure.
+- [x] FND-02 kiểm tra import core/harness/LLM không phụ thuộc FastAPI/apps/SDK;
+  adapter OpenAI cụ thể đặt trong `apps/adapters`.
   Harness vẫn chỉ có package marker; injected ports sẽ được thêm cùng runtime.
 - [ ] Run manifest có code/config/prompt/model/data/policy version và trace ID;
   structured log được lọc secrets/PII và không chứa chain-of-thought.
@@ -67,11 +68,16 @@ Bằng chứng đóng scope: hợp đồng đã review, test `FND-*`, baseline P
 Nguồn: Module 01, FR-01, §0.6; Phase 1. Ưu tiên P0/P1.
 
 - [ ] Interface thống nhất messages, structured output, tool calls, usage và errors.
-- [ ] Fake provider deterministic để test không cần mạng/keys/GPU.
+- [x] P1-03: port async `generate`, model contracts và bốn typed action proposals;
+  [provider reference](providers.md) nêu rõ native tool calling/streaming chưa có.
+- [x] Fake provider scripted deterministic để test không cần mạng/keys/GPU.
+- [x] Adapter OpenAI đầu tiên qua cùng contract suite với fake bằng MockTransport;
+  request deadline/cancel, lỗi chuẩn hóa và client cleanup có tests.
 - [ ] Hai model/provider qua cùng bộ contract tests; có smoke test adapter thật opt-in.
 - [ ] Streaming có vòng đời kết thúc/hủy rõ ràng; không công bố output bị cắt là hoàn chỉnh.
 - [ ] Timeout, retry/backoff có giới hạn; chỉ retry lỗi transient.
-- [ ] Usage/cost được ghi nhận; thiếu usage phải ghi unknown hoặc xử lý theo policy,
+- [x] Normalize token usage trên response thành công; thiếu measurements/cost giữ unknown.
+- [ ] Usage/cost cho toàn task, kể cả failure/retry được ghi nhận; thiếu usage phải ghi unknown,
   không tự ghi bằng 0 rồi tuyên bố nằm trong budget.
 - [ ] Fallback chỉ tới model/provider được phép với dữ liệu của task.
 
@@ -243,6 +249,6 @@ cùng hành vi, không dồn đến cuối dự án.
 - [ ] Benchmark reproducible; mục tiêu chất lượng/chi phí/latency được báo theo số đo.
 - [ ] Tài liệu, CI, demo và known limitations khớp trạng thái thực tế.
 
-Baseline P1-01 có 19 tests. P1-02 bổ sung tests contracts, typed errors và ranh giới
-import; xem [test plan](test-plan.md) để đối chiếu phạm vi đã triển khai. Các tests này
-không chứng minh provider, authentication/authorization hoặc runtime đã hoạt động.
+Baseline P1-01/P1-02 có 162 tests. P1-03 bổ sung provider contract/adapter tests
+offline; xem [test plan](test-plan.md) để đối chiếu. Các tests này không chứng minh
+live provider, authentication/authorization hoặc runtime đã hoạt động.

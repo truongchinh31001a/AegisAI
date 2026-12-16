@@ -14,10 +14,11 @@ def test_settings_defaults() -> None:
         "log_level": "INFO",
         "api_host": "127.0.0.1",
         "api_port": 8000,
+        "openai_api_key": None,
     }
 
 
-def test_environment_overrides_all_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_environment_overrides_application_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     overrides = {
         "APP_NAME": "aegis-test",
         "APP_VERSION": "0.2.0",
@@ -32,6 +33,7 @@ def test_environment_overrides_all_settings(monkeypatch: pytest.MonkeyPatch) -> 
     assert Settings().model_dump() == {
         **{variable.lower(): value for variable, value in overrides.items()},
         "api_port": 9000,
+        "openai_api_key": None,
     }
 
 
@@ -80,3 +82,18 @@ def test_unknown_dotenv_key_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValidationError) as error:
         Settings()
     assert error.value.errors()[0]["type"] == "extra_forbidden"
+
+
+def test_optional_provider_secret_is_loaded_and_redacted(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=synthetic-file-key\n", encoding="utf-8")
+    from_file = Settings().openai_api_key
+    assert from_file is not None
+    assert from_file.get_secret_value() == "synthetic-file-key"
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-env-key")
+    settings = Settings()
+    assert settings.openai_api_key is not None
+    assert settings.openai_api_key.get_secret_value() == "synthetic-env-key"
+    assert "synthetic-env-key" not in repr(settings)
+    assert "synthetic-env-key" not in settings.model_dump_json()

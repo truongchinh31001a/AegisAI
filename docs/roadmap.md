@@ -1,13 +1,13 @@
 # Roadmap
 
 The phases below describe planned direction, not completed functionality.
-Phase 1 Tasks P1-01 and P1-02 are implemented in this repository. No later task IDs or
+Phase 1 Tasks P1-01, P1-02 and P1-03 are implemented in this repository. No later task IDs or
 completion claims are implied by the phase descriptions.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
-| 1 | LLM and Prompt Foundation | Reproducible foundation and shared contracts, then model access and prompts | P1-01/P1-02 implemented; providers, prompts and runtime planned |
+| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01/02/03 implemented; second provider, retries, prompts and runtime planned |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | Planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
@@ -29,7 +29,14 @@ Budget/Usage, state/role/status vocabulary, canonical typed errors, boundary
 validation and FND-01/FND-02 tests. See [contract reference](contracts.md).
 It adds no provider ports/adapters, authentication, policy engine or agent execution.
 
-Next: **P1-03 — FakeLLMProvider and the first provider adapter**, defining the
-provider request/response contract with that implementation. Keep
+## P1-03 boundary
+
+P1-03 adds the async provider port, model message/request/response and action
+envelopes, deterministic FakeLLMProvider and the first OpenAI Responses SDK adapter.
+The same contract suite runs against fake and actual SDK translation behind
+MockTransport; no live cloud call has been verified. Text and locally validated
+action proposals work; there is no action execution. See [providers](providers.md).
+
+Next: **P1-04 — second provider adapter and usage/retry handling**. Keep
 future provider SDKs and infrastructure dependencies out until their task requires
 them. Benchmark results must come from actual measured runs; none exist yet.

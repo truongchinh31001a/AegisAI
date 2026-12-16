@@ -137,7 +137,8 @@ except InvalidInputError as error:
 - **FND-03 subset only:** error payload and boundary validation tests use synthetic
   secret canaries. End-to-end API/log/audit redaction remains planned.
 - P1-01 health/config tests remain part of the suite. Provider ports, provider
-  request/response schemas and fake/real adapters are defined with P1-03/P1-04;
+  request/response schemas, the fake and first OpenAI adapter are now implemented
+  in P1-03; see [provider contracts](providers.md). A second adapter, retry and
   prompt/tool execution/security/runtime behavior remain separate tasks.
 
 Run the existing Ruff, mypy and pytest commands in the README. Tests need no network,

@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline tài liệu: `fe75fc6`; bổ sung P1-02.
+Ngày: 16/12/2026. Baseline trước thay đổi: `376cd79`; bổ sung P1-03.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -10,6 +10,8 @@ T01–T08 và AT-01–AT-12 giữ nguyên từ nguồn; ID case dưới đây do
 **Trạng thái:** 19 test P1-01 tiếp tục được giữ. P1-02 đã triển khai FND-01 ở lớp
 validation contracts/typed errors và FND-02 ở lớp kiểm tra import tĩnh. Phần bảo vệ
 error payload trong FND-03 được unit test; API/log/audit redaction vẫn chưa triển khai.
+P1-03 bổ sung provider contract tests cho fake và OpenAI SDK qua MockTransport,
+phủ một phần LLM-01/02/03/06. Chưa có lượt gọi provider thật, provider thứ hai hoặc retry loop.
 Các case còn lại vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -34,7 +36,7 @@ P0/P1/P2 theo scope checklist. P0 là gate bắt buộc, không được tính t
 bù trừ bằng case khác. Chưa có policy/transport nào thì chốt contract trước khi
 viết assertion cho API status cụ thể; không tự giả định route đã tồn tại.
 
-## 2. Baseline P1-01 và phần triển khai P1-02
+## 2. Baseline P1-01/P1-02 và phần triển khai P1-03
 
 | Nhóm test đang tồn tại | Số case sau parametrization | Kiểm tra |
 | --- | --- | --- |
@@ -65,12 +67,34 @@ Chưa có auth/RAG/tool/sandbox/agent/evaluation tests để suy ra các năng l
 Xem [contracts và các quyết định validation](contracts.md). Invalid payload không
 tạo execution: P1-02 chỉ validate data, chưa có task service/tool invocation để test
 side effects end-to-end. State vocabulary có enum; transitions/reservation/retry
-loop/authorization vẫn thuộc các task sau. Provider ports và schemas sẽ bổ sung ở P1-03.
+loop/authorization vẫn thuộc các task sau. Provider port và schemas có ở P1-03 bên dưới.
 
 Kết quả local khi hoàn thành P1-02 ngày 16/12/2026: **162 tests passed** (19 P1-01
 và 143 tests mới sau parametrization). `uv sync --locked`, Ruff lint/format check
 và `uv run mypy aegis apps` đều đạt; mypy kiểm tra 18 source files. Không thêm
 dependency. Đây không phải kết quả benchmark, coverage hoặc GitHub CI run.
+
+### P1-03 — provider contract và adapter tests offline
+
+| Case | Test file | Phạm vi đã có / giới hạn |
+| --- | --- | --- |
+| LLM-01 một phần | `tests/contracts/test_llm_provider.py` | Cùng 34 scenarios chạy hai lần: fake và adapter OpenAI với SDK thật + MockTransport; chưa có hai external providers/live model evidence |
+| LLM-02 một phần | Cùng contract suite, `tests/unit/llm/test_model_contracts.py` | Text/action contracts, invalid JSON/schema/unknown action, duplicate keys, non-finite data; tool registry/schema/quyền và repair chưa có |
+| LLM-03 một phần | Contract suite, `tests/integration/test_openai_adapter.py` | Timeout/error mapping, deadline/cancel, một attempt kể cả SDK client bật retry; backoff/retry loop còn ở P1-04 |
+| LLM-06 một phần | Contract suite, adapter tests | Token usage thành công, missing usage/cost giữ unknown; accounting failed calls/retries và USD budget chưa có |
+| FND-02/03 một phần | Import tests, adapter tests, config tests | SDK ở apps/adapters, safe errors, secret config redaction, reasoning/refusal không lộ; audit/redaction toàn hệ thống còn planned |
+
+Fake determinism, exhaustion, instance/result isolation và lifecycle client có test
+riêng. Không test nào trong bộ mặc định cần API key thật, mạng, database hoặc GPU.
+Native tools bị tắt; action proposals không thực thi. Action mode dùng JSON object
+wire format và Pydantic validation cục bộ, chưa phải native strict Structured Outputs.
+Xem [provider reference](providers.md) về contracts, cấu hình, error mapping và giới hạn.
+
+Kết quả local khi hoàn thành P1-03: **281 tests passed** (162 baseline + 119 tests
+mới sau parametrization). Contract suite có 68 executions cho cùng 34 scenarios;
+38 test riêng kiểm tra adapter. Ruff lint/format và mypy đều đạt (23 source files);
+`uv sync --locked`, `uv build`, nội dung wheel và ví dụ fake offline cũng đạt.
+Không chạy live OpenAI call hoặc benchmark; chưa xác minh model/account thật.
 
 Lệnh hiện chạy được:
 
@@ -369,7 +393,7 @@ có checksum, quyền truy cập và retention; không commit dữ liệu riêng
 
 ## 8. Lộ trình đưa test vào CI và Definition of Done
 
-1. **Ngay hiện tại:** chạy P1-01 và các test P1-02 cho FND-01/FND-02, cùng bốn
+1. **Ngay hiện tại:** chạy P1-01/P1-02 và provider contract/adapter tests P1-03, cùng bốn
    quality commands. Catalogue 83 case không tương đương số pytest tests;
    các case chưa triển khai không được tính là pass hoặc coverage.
 2. **Phase 1:** thêm contracts/fake/provider/prompt/smoke harness tests khi code xuất
@@ -400,6 +424,6 @@ gắn với run. Failed/NOT RUN phải hiện rõ; planned tests không được
 - Dataset 120 cases, fixtures, 80/40 split, cache/router corpus và ground truth chưa tạo.
 - Quality/performance/cost targets và coverage 80% chưa được đo; chưa có benchmark result.
 
-Next task theo backlog nguồn: **P1-03 FakeLLMProvider và provider adapter đầu tiên**,
-kèm model request/response contracts, provider port và contract tests. P1-02 dừng ở
-shared envelopes/errors; chưa triển khai provider hoặc bắt đầu task kế tiếp.
+Next task theo backlog nguồn: **P1-04 provider thứ hai và usage/retry handling**.
+P1-03 dừng ở fake + adapter OpenAI đầu tiên và các tests offline; chưa bắt đầu
+provider thứ hai, retry loop, routing hoặc harness.

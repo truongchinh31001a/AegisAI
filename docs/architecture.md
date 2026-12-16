@@ -5,8 +5,9 @@
 AegisAI is a modular monolith with a dedicated worker planned for background work.
 P1-01 implements settings and HTTP liveness; P1-02 adds shared data contracts,
 state vocabulary and typed errors in `aegis.core` (see [contract reference](contracts.md)).
-All domain modules, the worker runtime and external integrations shown below
-are planned. The product is a reusable agent harness.
+P1-03 adds the provider port, fake implementation and OpenAI SDK adapter, tested
+offline. Other modules, worker runtime and runtime integration remain planned.
+The product is a reusable agent harness.
 
 ## High-level design
 
@@ -18,7 +19,7 @@ flowchart TD
     API -. future wiring .-> Harness[aegis.harness: planned]
     Worker[apps.worker: planned composition root] -. future wiring .-> Harness
     Worker -. future configuration .-> Config
-    Harness -.-> LLM[aegis.llm: planned]
+    Harness -. future runtime wiring .-> LLM[Provider port + fake + OpenAI adapter: implemented foundation]
     Harness -.-> Prompts[aegis.prompts: planned]
     Harness -.-> RAG[aegis.rag: planned]
     Harness -.-> MCP[aegis.mcp: planned]
@@ -39,8 +40,9 @@ been selected. P1-01 does not create connections at startup or import time.
 | --- | --- | --- |
 | `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
-| `aegis/core` | Shared framework-independent settings, contracts and errors | Typed settings and P1-02 shared envelopes/errors |
-| `aegis/llm` | Model access and provider-independent contracts | Planned |
+| `apps/adapters` | Concrete SDK/infrastructure translation | First OpenAI Responses adapter, not wired to API |
+| `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes and P1-03 model contracts/LLMProvider |
+| `aegis/llm` | Provider-independent completion validation and fake generation | FakeLLMProvider and shared text/action validation |
 | `aegis/prompts` | Prompt management and versioning | Planned |
 | `aegis/rag` | Retrieval and context assembly | Planned |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
@@ -62,7 +64,8 @@ been selected. P1-01 does not create connections at startup or import time.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
-   Static import tests currently guard `aegis.core` and the empty harness package.
+   Static import tests currently guard core, the empty harness package and the LLM
+   domain package. The OpenAI SDK is confined to `apps/adapters/openai.py`.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
 5. BNPL_BIG_DATA is external. Integrate only through controlled MCP tools or APIs
@@ -82,6 +85,12 @@ that configuration. It makes no readiness claims.
 P1-02 contracts validate data and expose safe typed validation errors. They do not
 authenticate principals, resolve references, enforce permissions, reserve budget or
 execute state transitions. Those behaviors remain separate runtime responsibilities.
+
+P1-03's OpenAI adapter and scripted fake implement the same async generation port.
+Success returns a validated response; failures raise typed errors. Each request makes
+one attempt. Native SDK retries are disabled; request deadlines, cancellation and
+client cleanup are tested via MockTransport. There are no external connections at
+import/startup. See [provider contract and remaining limits](providers.md).
 
 The distribution explicitly includes `aegis` and `apps`. Python 3.12 and
 `uv.lock` define the development dependency environment. Tests isolate process
