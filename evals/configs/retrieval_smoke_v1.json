@@ -1,0 +1,233 @@
+{
+  "schema_version": "retrieval-config-v1",
+  "dataset_hash": "94f8517de4dc4c9cae615c71047c5bfcec37253a6d4998a514daaa1e70efdcf2",
+  "hybrid": {
+    "model": {
+      "provider": "fake",
+      "name": "synthetic-retrieval-axes",
+      "revision": "v1",
+      "dimensions": 4
+    },
+    "allowed_routes": [
+      {
+        "tenant_id": "tenant-a",
+        "model": {
+          "provider": "fake",
+          "name": "synthetic-retrieval-axes",
+          "revision": "v1",
+          "dimensions": 4
+        }
+      },
+      {
+        "tenant_id": "tenant-b",
+        "model": {
+          "provider": "fake",
+          "name": "synthetic-retrieval-axes",
+          "revision": "v1",
+          "dimensions": 4
+        }
+      }
+    ],
+    "max_candidate_chunks": 128,
+    "candidate_limit": 50,
+    "batch_size": 32,
+    "max_batch_chars": 131072,
+    "max_embedding_calls": 16,
+    "max_cache_entries": 0,
+    "timeout_seconds": 30.0,
+    "min_similarity": 0.0,
+    "lexical_weight": 1.0,
+    "dense_weight": 1.0,
+    "rrf_constant": 60
+  },
+  "context": {
+    "max_candidates": 50,
+    "max_sources": 5,
+    "max_context_chars": 16000,
+    "min_score": 0.0,
+    "timeout_seconds": 30.0
+  },
+  "limits": {
+    "max_trials": 128,
+    "case_timeout_seconds": 5.0,
+    "run_timeout_seconds": 30.0
+  },
+  "vectors": [
+    {
+      "text": "Synthetic repayment review window is seven days.",
+      "vector": {
+        "values": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic repayment review window is fourteen days.",
+      "vector": {
+        "values": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic arrears support guide explains repayment help.",
+      "vector": {
+        "values": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic repayment exception requires internal approval.",
+      "vector": {
+        "values": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic repayment review window is twenty days.",
+      "vector": {
+        "values": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic old notice: repayment requests use the archived process.",
+      "vector": {
+        "values": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic future repayment process.",
+      "vector": {
+        "values": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "Synthetic hidden overlapping repayment review policy.",
+      "vector": {
+        "values": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "review window",
+      "vector": {
+        "values": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "repayment review",
+      "vector": {
+        "values": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "debt assistance",
+      "vector": {
+        "values": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "arrears support",
+      "vector": {
+        "values": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "weather forecast",
+      "vector": {
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "text": "old notice",
+      "vector": {
+        "values": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "internal approval",
+      "vector": {
+        "values": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "text": "repayment",
+      "vector": {
+        "values": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

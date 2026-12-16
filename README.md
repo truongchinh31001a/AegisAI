@@ -18,7 +18,8 @@ P2-02 adds lexical retrieval and citations with current tenant/ACL/effective-dat
 P2-03 adds explicit embedding spaces, fake/Ollama embedding adapters and authorized
 hybrid retrieval using lexical + cosine ranks fused with RRF.
 P2-04 adds local reranking and bounded citation-based context, with point-of-use
-authorization and a separate fake-only context-to-generation smoke.
+authorization and a separate fake-only context-to-generation smoke. P2-05 adds a
+versioned 16-case synthetic dev ground truth and bounded retrieval evaluation runner.
 
 ## Problem
 
@@ -53,14 +54,14 @@ or connect to it in this task.
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
-| Evaluation Framework | `aegis.evaluation` | Planned |
+| Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
 | Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
 ## Current status
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
-P2-01–04 ingestion, authorized hybrid retrieval, local reranking and bounded context
-are tested offline. Live provider acceptance and durable worker integration remain pending.
+P2-01–05 ingestion, authorized hybrid retrieval, bounded context and synthetic
+retrieval evaluation are tested offline. Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
@@ -71,7 +72,7 @@ deterministic render tests; see [prompt usage and boundaries](docs/prompts.md).
 The harness smoke loop composes these foundations through core ports; see
 [harness scope and usage](docs/harness.md). RAG has offline ingestion and authorized hybrid retrieval;
 see [ingestion](docs/rag.md), [hybrid retrieval](docs/hybrid-retrieval.md) and
-[local reranking/context](docs/context.md). The other five modules and worker contain
+[local reranking/context](docs/context.md). The other four modules and worker contain
 package markers only. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
@@ -80,7 +81,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **1023 passing tests**; live
+retry response/usage validation. The local suite has **1094 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task
@@ -140,6 +141,20 @@ context and fake generation. Sources enter user JSON; trusted instructions stay
 separate. Materialization rechecks current grants and canonical content, including
 for a saved bundle. No live model/network call is made. See [context contracts and
 limits](docs/context.md); READY/PARTIAL/ABSTAIN describe source selection, not answer quality.
+
+## Run the synthetic retrieval evaluation
+
+```powershell
+uv run python -m apps.retrieval_eval
+uv run python -m apps.retrieval_eval --systems lexical hybrid hybrid-context
+```
+
+The default evaluates hybrid-context against 16 public synthetic dev cases, with
+pinned data/config/model-space provenance and JSON results. The comparison exits 1
+because lexical misses the known synonym case; that failed case is retained.
+These are smoke results using scripted vectors, not real semantic-quality evidence.
+No held_out split or live model is supplied. See [fixture/oracles](evals/README.md)
+and [metrics, errors and reproducibility](docs/retrieval-evaluation.md).
 
 ## Installation
 

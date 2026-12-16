@@ -4,18 +4,19 @@ The phases below describe planned direction, not completed functionality.
 Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemented
 and tested offline. Live provider acceptance and durable runtime work remain open.
 Phase 2 has P2-01 ingestion, P2-02 authorized lexical retrieval/citations
-P2-03 embeddings/hybrid retrieval and P2-04 local reranking/bounded context,
+P2-03 embeddings/hybrid retrieval, P2-04 local reranking/bounded context
+and P2-05 synthetic retrieval evaluation,
 using a local task breakdown documented below.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
-| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–04 authorized ingestion/hybrid retrieval + local rerank/context offline; live, ground truth and durable integration pending |
+| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–05 authorized retrieval/context + synthetic ground truth/runner offline; live, held-out quality and durable integration pending |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
-| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned |
+| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
@@ -149,5 +150,25 @@ The offline smoke composes this with synthetic hybrid retrieval and FakeLLMProvi
 It does not implement a learned reranker, semantic contradiction/grounding verifier,
 production answer service, tokenizer/model-window reservation, API/worker/runtime
 integration or external identity authority. Live Ollama stays deferred. Next Phase 2
-step: create a versioned retrieval ground-truth set and deterministic evaluation
-runner before making quality claims or choosing/tuning a learned reranker.
+step is implemented below as P2-05 synthetic retrieval evaluation; real model
+quality/held-out evaluation is still required before choosing/tuning a learned reranker.
+
+## P2-05 boundary and next step
+
+A public synthetic dev dataset pins eight documents, four snapshots and sixteen
+explicit retrieval oracles. The independent validator checks IDs/refs/permissions
+and family/query/snapshot split leakage. RetrievalEvaluationRunner injects oracle-free
+system inputs, bounds trials/deadlines, keeps failed answerable cases in macro Recall@5
+and separately scores expected-empty/error outcomes. Safety/integrity failures cannot
+be overridden by relevance. Reports retain counts, nullable usage and actual provenance.
+
+The app composes real lexical/hybrid/context implementations with scripted fake
+vectors. It re-prepares chunk pins, resets state per trial and packages fixtures for
+source/wheel use. The observed lexical synonym miss is reported, not relabeled.
+See [evaluation scope and observed smoke](retrieval-evaluation.md).
+
+This is not the 120-task benchmark, a blind held-out set, a live-model quality gate,
+semantic grounding/conflict verification, BNPL verification or the full evaluation
+framework. Live Ollama remains deferred. Next: define the remaining Phase 2
+source/answer-verification boundary and integration gates before declaring Phase 2
+accepted; keep learned reranker/live evaluation and production auth/storage work open.

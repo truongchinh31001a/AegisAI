@@ -1,2 +1,3 @@
 # Raw-byte checksums in reviewed RAG fixtures must match on Windows and Linux.
 fixtures/rag/*.md text eol=lf
+evals/**/*.json text eol=lf

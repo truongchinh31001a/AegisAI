@@ -190,3 +190,7 @@ Live Ollama remains deferred by user choice. No real embedding model/dimensions,
 Recall@5, semantic conflict detection, latency/cost benchmark, persistent vector DB,
 learned reranker or API/worker/production context-to-LLM integration has been
 accepted by these tests; P2-04 adds a separate fake-only composition.
+
+P2-05 now supplies [synthetic retrieval oracles and evaluation](retrieval-evaluation.md)
+for this composition. Its scripted-vector scores are fixture smoke only and do not
+close real embedding/Recall@5 acceptance gates.

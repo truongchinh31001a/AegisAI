@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 17/12/2026. Baseline trước P2-04: `417657a`; P1 và P2-01–04
+Ngày đối chiếu: 17/12/2026. Baseline trước P2-05: `909c722`; P1 và P2-01–05
 được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
@@ -147,7 +147,10 @@ Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
 - [x] P2-02: local grant revocation chặn stale citations; duplicate ingest không reset
   ACL; overlapping active versions bị exclude, không tự fallback bản cũ.
 - [ ] Thiếu nguồn, nguồn mâu thuẫn hoặc hết hiệu lực thì abstain/partial có lý do.
-- [ ] Có ground truth retrieval, Recall@5 và kiểm tra citation/grounding.
+- [x] P2-05: 16 public synthetic dev cases có gold chunk refs, data/config hash,
+  independent permission/split validation; lexical/hybrid/context runner có Recall@5
+  với mẫu số rõ và no-answer/error checks. Scripted vectors không chứng minh semantic quality.
+- [ ] Nghiệm thu ground truth đầy đủ, held-out/live Recall@5 và citation/semantic grounding.
 
 Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài liệu trái quyền.
 
@@ -222,6 +225,10 @@ Bằng chứng: `GAT-*`, `E2E-03/07/09`, `BEN-*`; benchmark paired theo cùng ta
 
 Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn thiện Phase 6.
 
+- [x] P2-05 subset: synthetic retrieval dataset/runner, oracles không đưa vào system
+  input; fail cases vẫn ở denominator; policy/integrity failure luôn chặn pass.
+- [x] P2-05 subset: manifest data/config/source/model/reranker versions, actual run ID/time,
+  nullable usage và repeatable report hash; case/run limits và safe failures có tests.
 - [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
 - [ ] Deterministic verifier kiểm số liệu, schema, evidence, citation và artifact trước publish.
 - [ ] Failure không được đổi thành verified; repair có giới hạn, partial/failed có reason.

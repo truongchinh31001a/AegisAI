@@ -22,6 +22,9 @@ retrieval, explicit tenant/model routes and snapshot checks across awaits. P2-04
 adds local reranking and bounded citation-based context with point-of-use access
 checks; [context-to-generation composition](context.md) is fake-only. Production
 model/API/worker/harness integration and learned-reranker evaluation remain open.
+P2-05 adds synthetic retrieval ground truth and a bounded evaluation runner through
+injected system ports; [evaluation architecture](retrieval-evaluation.md) distinguishes
+fixture smoke from live/held-out quality evidence.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -69,7 +72,12 @@ flowchart TD
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
-    Harness -.-> Evaluation[aegis.evaluation: planned]
+    Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
+    EvalCLI[apps.retrieval_eval: explicit offline composition] --> Evaluation
+    Evaluation --> EvalPort[Oracle-free RetrievalEvalSystem input]
+    EvalPort -->|injected port| EvalPipeline[apps: isolated lexical/hybrid/context trials]
+    EvalPipeline --> RAG
+    Evaluation --> EvalReport[Counts / macro Recall at 5 / safe failures / manifest]
     MCP -. controlled tools or APIs, future .-> BNPL[External BNPL_BIG_DATA]
 ```
 
@@ -99,11 +107,11 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
-| `aegis/evaluation` | Quality, safety and cost evaluation | Planned |
+| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; full task evaluation remains planned |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
-| `evals/datasets`, `evals/configs` | Future versioned evaluation inputs | Empty placeholders |
-| `fixtures` | Nonsecret test inputs | Prompt golden, synthetic policy v1/v2 and reviewed chunk bundle; retrieval dataset planned |
+| `evals/datasets`, `evals/configs` | Versioned evaluation inputs | 16-case synthetic dev dataset + config/vector pins; no held-out/live benchmark |
+| `fixtures` | Nonsecret test inputs | Prompt golden, synthetic policy v1/v2 and reviewed chunk bundle; retrieval oracles now in evals |
 | `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
 
 ## Dependency rules
@@ -116,7 +124,7 @@ been selected. P1-01 does not create connections at startup or import time.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
-   Static import tests currently guard core, harness, prompt, RAG and LLM
+   Static import tests currently guard core, harness, prompt, RAG, evaluation and LLM
    domain package. HTTPX/Ollama and optional OpenAI details remain in apps adapters.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
@@ -193,3 +201,8 @@ Page **13 Local rerank and context P2-04** shows atomic canonical evidence reads
 local reranking, bounded whole-source selection and point-of-use materialization
 before a fake generation call. Pages 07–12 remain historical implementation snapshots.
 The source role/data tests are not a claim of live-model prompt-injection immunity.
+
+Page **14 Retrieval evaluation P2-05** shows pinned dataset/config, independent
+oracle/split validation, oracle-free injected trials, safety-first scoring and actual
+run provenance. Pages 07–13 remain historical snapshots. The corpus/vectors are
+public synthetic smoke fixtures; no live or blind held-out result is implied.

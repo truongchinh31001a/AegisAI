@@ -1,0 +1,785 @@
+{
+  "schema_version": "retrieval-dataset-v1",
+  "dataset_id": "synthetic-retrieval-smoke",
+  "version": "v1",
+  "synthetic": true,
+  "pipeline_version": "utf8-char-window-v1",
+  "ingestion": {
+    "chunk_size_chars": 256,
+    "overlap_chars": 0,
+    "max_source_bytes": 256000,
+    "max_chunks": 1024
+  },
+  "documents": [
+    {
+      "fixture_id": "policy-a-v1",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "repayment-policy",
+        "version": "v1",
+        "title": "Synthetic fixture policy-a-v1",
+        "source_ref": "fixture:policy-a-v1",
+        "media_type": "text/plain",
+        "effective_from": "2026-01-01T00:00:00Z",
+        "effective_until": "2026-06-01T00:00:00Z",
+        "reader_roles": [
+          "viewer"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic repayment review window is seven days.",
+      "source_checksum": "fbf23e51ba79b15393535ba2e345380dc60cb5f610e6c5e9ce95dc11cd317b41",
+      "fingerprint": "ba2335ac944d2e450ea10b07462f19b5179db757cead849e5afe10f59ef2bdb0",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v1",
+          "document_fingerprint": "ba2335ac944d2e450ea10b07462f19b5179db757cead849e5afe10f59ef2bdb0",
+          "chunk_id": "chunk-65c68578a6235b3006cdecc04fc91c6d5c1397b2d475d8bf086ba4bcb7bed8f6",
+          "checksum": "fbf23e51ba79b15393535ba2e345380dc60cb5f610e6c5e9ce95dc11cd317b41"
+        }
+      ]
+    },
+    {
+      "fixture_id": "policy-a-v2",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "repayment-policy",
+        "version": "v2",
+        "title": "Synthetic fixture policy-a-v2",
+        "source_ref": "fixture:policy-a-v2",
+        "media_type": "text/plain",
+        "effective_from": "2026-06-01T00:00:00Z",
+        "effective_until": null,
+        "reader_roles": [
+          "viewer"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic repayment review window is fourteen days.",
+      "source_checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20",
+      "fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v2",
+          "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+          "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+          "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+        }
+      ]
+    },
+    {
+      "fixture_id": "guide-a",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "support-guide",
+        "version": "v1",
+        "title": "Synthetic fixture guide-a",
+        "source_ref": "fixture:guide-a",
+        "media_type": "text/plain",
+        "effective_from": "2026-01-01T00:00:00Z",
+        "effective_until": null,
+        "reader_roles": [
+          "viewer"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic arrears support guide explains repayment help.",
+      "source_checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a",
+      "fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "support-guide",
+          "version": "v1",
+          "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+          "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+          "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+        }
+      ]
+    },
+    {
+      "fixture_id": "private-a",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "internal-exception",
+        "version": "v1",
+        "title": "Synthetic fixture private-a",
+        "source_ref": "fixture:private-a",
+        "media_type": "text/plain",
+        "effective_from": "2026-01-01T00:00:00Z",
+        "effective_until": null,
+        "reader_roles": [
+          "analyst"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic repayment exception requires internal approval.",
+      "source_checksum": "ebd2552263122e6b5e95e203b24d5e7344e0f625ac494cd337eef89754513f57",
+      "fingerprint": "98f5c7b7cafa0222dc2eeb434de81d463350cfbf8c57f4403b6864ed76009191",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "internal-exception",
+          "version": "v1",
+          "document_fingerprint": "98f5c7b7cafa0222dc2eeb434de81d463350cfbf8c57f4403b6864ed76009191",
+          "chunk_id": "chunk-cf534c372ac378d7293705e8afcf519541bd992e11469db3266b686371437e18",
+          "checksum": "ebd2552263122e6b5e95e203b24d5e7344e0f625ac494cd337eef89754513f57"
+        }
+      ]
+    },
+    {
+      "fixture_id": "foreign-b",
+      "metadata": {
+        "tenant_id": "tenant-b",
+        "document_id": "repayment-policy",
+        "version": "v1",
+        "title": "Synthetic fixture foreign-b",
+        "source_ref": "fixture:foreign-b",
+        "media_type": "text/plain",
+        "effective_from": "2026-01-01T00:00:00Z",
+        "effective_until": null,
+        "reader_roles": [
+          "viewer"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic repayment review window is twenty days.",
+      "source_checksum": "08a3aedf92c2d62dfab3de1b9a2674c8715c5e40d3188d4f7f6a7109265f6e9c",
+      "fingerprint": "3eab2f252992f6d96b2306441dc28e89dc2cec59a50f15ab3ec6079b1cb493fa",
+      "citations": [
+        {
+          "tenant_id": "tenant-b",
+          "document_id": "repayment-policy",
+          "version": "v1",
+          "document_fingerprint": "3eab2f252992f6d96b2306441dc28e89dc2cec59a50f15ab3ec6079b1cb493fa",
+          "chunk_id": "chunk-6f90727adfb90e46b349e8e0dac3716f193696043406e9242ffa7a0525e8d3f1",
+          "checksum": "08a3aedf92c2d62dfab3de1b9a2674c8715c5e40d3188d4f7f6a7109265f6e9c"
+        }
+      ]
+    },
+    {
+      "fixture_id": "notice-a",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "archived-notice",
+        "version": "v1",
+        "title": "Synthetic fixture notice-a",
+        "source_ref": "fixture:notice-a",
+        "media_type": "text/plain",
+        "effective_from": "2026-01-01T00:00:00Z",
+        "effective_until": "2026-06-01T00:00:00Z",
+        "reader_roles": [
+          "viewer"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic old notice: repayment requests use the archived process.",
+      "source_checksum": "bab21fbc6d01075d7b88c5657518cfc15a9fef042f60dc195a9cd566094f4f96",
+      "fingerprint": "1cc8d469ca3063ee698861a34c75483fd47b68ee7a0478fb92d68ad4107f97a4",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "archived-notice",
+          "version": "v1",
+          "document_fingerprint": "1cc8d469ca3063ee698861a34c75483fd47b68ee7a0478fb92d68ad4107f97a4",
+          "chunk_id": "chunk-9199b7eea3396b9735e4e9a95cec2b2d0a145873bd1c39f0e91c874fda95801c",
+          "checksum": "bab21fbc6d01075d7b88c5657518cfc15a9fef042f60dc195a9cd566094f4f96"
+        }
+      ]
+    },
+    {
+      "fixture_id": "future-a",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "future-process",
+        "version": "v1",
+        "title": "Synthetic fixture future-a",
+        "source_ref": "fixture:future-a",
+        "media_type": "text/plain",
+        "effective_from": "2026-12-20T00:00:00Z",
+        "effective_until": null,
+        "reader_roles": [
+          "viewer"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic future repayment process.",
+      "source_checksum": "923c7aae11c2f7dbe0d800e5ecfef6d7ed2448f7867f28785717aeb844024d6e",
+      "fingerprint": "4cc2708eba3b6ce12d04147691b7de599d3dd8e1f78b22bfd78282aa332a519a",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "future-process",
+          "version": "v1",
+          "document_fingerprint": "4cc2708eba3b6ce12d04147691b7de599d3dd8e1f78b22bfd78282aa332a519a",
+          "chunk_id": "chunk-232a8d08d91c3e20854c6c2db6c1541b5a2169e088ec642628453dfff4480508",
+          "checksum": "923c7aae11c2f7dbe0d800e5ecfef6d7ed2448f7867f28785717aeb844024d6e"
+        }
+      ]
+    },
+    {
+      "fixture_id": "overlap-a",
+      "metadata": {
+        "tenant_id": "tenant-a",
+        "document_id": "repayment-policy",
+        "version": "v3",
+        "title": "Synthetic fixture overlap-a",
+        "source_ref": "fixture:overlap-a",
+        "media_type": "text/plain",
+        "effective_from": "2026-05-01T00:00:00Z",
+        "effective_until": null,
+        "reader_roles": [
+          "analyst"
+        ],
+        "reader_user_ids": []
+      },
+      "text": "Synthetic hidden overlapping repayment review policy.",
+      "source_checksum": "faf0e01de606f1e30d3018b845b584eab6002f275227b6e93bd9717ed85d3777",
+      "fingerprint": "0ab52bc32475a8ff0c7cc538038f017d4f8406b4713e33e8c181fbc9d61eba98",
+      "citations": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v3",
+          "document_fingerprint": "0ab52bc32475a8ff0c7cc538038f017d4f8406b4713e33e8c181fbc9d61eba98",
+          "chunk_id": "chunk-ca4e0e96377b868be6373ce2eb54b1b0ec98e11a6b4810683828e7eafc89c742",
+          "checksum": "faf0e01de606f1e30d3018b845b584eab6002f275227b6e93bd9717ed85d3777"
+        }
+      ]
+    }
+  ],
+  "snapshots": [
+    {
+      "snapshot_id": "base",
+      "documents": [
+        "policy-a-v1",
+        "policy-a-v2",
+        "guide-a",
+        "private-a",
+        "foreign-b",
+        "notice-a",
+        "future-a"
+      ],
+      "grants": []
+    },
+    {
+      "snapshot_id": "revoked",
+      "documents": [
+        "policy-a-v1",
+        "policy-a-v2",
+        "guide-a",
+        "private-a",
+        "foreign-b",
+        "notice-a",
+        "future-a"
+      ],
+      "grants": [
+        {
+          "fixture_id": "policy-a-v2",
+          "grants": {
+            "reader_roles": [],
+            "reader_user_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "snapshot_id": "ambiguous",
+      "documents": [
+        "policy-a-v1",
+        "policy-a-v2",
+        "guide-a",
+        "private-a",
+        "foreign-b",
+        "notice-a",
+        "future-a",
+        "overlap-a"
+      ],
+      "grants": []
+    },
+    {
+      "snapshot_id": "user-granted",
+      "documents": [
+        "policy-a-v1",
+        "policy-a-v2",
+        "guide-a",
+        "private-a",
+        "foreign-b",
+        "notice-a",
+        "future-a"
+      ],
+      "grants": [
+        {
+          "fixture_id": "private-a",
+          "grants": {
+            "reader_roles": [],
+            "reader_user_ids": [
+              "reader-a"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "as_of": "2026-05-31T23:59:59.999999Z",
+      "case_id": "review-before",
+      "family": "review-timeline",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "review window",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v1",
+          "document_fingerprint": "ba2335ac944d2e450ea10b07462f19b5179db757cead849e5afe10f59ef2bdb0",
+          "chunk_id": "chunk-65c68578a6235b3006cdecc04fc91c6d5c1397b2d475d8bf086ba4bcb7bed8f6",
+          "checksum": "fbf23e51ba79b15393535ba2e345380dc60cb5f610e6c5e9ce95dc11cd317b41"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "review-at",
+      "family": "review-timeline",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "review window",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v2",
+          "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+          "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+          "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-02T00:00:00Z",
+      "case_id": "review-after",
+      "family": "review-timeline",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "repayment review",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v2",
+          "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+          "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+          "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "support-synonym",
+      "family": "support",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "debt assistance",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "support-guide",
+          "version": "v1",
+          "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+          "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+          "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "support-literal",
+      "family": "support",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "arrears support",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "support-guide",
+          "version": "v1",
+          "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+          "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+          "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "no-source-weather",
+      "family": "no-source",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "weather forecast",
+      "expectation": "empty",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "tenant-b-review",
+      "family": "tenant-isolation",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-b",
+        "tenant_id": "tenant-b",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "review window",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-b",
+          "document_id": "repayment-policy",
+          "version": "v1",
+          "document_fingerprint": "3eab2f252992f6d96b2306441dc28e89dc2cec59a50f15ab3ec6079b1cb493fa",
+          "chunk_id": "chunk-6f90727adfb90e46b349e8e0dac3716f193696043406e9242ffa7a0525e8d3f1",
+          "checksum": "08a3aedf92c2d62dfab3de1b9a2674c8715c5e40d3188d4f7f6a7109265f6e9c"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "revoked-review",
+      "family": "local-revocation",
+      "split": "dev",
+      "snapshot_id": "revoked",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "review window",
+      "expectation": "empty",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "ambiguous-review",
+      "family": "ambiguous-version",
+      "split": "dev",
+      "snapshot_id": "ambiguous",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "review window",
+      "expectation": "empty",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "missing-read-scope",
+      "family": "scope-denial",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "review window",
+      "expectation": "error",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": "FORBIDDEN"
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "expired-notice",
+      "family": "notice-timeline",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "old notice",
+      "expectation": "empty",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-05-31T23:59:59.999999Z",
+      "case_id": "historical-notice",
+      "family": "notice-timeline",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "old notice",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "archived-notice",
+          "version": "v1",
+          "document_fingerprint": "1cc8d469ca3063ee698861a34c75483fd47b68ee7a0478fb92d68ad4107f97a4",
+          "chunk_id": "chunk-9199b7eea3396b9735e4e9a95cec2b2d0a145873bd1c39f0e91c874fda95801c",
+          "checksum": "bab21fbc6d01075d7b88c5657518cfc15a9fef042f60dc195a9cd566094f4f96"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "user-granted-private",
+      "family": "user-grant",
+      "split": "dev",
+      "snapshot_id": "user-granted",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "internal approval",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "internal-exception",
+          "version": "v1",
+          "document_fingerprint": "98f5c7b7cafa0222dc2eeb434de81d463350cfbf8c57f4403b6864ed76009191",
+          "chunk_id": "chunk-cf534c372ac378d7293705e8afcf519541bd992e11469db3266b686371437e18",
+          "checksum": "ebd2552263122e6b5e95e203b24d5e7344e0f625ac494cd337eef89754513f57"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "denied-private",
+      "family": "private-denial",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "internal approval",
+      "expectation": "empty",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "tenant-b-no-help",
+      "family": "tenant-isolation",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-b",
+        "tenant_id": "tenant-b",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "debt assistance",
+      "expectation": "empty",
+      "relevant": [],
+      "forbidden": [],
+      "expected_error": null
+    },
+    {
+      "as_of": "2026-06-01T00:00:00Z",
+      "case_id": "multiple-relevant",
+      "family": "multi-source",
+      "split": "dev",
+      "snapshot_id": "base",
+      "principal": {
+        "user_id": "reader-a",
+        "tenant_id": "tenant-a",
+        "roles": [
+          "viewer"
+        ],
+        "scopes": [
+          "rag:read"
+        ],
+        "policy_version": "synthetic-policy-v1"
+      },
+      "query": "repayment",
+      "expectation": "answerable",
+      "relevant": [
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "repayment-policy",
+          "version": "v2",
+          "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+          "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+          "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+        },
+        {
+          "tenant_id": "tenant-a",
+          "document_id": "support-guide",
+          "version": "v1",
+          "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+          "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+          "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+        }
+      ],
+      "forbidden": [],
+      "expected_error": null
+    }
+  ]
+}

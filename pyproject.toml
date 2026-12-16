@@ -35,8 +35,13 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["aegis", "apps"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"evals/datasets/retrieval_smoke_v1.json" = "aegis/evaluation/data/datasets/retrieval_smoke_v1.json"
+"evals/configs/retrieval_smoke_v1.json" = "aegis/evaluation/data/configs/retrieval_smoke_v1.json"
+
 [tool.hatch.build.targets.sdist]
-include = ["/aegis", "/apps", "/tests", "/fixtures", "/docs", "/README.md", "/.python-version"]
+include = ["/aegis", "/apps", "/tests", "/fixtures", "/evals", "/docs", "/README.md", "/.python-version"]
+exclude = ["/evals/runs"]
 
 [tool.ruff]
 target-version = "py312"

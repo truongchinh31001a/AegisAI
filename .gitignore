@@ -26,6 +26,9 @@ coverage.xml
 build/
 dist/
 
+# Generated evaluation reports are local run evidence, not oracle fixtures.
+evals/runs/
+
 # Local tools and generated logs
 .idea/
 .vscode/

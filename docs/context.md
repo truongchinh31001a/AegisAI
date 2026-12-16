@@ -166,7 +166,8 @@ denied-body decoding, deduplication, exact budget boundaries, malformed outputs,
 tampered bundles, prompt-channel capture, revocation across awaits, timeout/cancel
 and the offline CLI.
 
-Remaining: ground-truth retrieval/evaluation corpus, learned reranker acceptance if
+P2-05 adds [synthetic retrieval ground truth and a runner](retrieval-evaluation.md).
+Remaining: representative/held-out retrieval evaluation, learned reranker acceptance if
 needed, semantic absence/conflict/grounding verification, live Ollama, durable
 storage/authentication, API/worker/MinimalHarness integration, model-window/token
 budgets and production publication checks. No quality, latency, cost or coverage

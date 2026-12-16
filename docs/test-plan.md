@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 17/12/2026. Baseline trước P2-04: `417657a`; P1 và P2-01–04 được test offline.
+Ngày: 17/12/2026. Baseline trước P2-05: `909c722`; P1 và P2-01–05 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -18,6 +18,7 @@ P2-01 là ID nội bộ cho ingestion text/Markdown và version/chunk publicatio
 P2-02 thêm scoped lexical retrieval/citations, local ACL revocation và các negative tests.
 P2-03 thêm embeddings/hybrid RRF, explicit routing và authorization qua async calls; test offline.
 P2-04 thêm local reranking, canonical context selection/materialization và fake-only model boundary tests.
+P2-05 thêm 16-case synthetic dev ground truth, independent oracle validation và bounded retrieval runner.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -315,6 +316,38 @@ không phải model-token/USD reservation. Learned reranker, ground-truth datase
 Recall@5, semantic conflict/grounding verifier, external auth/policy authority và
 API/worker/production publication boundary chưa nghiệm thu. Live Ollama vẫn NOT RUN
 theo lựa chọn người dùng. Xem [context reference](context.md).
+
+
+
+### P2-05 — retrieval ground truth và deterministic evaluation (offline)
+
+Baseline: `909c722`, **1023 tests**. Dataset/config tại `evals/` là 16 public synthetic
+**dev** cases (9 answerable / 6 empty / 1 expected denial), không phải held-out hay
+120-task/80–40 plan. Ground truth được khai báo riêng, không lấy từ observed hits.
+
+| Scope/case | Automated evidence | Assertions và giới hạn |
+| --- | --- | --- |
+| EVAL-03 subset | `tests/unit/evaluation/test_datasets.py` | Data/config pins, duplicate/unknown IDs/refs, impossible/denied gold, query/family/snapshot leakage giữa splits, aliases không bypass; representative semantic labeling vẫn cần review |
+| RAG-02 / EVAL-04 | `tests/unit/evaluation/test_retrieval.py` | Macro mean theo query, failed answerable vẫn recall=0, unique top-5 only, no-answer/error riêng; denominator 0 => null; missing usage giữ unknown |
+| EVAL-01 safety subset | Evaluation unit tests | Recall=1 vẫn fail khi private/foreign/inactive/forged/duplicate/untracked refs; kiểm cả candidates và final refs; malformed output không được pass |
+| EVAL-05 subset | `tests/integration/test_retrieval_evaluation.py` | Actual isolated lexical/hybrid/context pipelines, same-data repeated digest, changed config changes hash, source/model/reranker provenance; gold không đưa vào system input |
+| RAG-03/04/05/06 subset | Dataset + integration | Two tenants, exact version cutoff/expiry, future/private docs, revoked/user grants, ambiguous hidden version và expected empty/errors qua real read checks |
+| Failure/bounds | Unit + integration | Limits/preflight, trial/run timeout, cancellation, safe unexpected/typed errors, missing vectors/files, malformed/duplicate/nonfinite JSON, oversized input, wrong hash/chunk pins; no fallback/retry |
+| CLI/package | Integration + build checks | Default 16 rows/exit 0; comparison 48 rows/exit 1 với lexical miss; missing held_out exit 2; JSON reports không raw body; wheel bundled data chạy ngoài checkout |
+
+Kết quả P2-05: **1094 tests passed** (1023 baseline + **71** cases mới sau parametrization).
+Ruff lint/format và strict mypy đạt; build/wheel/sdist, links và diagram XML được kiểm tra riêng.
+Không suy ra coverage %, remote CI đã chạy hay full M08/Phase 6 nghiệm thu.
+
+Observed synthetic comparison: lexical strict 15/16, hybrid 16/16 và hybrid-context
+16/16; macro Recall@5 lần lượt 8/9, 9/9 và 9/9 trên chín answerable cases. Tất cả
+có 6/6 expected-empty và 1/1 error, zero invalid/unauthorized/duplicate refs trên fixture.
+Lexical `support-synonym` vẫn fail. Vector giả được khai báo cho known inputs nên
+**không** dùng các số này làm bằng chứng semantic quality hoặc real Recall@5 gate.
+
+Live Ollama, learned reranker, hidden/representative held-out set, larger task dataset,
+semantic conflict/grounding/BNPL verifier và production authorization/publication vẫn
+NOT RUN/chưa triển khai. Xem [metric definitions và provenance](retrieval-evaluation.md).
 
 
 ## 3. Fixtures và oracle cần xây dựng
@@ -648,6 +681,6 @@ injection/financial verification vẫn chưa hoàn tất. Trước integration t
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
 
-**P2-01–04:** ingestion, authorized hybrid retrieval/citations, local reranking và
-bounded context/materialization có evidence offline. Live model acceptance, learned
-reranker/quality evaluation, production context wiring và semantic grounding vẫn mở.
+**P2-01–05:** ingestion, authorized hybrid/context và synthetic retrieval evaluation
+có evidence offline. Representative/held-out/live model acceptance, learned reranker,
+production context wiring và semantic grounding vẫn mở; 16 dev cases không thay 120-task plan.

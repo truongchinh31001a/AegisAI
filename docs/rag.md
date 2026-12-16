@@ -124,6 +124,6 @@ acceptance remains deferred by the user's earlier choice.
 
 P2-02 implements permission/effective-date-aware lexical retrieval and citations;
 P2-03 adds [embeddings/hybrid retrieval](hybrid-retrieval.md). P2-04 adds
-[local reranking/bounded context](context.md). Evaluation fixtures, learned-reranker
-acceptance and production context integration remain next. No source
+[local reranking/bounded context](context.md). P2-05 adds [synthetic evaluation fixtures/runner](retrieval-evaluation.md). Real/held-out
+quality acceptance, learned-reranker acceptance and production context integration remain next. No source
 task IDs beyond Phase 1 are implied by this local breakdown.

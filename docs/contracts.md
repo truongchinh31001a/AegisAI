@@ -167,3 +167,7 @@ embedding RPC as one model call without assuming known tokens or zero local cost
 P2-04 adds [local reranker, canonical evidence snapshots and bounded context contracts](context.md).
 Context states describe selection only. A saved ContextBundle is not an access
 capability; materialization re-authorizes and reconstructs its user-channel payload.
+
+P2-05 adds [synthetic dataset, oracle-free system input, observation and report contracts](retrieval-evaluation.md).
+Reports separate recall, expected-empty/errors and mandatory safety/integrity failures;
+zero metric denominators are null and missing usage cannot become zero.
