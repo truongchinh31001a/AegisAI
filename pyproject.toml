@@ -11,6 +11,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115,<1",
     "httpx>=0.28,<1",
+    "jsonschema>=4.23,<5",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "uvicorn>=0.34,<1",
@@ -28,13 +29,14 @@ dev = [
     "pytest>=8.3,<10",
     "pytest-asyncio>=0.25,<2",
     "ruff>=0.11,<1",
+    "types-jsonschema>=4.23,<5",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = ["aegis", "apps"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/aegis", "/apps", "/tests", "/docs", "/README.md", "/.python-version"]
+include = ["/aegis", "/apps", "/tests", "/fixtures", "/docs", "/README.md", "/.python-version"]
 
 [tool.ruff]
 target-version = "py312"

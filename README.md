@@ -9,6 +9,8 @@ shared data contracts and typed errors; P1-03 adds fake generation and the first
 provider adapter behind a common async contract. Local generation now defaults
 to **Ollama**, with OpenAI retained as an optional adapter. P1-04 adds bounded Ollama
 retries and per-generation usage accounting; live acceptance remains pending.
+P1-05 adds an in-memory Prompt Registry with explicit version/hash pinning, validated
+rendering and local output schema checks.
 
 ## Problem
 
@@ -36,7 +38,7 @@ or connect to it in this task.
 | Module | Package | Status |
 | --- | --- | --- |
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
-| Prompt Engineering and Management | `aegis.prompts` | Planned |
+| Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
 | Advanced RAG | `aegis.rag` | Planned |
 | MCP Gateway | `aegis.mcp` | Planned |
 | Sandbox Execution | `aegis.sandbox` | Planned |
@@ -47,20 +49,23 @@ or connect to it in this task.
 
 ## Current status
 
-Version **0.1.0**, Phase 1, Tasks **P1-01**, **P1-02** and **P1-03** implemented.
+Version **0.1.0**: **P1-01–P1-05 foundation code** implemented and tested offline;
+live provider acceptance and the P1-06 harness smoke loop remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
 The LLM foundation has a deterministic fake, native Ollama adapter and optional
 OpenAI SDK adapter with shared offline contract tests; see [provider usage](docs/providers.md).
-The other eight modules and worker contain package markers only. Prompt management
-and agent execution remain planned. See [roadmap](docs/roadmap.md),
+The prompt foundation includes trusted definitions, schema validation, few-shot and
+deterministic render tests; see [prompt usage and boundaries](docs/prompts.md).
+The other seven modules and worker contain package markers only. Agent execution
+remains planned. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
 Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
 and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
-implemented, together with P1-04 retry/usage tests; the test plan records remaining cases.
+implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 
 ## Installation
 
@@ -195,7 +200,7 @@ with read-only repository permissions and no service secrets.
 ## Current limitations
 
 There is no streaming, automatic provider fallback,
-prompt registry, RAG pipeline, MCP server, sandbox,
+durable prompt storage/task binding, RAG pipeline, MCP server, sandbox,
 authentication, authorization, cache, router, evaluation framework, agent loop,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local

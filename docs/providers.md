@@ -277,7 +277,9 @@ import boundaries. See [test plan](test-plan.md) for partial LLM-01/02/03/06 cov
 
 Not implemented: streaming, native function calls,
 strict OpenAI server-side JSON Schema output, fallback/router,
-prompt registry, tool execution, task budget reservation and agent loop.
+automatic prompt-to-provider wiring, tool execution, task budget reservation and agent loop.
 No live provider success, financial analysis quality, benchmark or pricing result
 is claimed. P1-04 provider/usage/retry code is implemented offline; live acceptance
 remains pending. Routing and task-wide budget enforcement are separate work.
+P1-05 adds a standalone [Prompt Registry](prompts.md); callers explicitly build a
+ModelRequest from its bundle and validate generated JSON against the pinned schema.

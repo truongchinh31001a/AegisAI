@@ -1,26 +1,11 @@
 """Common completion validation for fake and real adapters; no provider SDK imports."""
 
-import json
-from typing import NoReturn
-
 from pydantic import ValidationError
 
 from aegis.core.contracts import Usage
 from aegis.core.errors import VerificationFailedError
+from aegis.core.json import parse_json
 from aegis.core.llm import ActionEnvelope, ModelMessage, ModelRequest, ModelResponse
-
-
-def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("Duplicate JSON keys are not accepted")
-        result[key] = value
-    return result
-
-
-def _reject_constant(value: str) -> NoReturn:
-    raise ValueError("Non-finite JSON numbers are not accepted")
 
 
 def normalize_completion(
@@ -37,9 +22,7 @@ def normalize_completion(
         action = None
         messages: tuple[ModelMessage, ...] = ()
         if request.output_mode == "action":
-            payload: object = json.loads(
-                text, object_pairs_hook=_unique_object, parse_constant=_reject_constant
-            )
+            payload = parse_json(text)
             action = ActionEnvelope.model_validate(payload).action
         else:
             messages = (ModelMessage(role="assistant", content=text),)

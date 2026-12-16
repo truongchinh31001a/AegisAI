@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Code baseline: `d6a449f`; P1-01–P1-04 được kiểm tra offline.
+Ngày: 16/12/2026. Baseline trước P1-05: `d3679e0`; P1-01–P1-05 được kiểm tra offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -131,6 +131,24 @@ Ruff lint/format check và mypy (26 source files) đạt; không thêm dependenc
 hay durable audit. Cancellation truyền nguyên trạng; usage của call đang chạy có
 thể unknown và chưa có reconciliation/persistence khi hủy. Live Ollama smoke test
 vẫn hoãn theo lựa chọn trước của người dùng; không tự start/pull hoặc gọi model.
+
+### P1-05 — Prompt Registry và schema validation
+
+| Case | Bằng chứng | Phạm vi đã kiểm tra / giới hạn |
+| --- | --- | --- |
+| PRM-01 | `tests/unit/prompts/test_registry.py`, `tests/integration/test_prompt_registry.py` | Publish append-only, đồng thời không overwrite, pin ID/version/hash, v2 không đổi v1, unknown/hash mismatch fail; snapshot schema không bị caller sửa. Chưa có task store/harness binding |
+| PRM-02 | Prompt unit/integration tests | JSON Schema Draft 2020-12; schema/ref/template sai fail trước publish; missing/wrong/extra vars fail trước provider call; few-shot phải khớp output schema; typed outputs/local refs/nested constraints; không có coercion string-to-number |
+| PRM-03 một phần | Injection fixtures trong `test_registry.py` | Role delimiters/policy commands vẫn nằm trong final user message; instruction/schema/few-shot không đổi. Chưa test model obedience, tool permissions hoặc E2E authorization |
+| PRM-04 một phần | Reviewed `fixtures/prompts/risk_summary_v1.json` và prompt tests | Render/hash lặp lại ổn định, key order không ảnh hưởng, golden được assert không tự ghi đè; không phải model regression dataset/benchmark |
+| FND-02/03, LLM-02 | Import guard, `tests/unit/core/test_json.py`, toàn bộ provider contracts | Prompt package chỉ import core/validation/stdlib; safe errors; shared strict JSON parser reject duplicate keys và non-finite/overflow, giữ nguyên LLM action contract suite |
+
+Kết quả P1-05: **532 tests passed** (414 baseline + 118 tests mới sau
+parametrization). Ruff lint/format đạt (60 files), mypy đạt (31 source files).
+`jsonschema` là dependency runtime để validate schema/instance bằng validator chuẩn;
+`types-jsonschema` chỉ phục vụ dev type checks, lockfile đã cập nhật. Không cần model,
+API key, database hoặc mạng khi chạy tests. Hashing cũng reject Unicode không encode
+được bằng UTF-8 bằng typed error trước publication/render. Các test dùng fake provider và synthetic
+prompt, không chứng minh chất lượng tài chính hay chống injection của LLM thật.
 
 Lệnh hiện chạy được:
 
@@ -463,3 +481,8 @@ gắn với run. Failed/NOT RUN phải hiện rõ; planned tests không được
 **P1-04 code:** Ollama adapter + per-generation usage/retry đã triển khai và test offline.
 Live acceptance vẫn pending theo lựa chọn người dùng. Task-wide budget/usage,
 routing và harness chưa triển khai; không suy ra hoàn tất các scope đó từ retry decorator.
+
+**P1-05 code:** Prompt Registry + schema validation đã có offline evidence ở trên.
+Next: **P1-06 minimal harness smoke loop với fake tool và bounded budget**, sau đó
+P1-07 rà soát invalid output/timeout/missing config/retry. Task prompt binding và
+trace runtime chưa được coi là hoàn tất từ việc pin một reference trong registry.

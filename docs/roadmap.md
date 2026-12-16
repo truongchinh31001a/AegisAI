@@ -1,13 +1,13 @@
 # Roadmap
 
 The phases below describe planned direction, not completed functionality.
-Phase 1 Tasks P1-01, P1-02 and P1-03 are implemented in this repository. No later task IDs or
-completion claims are implied by the phase descriptions.
+Phase 1 Tasks P1-01–P1-03, P1-04 provider/retry/usage code and the P1-05 prompt
+foundation are implemented. Live provider acceptance and later runtime work remain open.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
-| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01/02/03 and P1-04 provider/retry/usage code implemented offline; prompts/runtime planned |
+| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-05 foundation code tested offline; live acceptance and harness smoke remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | Planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
@@ -50,6 +50,18 @@ Ollama, bounded retry and per-generation usage accounting are implemented with
 offline tests. A single deadline covers calls and backoff; only explicitly transient
 transport/service errors retry. See [retry/usage details](providers.md#p1-04-bounded-retry-and-usage-accounting).
 Live acceptance remains pending by user choice. Task-wide budget reservation and
-durable usage/audit belong to the harness. Prompt foundation can proceed separately;
+durable usage/audit belong to the harness. Prompt foundation is implemented in P1-05;
 do not mark live acceptance or financial budget enforcement complete.
 Benchmark results require actual measured runs; none exist yet.
+
+## P1-05 boundary and next step
+
+PromptRegistry supports trusted application definitions, immutable ID/version
+publication, SHA-256 pinning, schema-validated variables/few-shot/output and
+deterministic rendering with a synthetic golden fixture. It has no database, admin
+API or automatic CLI selection. PRM-01–04 have offline tests; task binding, live
+model quality and end-to-end authorization are not implied. See [prompt reference](prompts.md).
+
+Next is **P1-06: minimal harness smoke loop with a fake tool and bounded budget**,
+then P1-07 failure/regression review. Persisted task execution and full nine-module
+integration remain later work. Live Ollama smoke stays deferred by user choice.

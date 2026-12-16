@@ -142,7 +142,8 @@ except InvalidInputError as error:
 - P1-01 health/config tests remain part of the suite. Provider ports, provider
   request/response schemas, the fake and first OpenAI adapter are now implemented
   in P1-03; see [provider contracts](providers.md). P1-04 adds Ollama, bounded retries
-  and per-generation usage; live acceptance and prompt/tool execution/security/runtime
+  and per-generation usage. P1-05 adds [prompt definitions/references/bundles](prompts.md)
+  in `aegis.core.prompts` and an in-memory registry; live acceptance and tool/security/runtime
   behavior remain separate work.
 
 Run the existing Ruff, mypy and pytest commands in the README. Tests need no network,

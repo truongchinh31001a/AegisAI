@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Code baseline: `d6a449f`; gồm P1-01–P1-03 và
-P1-04 provider/usage/retry đã test offline; live acceptance còn chờ.
+Ngày đối chiếu: 16/12/2026. Baseline trước P1-05: `d3679e0`; code gồm P1-01–P1-03 và
+P1-04 provider/usage/retry và P1-05 prompt foundation đã test offline; live acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -22,7 +22,7 @@ Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1
 - `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
 - `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
 - Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Test plan phân biệt case
-  đã triển khai ở P1-01/P1-02/P1-03/P1-04 với các test tương lai còn là đề xuất.
+  đã triển khai ở P1-01–P1-05 với các test tương lai còn là đề xuất.
 
 Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
 §0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.
@@ -91,9 +91,14 @@ Bằng chứng: `LLM-*`, `E2E-07`; manifest model/version và lần thử adapte
 
 Nguồn: Module 02, FR-02; Phase 1. Ưu tiên P1, tách instruction/data là P0.
 
-- [ ] Registry có prompt ID/version/hash và task pin đúng phiên bản.
-- [ ] Template variables, composition, few-shot và output schema được validate.
+- [x] P1-05: registry trong bộ nhớ có ID/version/hash, snapshot bất biến và explicit pin;
+  publish v2 không đổi v1; unknown version/hash mismatch fail rõ.
+- [ ] Harness/task service lưu và khôi phục pin đúng phiên bản theo task.
+- [x] P1-05: validate variables, composition, few-shot và input/output JSON schemas;
+  schema/ref không hợp lệ bị reject trước publish, render lỗi không gọi provider.
+- [x] P1-05: biến runtime chỉ vào user message; instruction/schema/few-shot không bị thay đổi.
 - [ ] Nội dung retrieved/tool output luôn là dữ liệu không tin cậy.
+- [x] P1-05: render tái lập và synthetic golden bundle; thay đổi version/schema có hash khác.
 - [ ] Regression dataset và cấu hình render tái lập; prompt đổi phải có đánh giá.
 
 Bằng chứng: `PRM-*`, `E2E-11`; bundle render và version/hash đã pin.

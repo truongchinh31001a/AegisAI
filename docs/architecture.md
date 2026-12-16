@@ -11,6 +11,7 @@ Ollama now provides local generation by default through `apps.llm`; OpenAI is an
 optional backend. This does not add task submission or agent execution to the API.
 P1-04 adds bounded retry and per-generation usage accounting to composed Ollama
 generation; live provider acceptance remains pending.
+P1-05 implements in-memory prompt registration, pin/render and local schema validation.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -31,7 +32,9 @@ flowchart TD
     Retry --> Report[Response or typed error: aggregate usage and attempts]
     LLM -->|explicit fake selection| Fake[Scripted fake: one attempt]
     LLM -->|explicit cloud selection| Cloud[Optional OpenAI adapter: one attempt]
-    Harness -.-> Prompts[aegis.prompts: planned]
+    Harness -. future task binding .-> Prompts[aegis.prompts: implemented registry and render]
+    Caller[Explicit in-process prompt caller] --> Prompts
+    Prompts --> Bundle[PromptBundle: reference / messages / schema / render hash]
     Harness -.-> RAG[aegis.rag: planned]
     Harness -.-> MCP[aegis.mcp: planned]
     Harness -.-> Sandbox[aegis.sandbox: planned]
@@ -57,7 +60,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/llm.py` | Explicit provider composition and CLI | Ollama with bounded retry/usage; explicit fake or optional OpenAI; no cloud fallback |
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
-| `aegis/prompts` | Prompt management and versioning | Planned |
+| `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
 | `aegis/rag` | Retrieval and context assembly | Planned |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
@@ -66,19 +69,20 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/evaluation` | Quality, safety and cost evaluation | Planned |
 | `aegis/harness` | Reusable agent orchestration | Planned |
 | `evals/datasets`, `evals/configs` | Future versioned evaluation inputs | Empty placeholders |
-| `fixtures` | Future nonsecret test inputs | Empty placeholder |
+| `fixtures` | Nonsecret test inputs | Synthetic prompt golden bundle; other fixtures planned |
 | `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
 
 ## Dependency rules
 
 1. `aegis` must not import `apps`, FastAPI, Uvicorn or concrete external
-   infrastructure implementations. Pydantic and pydantic-settings are permitted
+   infrastructure implementations. Pydantic/pydantic-settings are permitted; jsonschema
+   is permitted only in the prompt validation package. These are
    validation/configuration dependencies; the core is independent of the web framework.
 2. `apps` may import `aegis` and infrastructure adapters to assemble applications.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
-   Static import tests currently guard core, the empty harness package and the LLM
+   Static import tests currently guard core, the empty harness package, prompt and LLM
    domain package. HTTPX/Ollama and optional OpenAI details remain in apps adapters.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
@@ -109,6 +113,13 @@ request deadlines, cancellation and client cleanup are tested via MockTransport.
 There are no external connections at
 import/startup. See [provider contract and remaining limits](providers.md).
 
+Prompt registration is application-owned configuration, with canonical snapshots
+and append-only ID/version keys. Runtime variables enter only user messages;
+JSON Schema validation is local and performs no reference retrieval. The caller
+explicitly builds ModelRequest from the rendered bundle and validates output against
+its registered pin. The CLI/API do not automatically render prompts. Durable task
+binding, authorization and persistence remain planned. See [prompt contracts](prompts.md).
+
 The distribution explicitly includes `aegis` and `apps`. Python 3.12 and
 `uv.lock` define the development dependency environment. Tests isolate process
 configuration and local files and need no external services. Ruff, strict mypy
@@ -120,5 +131,7 @@ and pytest run in CI. See [ADR 0001](adr/0001-architecture.md) for trade-offs.
 Pages 01–06 describe the design target, with implementation labels where applicable.
 Page **07 Current implementation P1-04** shows the separate health and generation
 paths, Ollama retry/accounting, offline evidence and remaining acceptance gates.
+Page **08 Prompt Registry P1-05** adds publication, explicit pin/render, caller
+composition and output validation. The P1-04 page remains a historical code snapshot.
 The target harness's RETRY_PENDING state is not implemented by the generation
 decorator. Durable task usage, budget reservation and recovery remain planned.

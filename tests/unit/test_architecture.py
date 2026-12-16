@@ -16,6 +16,8 @@ def dependency_violations(source: str, package: str) -> list[str]:
         allowed_packages += ("aegis.harness",)
     if package.startswith("aegis.llm"):
         allowed_packages += ("aegis.llm",)
+    if package.startswith("aegis.prompts"):
+        allowed_packages += ("aegis.prompts", "jsonschema")
 
     imports: list[str] = []
     for node in ast.walk(ast.parse(source)):
@@ -43,6 +45,7 @@ def test_domain_packages_depend_only_on_core_validation_and_standard_library() -
         REPOSITORY_ROOT / "aegis/core",
         REPOSITORY_ROOT / "aegis/harness",
         REPOSITORY_ROOT / "aegis/llm",
+        REPOSITORY_ROOT / "aegis/prompts",
     ):
         for path in directory.rglob("*.py"):
             relative = path.relative_to(REPOSITORY_ROOT)
