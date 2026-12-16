@@ -1,15 +1,17 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline: `3126ace`. Đọc cùng [scope checklist](scope-checklist.md).
+Ngày: 16/12/2026. Baseline tài liệu: `fe75fc6`; bổ sung P1-02.
+Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
 Specification v0.1, 30/11/2026 trong tài liệu Word người dùng cung cấp. Mã FR/NFR,
 T01–T08 và AT-01–AT-12 giữ nguyên từ nguồn; ID case dưới đây do kế hoạch này đề xuất.
 
-**Trạng thái:** 19 test P1-01 đang có và đã chạy đạt. Tất cả case `FND-*` đến
-`BEN-*` bên dưới là test specification **chưa triển khai/chưa chạy**, không phải
-kết quả pass hay test bị skip. Kế hoạch này không thêm module, dependency hoặc
-pytest skeleton cho chức năng chưa có.
+**Trạng thái:** 19 test P1-01 tiếp tục được giữ. P1-02 đã triển khai FND-01 ở lớp
+validation contracts/typed errors và FND-02 ở lớp kiểm tra import tĩnh. Phần bảo vệ
+error payload trong FND-03 được unit test; API/log/audit redaction vẫn chưa triển khai.
+Các case còn lại vẫn là specification **chưa triển khai/chưa chạy**; không phải
+kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
 ## 1. Chiến lược kiểm thử và điều kiện chạy
 
@@ -32,7 +34,7 @@ P0/P1/P2 theo scope checklist. P0 là gate bắt buộc, không được tính t
 bù trừ bằng case khác. Chưa có policy/transport nào thì chốt contract trước khi
 viết assertion cho API status cụ thể; không tự giả định route đã tồn tại.
 
-## 2. Baseline hiện tại — chỉ P1-01
+## 2. Baseline P1-01 và phần triển khai P1-02
 
 | Nhóm test đang tồn tại | Số case sau parametrization | Kiểm tra |
 | --- | --- | --- |
@@ -51,6 +53,24 @@ Tổng **19**: `tests/unit/test_config.py`, `tests/integration/test_health.py` v
 `tests/conftest.py`. Kết quả đối chiếu: 19 passed; Ruff lint/format và mypy đạt.
 Các test dùng HTTPX ASGI transport, môi trường và thư mục tạm được cô lập.
 Chưa có auth/RAG/tool/sandbox/agent/evaluation tests để suy ra các năng lực đó.
+
+### P1-02 — traceability đã triển khai
+
+| Case | Test file | Phạm vi đã có / giới hạn |
+| --- | --- | --- |
+| FND-01 | `tests/unit/core/test_contracts.py`, `test_errors.py` | Validation 6 shared envelopes + Budget/Usage; missing/extra/invalid/nested fields; JSON/schema; status/usage consistency; typed error codes và retry hints |
+| FND-02 | `tests/unit/test_architecture.py` | Import AST core/harness và negative samples; harness vẫn chưa có runtime, không kiểm chứng dynamic code isolation |
+| FND-03 một phần | `test_errors.py`, `test_contracts.py` | Canary không vào `str`/`repr`/safe error payload; chưa có API/log/audit redaction gate |
+
+Xem [contracts và các quyết định validation](contracts.md). Invalid payload không
+tạo execution: P1-02 chỉ validate data, chưa có task service/tool invocation để test
+side effects end-to-end. State vocabulary có enum; transitions/reservation/retry
+loop/authorization vẫn thuộc các task sau. Provider ports và schemas sẽ bổ sung ở P1-03.
+
+Kết quả local khi hoàn thành P1-02 ngày 16/12/2026: **162 tests passed** (19 P1-01
+và 143 tests mới sau parametrization). `uv sync --locked`, Ruff lint/format check
+và `uv run mypy aegis apps` đều đạt; mypy kiểm tra 18 source files. Không thêm
+dependency. Đây không phải kết quả benchmark, coverage hoặc GitHub CI run.
 
 Lệnh hiện chạy được:
 
@@ -349,8 +369,9 @@ có checksum, quyền truy cập và retention; không commit dữ liệu riêng
 
 ## 8. Lộ trình đưa test vào CI và Definition of Done
 
-1. **Ngay hiện tại:** giữ 19 tests và bốn quality commands đang có. Tài liệu mới là
-   kế hoạch; 83 case đề xuất chưa nằm trong pytest suite.
+1. **Ngay hiện tại:** chạy P1-01 và các test P1-02 cho FND-01/FND-02, cùng bốn
+   quality commands. Catalogue 83 case không tương đương số pytest tests;
+   các case chưa triển khai không được tính là pass hoặc coverage.
 2. **Phase 1:** thêm contracts/fake/provider/prompt/smoke harness tests khi code xuất
    hiện. P1-07 tổng hợp regression còn thiếu; không trì hoãn test đến cuối Phase 1.
 3. **Phase 2–5:** unit/contract trong PR; services integration và sandbox isolation
@@ -379,6 +400,6 @@ gắn với run. Failed/NOT RUN phải hiện rõ; planned tests không được
 - Dataset 120 cases, fixtures, 80/40 split, cache/router corpus và ground truth chưa tạo.
 - Quality/performance/cost targets và coverage 80% chưa được đo; chưa có benchmark result.
 
-Next task theo backlog nguồn: **P1-02 shared contracts + typed errors**, kèm
-`FND-01/02` và schema tests cho các ports sẽ dùng ở Phase 1. Không bắt đầu P1-02
-trong đợt lập checklist/test plan này.
+Next task theo backlog nguồn: **P1-03 FakeLLMProvider và provider adapter đầu tiên**,
+kèm model request/response contracts, provider port và contract tests. P1-02 dừng ở
+shared envelopes/errors; chưa triển khai provider hoặc bắt đầu task kế tiếp.

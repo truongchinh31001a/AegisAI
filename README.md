@@ -4,7 +4,8 @@
 
 AegisAI is an independent AI infrastructure platform whose core product will be a
 reusable agent harness. The first planned business use case is financial risk
-analysis. P1-01 implements only the Python project foundation and a liveness API.
+analysis. P1-01 provides the project foundation and a liveness API; P1-02 adds
+shared data contracts and typed errors for future module boundaries.
 
 ## Problem
 
@@ -43,16 +44,18 @@ or connect to it in this task.
 
 ## Current status
 
-Version **0.1.0**, Phase 1, Task **P1-01: Project Initialization**.
+Version **0.1.0**, Phase 1, Tasks **P1-01** and **P1-02** implemented.
 Implemented: validated settings, a FastAPI application factory, `/health`,
-automated tests, development tooling and a GitHub Actions workflow.
+shared contracts, typed errors, automated tests, development tooling and a
+GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
 The nine modules and worker contain package markers only. Phase 1's LLM and
 prompt capabilities have not been implemented. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
 Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
 and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
-and regression tests; only the P1-01 tests are implemented at present.
+and regression tests. P1-01 tests and P1-02 contract/error and dependency-boundary
+tests are implemented; the test plan records the remaining planned cases.
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline code: commit `3126ace` (P1-01).
+Ngày đối chiếu: 16/12/2026. Baseline tài liệu: `fe75fc6`; code hiện gồm P1-01 và P1-02.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -20,8 +20,8 @@ Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1
   vượt budget hoặc công bố kết quả chưa được kiểm chứng.
 - `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
 - `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
-- Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Mã test trong đó là đề xuất,
-  trừ các test P1-01 được ghi nhận rõ là đã tồn tại.
+- Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Test plan phân biệt case
+  đã triển khai ở P1-01/P1-02 với các test tương lai còn là đề xuất.
 
 Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
 §0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.
@@ -49,11 +49,13 @@ Nguồn: §0.5–0.7, §0.12–0.13; NFR-05/06. Ưu tiên P0/P1.
 - [x] Factory API và `/health` chỉ báo liveness.
 - [x] Ruff lint/format, mypy và 19 test P1-01 chạy đạt khi đối chiếu.
 - [x] CI cấu hình lint/format/type/test; không suy ra workflow đã chạy trên GitHub.
-- [ ] P1-02: typed contracts cho TaskRequest, Principal, Evidence, ToolCall,
-  ToolResult, Artifact và errors; không tin identity do client tự gửi.
-- [ ] Chốt state transitions, retryability và error mapping trước khi viết adapters.
-- [ ] Kiểm tra dependency boundary: core không import FastAPI/apps/infrastructure;
-  harness chỉ dùng contracts và injected ports.
+- [x] P1-02: TaskRequest, Principal, Evidence, ToolCall, ToolResult, Artifact,
+  Budget/Usage và typed errors; [contract reference](contracts.md) mô tả validation.
+- [x] Chốt state vocabulary và error retryability; các lỗi mặc định không retry.
+- [ ] Thực thi trusted identity binding, policy checks, state transitions và HTTP
+  error mapping khi triển khai composition roots/runtime tương ứng.
+- [x] FND-02 kiểm tra import core/harness không phụ thuộc FastAPI/apps/infrastructure.
+  Harness vẫn chỉ có package marker; injected ports sẽ được thêm cùng runtime.
 - [ ] Run manifest có code/config/prompt/model/data/policy version và trace ID;
   structured log được lọc secrets/PII và không chứa chain-of-thought.
 - [ ] Xác minh fresh checkout cài từ lockfile và chạy được checks trong CI thực tế.
@@ -241,5 +243,6 @@ cùng hành vi, không dồn đến cuối dự án.
 - [ ] Benchmark reproducible; mục tiêu chất lượng/chi phí/latency được báo theo số đo.
 - [ ] Tài liệu, CI, demo và known limitations khớp trạng thái thực tế.
 
-Lượt đối chiếu hiện tại: Ruff lint/format, mypy và `uv run pytest -q` đều đạt;
-**19 tests passed**. Đây chỉ là nền tảng P1-01, không chứng minh các scope còn lại.
+Baseline P1-01 có 19 tests. P1-02 bổ sung tests contracts, typed errors và ranh giới
+import; xem [test plan](test-plan.md) để đối chiếu phạm vi đã triển khai. Các tests này
+không chứng minh provider, authentication/authorization hoặc runtime đã hoạt động.

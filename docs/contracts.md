@@ -1,0 +1,144 @@
+# Shared contracts and typed errors — P1-02
+
+This implements the shared envelopes in design section 0.6 and the error vocabulary
+used by future module boundaries. It adds no provider, task execution, authentication,
+authorization, budget reservation, filesystem access or external service connection.
+The API still exposes only its P1-01 liveness behavior.
+
+## Public modules and validation
+
+Import data contracts from `aegis.core.contracts` and errors from
+`aegis.core.errors`. Both depend only on the standard library and existing Pydantic
+validation dependency. No dependencies or lockfile entries were added.
+
+Contracts reject undeclared fields, validate nested models and support Pydantic
+JSON serialization, JSON parsing and JSON Schema generation. Counts are strict
+integers: strings, booleans and fractional values are rejected. Identifiers are
+nonempty strings without whitespace; references are opaque nonblank strings.
+References do not prove existence, ownership, safe filesystem paths or access rights.
+
+Fields are frozen against reassignment. Nested JSON objects remain mutable; these
+models are not deep immutable snapshots. Boundary validation revalidates existing
+instances, including nested contracts, rather than trusting a prior construction.
+Input/arguments accept finite JSON values only and preserve untrusted text unchanged.
+They are omitted from model `repr`; explicit serialization still contains them and
+must not be used as an unsanitized log or public response.
+
+`validate_contract(ModelType, payload)` turns Pydantic validation failures into a
+safe `InvalidInputError`, suppressing raw validation details from the displayed
+exception chain. Direct model construction and Pydantic parsing methods still raise
+`ValidationError`; `.errors()` can include raw inputs and must not be exposed as-is.
+
+## Implemented contracts
+
+| Contract | Fields and meaning |
+| --- | --- |
+| `Principal` | Required `user_id`, `tenant_id`, `policy_version`; `roles` and `scopes` default to empty tuples |
+| `TaskRequest` | Required `task_id`, `user_id`, `tenant_id`, `task_type`, JSON-object `input`, `budget`; optional `snapshot_id` |
+| `Evidence` | Required `id`, `source_type`, `source_ref`, `version`, SHA-256 `checksum` |
+| `ToolCall` | Required `call_id`, `tool_name`, JSON-object `arguments`, `idempotency_key` |
+| `ToolResult` | Required `status`; optional `data_ref`, `error_code`, `usage`; `evidence_refs` defaults to an empty tuple |
+| `Artifact` | Required `id`, `tenant_id`, `task_id`, `path_ref`, MIME `mime_type`, SHA-256 `checksum` |
+| `Budget` | Default caps: 8 LLM calls, 12 tool calls, 20,000 tokens, 180 seconds; required explicit `max_cost_usd` |
+| `Usage` | Optional `llm_calls`, `tool_calls`, `input_tokens`, `output_tokens`, `total_tokens`, `cost_usd`; absent values remain `None` |
+
+Contract decisions made concrete for P1-02:
+
+- Role wire values are `admin`, `analyst`, `viewer`. A role is metadata, not an
+  implicit permission grant; Admin has no automatic cross-tenant access.
+- TaskRequest is an **internal** envelope. A future composition root must bind its
+  identity fields from server-side authentication, never copy trusted identity from
+  a client body. P1-02 does not implement this authentication or binding service.
+- `snapshot_id` is optional for tasks such as policy questions. Future BNPL task
+  validation must require and verify a snapshot when the task needs one.
+- Evidence source wire values are `document`, `tool`, `dataset`, `artifact`.
+  These identify provenance categories; the contract does not verify the source.
+- Checksums use 64 lowercase hexadecimal SHA-256 characters. This validates the
+  representation; matching a checksum against file/data bytes is a later verifier job.
+- Artifact MIME type is a `type/subtype` string without parameters. `path_ref`
+  remains an opaque reference, not an instruction to read a local path.
+- Tool statuses are `success` and `error`. Success cannot carry an error code;
+  error requires one of the seven canonical codes. A successful no-output tool may
+  omit `data_ref`. A failed tool may carry a diagnostic `data_ref`; callers must
+  use `status` and must not reuse it as a successful result.
+- Counts/cost caps can be zero to disable actions/spending. Duration must be a
+  positive integer. USD is finite nonnegative Decimal, serialized as a decimal
+  string; supply Decimal or decimal strings to preserve exact amounts.
+- Unknown usage/cost stays unknown. Known total tokens must be at least the known
+  components, and must equal input + output when both components are present.
+  Missing components/totals are not inferred. Provider adapters will normalize usage
+  to this definition before constructing the contract.
+- `TaskState` names match design section 0.9. This is vocabulary only; transition
+  enforcement, terminal-state guards and persistence belong to later harness tasks.
+
+The USD cap is required instead of inventing a universal provider budget. These
+objects describe limits and measurements; no spending or token enforcement happens
+until a future runtime reserves budget and records actual usage.
+
+## Typed errors and retryability
+
+| Wire code | Exception | Can explicitly opt into retry? |
+| --- | --- | --- |
+| `INVALID_INPUT` | `InvalidInputError` | No |
+| `FORBIDDEN` | `ForbiddenError` | No |
+| `TIMEOUT` | `OperationTimeoutError` | Yes, after classifying as recoverable |
+| `PROVIDER_UNAVAILABLE` | `ProviderUnavailableError` | Yes, after classifying as transient |
+| `BUDGET_EXCEEDED` | `BudgetExceededError` | No |
+| `VERIFICATION_FAILED` | `VerificationFailedError` | Yes, if repair is allowed |
+| `INTERNAL_ERROR` | `InternalError` | No |
+
+All inherit `AegisError`; the base class also represents a safe internal error.
+Retryability defaults to **False**, including timeouts and unavailable providers.
+Only the three eligible categories accept `retryable=True`. This flag is a hint:
+future callers must still check operation idempotency, policy, retry count and budget.
+It is not an instruction to blindly replay a tool call or side effect.
+
+`error.to_dict()` exposes only `code`, a fixed safe `message` and `retryable`.
+There is no arbitrary public message/details input. Wrap underlying exceptions
+using `raise ProviderUnavailableError() from cause` when appropriate, keeping raw
+diagnostics private. Serializing this safe payload does not sanitize arbitrary
+tracebacks, logging, API responses or third-party exception strings elsewhere.
+HTTP mappings and automatic retries are intentionally deferred.
+
+## Example
+
+```python
+from aegis.core.contracts import TaskRequest, validate_contract
+from aegis.core.errors import InvalidInputError
+
+# Synthetic values stand in for an already authenticated server-side principal.
+payload = {
+    "task_id": "task-1",
+    "user_id": "analyst-1",
+    "tenant_id": "tenant-a",
+    "task_type": "risk_report",
+    "input": {"query": "Summarize synthetic Q3 data"},
+    "budget": {"max_cost_usd": "0.25"},
+    "snapshot_id": "synthetic-s1",
+}
+
+try:
+    task = validate_contract(TaskRequest, payload)
+    serialized = task.model_dump_json()
+except InvalidInputError as error:
+    public_error = error.to_dict()
+```
+
+## Validation and test-plan mapping
+
+- **FND-01:** required/extra fields; strict counts; invalid and nested budgets;
+  unknown role/source/status/error values; SHA-256/MIME/ref validation; consistent
+  token usage and tool results; JSON round trips; generated schemas; no implicit
+  grants; safe boundary error conversion.
+- **FND-02:** AST import checks for `aegis/core` and `aegis/harness`, plus negative
+  samples for apps/FastAPI/infrastructure/relative/TYPE_CHECKING imports. The harness
+  package remains empty; these checks establish dependency direction, not a working
+  runtime or a sandbox against dynamic code.
+- **FND-03 subset only:** error payload and boundary validation tests use synthetic
+  secret canaries. End-to-end API/log/audit redaction remains planned.
+- P1-01 health/config tests remain part of the suite. Provider ports, provider
+  request/response schemas and fake/real adapters are defined with P1-03/P1-04;
+  prompt/tool execution/security/runtime behavior remain separate tasks.
+
+Run the existing Ruff, mypy and pytest commands in the README. Tests need no network,
+keys, database, Docker or GPU. No runtime benchmark or coverage percentage is claimed.

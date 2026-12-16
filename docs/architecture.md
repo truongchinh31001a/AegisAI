@@ -3,7 +3,8 @@
 ## Scope and status
 
 AegisAI is a modular monolith with a dedicated worker planned for background work.
-P1-01 implements application settings and the HTTP liveness endpoint only.
+P1-01 implements settings and HTTP liveness; P1-02 adds shared data contracts,
+state vocabulary and typed errors in `aegis.core` (see [contract reference](contracts.md)).
 All domain modules, the worker runtime and external integrations shown below
 are planned. The product is a reusable agent harness.
 
@@ -38,7 +39,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | --- | --- | --- |
 | `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
-| `aegis/core` | Shared framework-independent settings and future contracts | Typed settings |
+| `aegis/core` | Shared framework-independent settings, contracts and errors | Typed settings and P1-02 shared envelopes/errors |
 | `aegis/llm` | Model access and provider-independent contracts | Planned |
 | `aegis/prompts` | Prompt management and versioning | Planned |
 | `aegis/rag` | Retrieval and context assembly | Planned |
@@ -61,6 +62,7 @@ been selected. P1-01 does not create connections at startup or import time.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
+   Static import tests currently guard `aegis.core` and the empty harness package.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
 5. BNPL_BIG_DATA is external. Integrate only through controlled MCP tools or APIs
@@ -76,6 +78,10 @@ and composition; without one it loads fresh settings. A module-level ASGI `app`
 supports Uvicorn. Each factory instance owns its settings without a global cache.
 `GET /health` returns a typed liveness response whose service and version come from
 that configuration. It makes no readiness claims.
+
+P1-02 contracts validate data and expose safe typed validation errors. They do not
+authenticate principals, resolve references, enforce permissions, reserve budget or
+execute state transitions. Those behaviors remain separate runtime responsibilities.
 
 The distribution explicitly includes `aegis` and `apps`. Python 3.12 and
 `uv.lock` define the development dependency environment. Tests isolate process
