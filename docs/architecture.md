@@ -9,6 +9,8 @@ P1-03 adds the provider port, fake implementation and OpenAI SDK adapter, tested
 offline. Other modules, worker runtime and runtime integration remain planned.
 Ollama now provides local generation by default through `apps.llm`; OpenAI is an
 optional backend. This does not add task submission or agent execution to the API.
+P1-04 adds bounded retry and per-generation usage accounting to composed Ollama
+generation; live provider acceptance remains pending.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -21,7 +23,14 @@ flowchart TD
     API -. future wiring .-> Harness[aegis.harness: planned]
     Worker[apps.worker: planned composition root] -. future wiring .-> Harness
     Worker -. future configuration .-> Config
-    Harness -. future runtime wiring .-> LLM[Provider port: Ollama default / fake / optional OpenAI]
+    Harness -. future runtime wiring .-> LLM[apps.llm: implemented provider composition]
+    CLI[Explicit generation CLI or helper] --> LLM
+    LLM -->|Ollama default| Retry[Bounded retry: one deadline and per-attempt usage]
+    Retry --> Native[apps.adapters.ollama: one HTTP attempt]
+    Native -->|explicit invocation| Local[Ollama server: live verification pending]
+    Retry --> Report[Response or typed error: aggregate usage and attempts]
+    LLM -->|explicit fake selection| Fake[Scripted fake: one attempt]
+    LLM -->|explicit cloud selection| Cloud[Optional OpenAI adapter: one attempt]
     Harness -.-> Prompts[aegis.prompts: planned]
     Harness -.-> RAG[aegis.rag: planned]
     Harness -.-> MCP[aegis.mcp: planned]
@@ -33,7 +42,9 @@ flowchart TD
 ```
 
 Solid arrows represent current behavior; dotted arrows represent intended future
-composition, not existing imports or integrations. No broker or task transport has
+composition, not existing imports or integrations. Provider arrows describe explicit
+generation calls tested offline; they do not claim a live server/model was verified.
+No broker or task transport has
 been selected. P1-01 does not create connections at startup or import time.
 
 ## Module responsibilities
@@ -43,9 +54,9 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
 | `apps/adapters` | Concrete SDK/infrastructure translation | Native Ollama and optional OpenAI, not wired to API |
-| `apps/llm.py` | Explicit provider composition and CLI | Ollama default, configurable model, no cloud fallback |
-| `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes and P1-03 model contracts/LLMProvider |
-| `aegis/llm` | Provider-independent completion validation and fake generation | FakeLLMProvider and shared text/action validation |
+| `apps/llm.py` | Explicit provider composition and CLI | Ollama with bounded retry/usage; explicit fake or optional OpenAI; no cloud fallback |
+| `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
+| `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt management and versioning | Planned |
 | `aegis/rag` | Retrieval and context assembly | Planned |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
@@ -94,11 +105,20 @@ Success returns a validated response; failures raise typed errors. Each request 
 one attempt in raw adapters. The composition root wraps Ollama with bounded retry
 in `aegis.llm`, returning aggregate and per-attempt usage under one request deadline.
 Task budget reservation remains unimplemented. Native SDK retries are disabled;
-request deadlines, cancellation and
-client cleanup are tested via MockTransport. There are no external connections at
+request deadlines, cancellation and client cleanup are tested via MockTransport.
+There are no external connections at
 import/startup. See [provider contract and remaining limits](providers.md).
 
 The distribution explicitly includes `aegis` and `apps`. Python 3.12 and
 `uv.lock` define the development dependency environment. Tests isolate process
 configuration and local files and need no external services. Ruff, strict mypy
 and pytest run in CI. See [ADR 0001](adr/0001-architecture.md) for trade-offs.
+
+## Editable system diagrams
+
+[Open the draw.io diagram](diagrams/aegisai-system.drawio) in diagrams.net.
+Pages 01–06 describe the design target, with implementation labels where applicable.
+Page **07 Current implementation P1-04** shows the separate health and generation
+paths, Ollama retry/accounting, offline evidence and remaining acceptance gates.
+The target harness's RETRY_PENDING state is not implemented by the generation
+decorator. Durable task usage, budget reservation and recovery remain planned.

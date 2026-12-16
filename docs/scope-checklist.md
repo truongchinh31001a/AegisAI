@@ -1,6 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline trước thay đổi: `376cd79`; code hiện gồm P1-01–P1-03.
+Ngày đối chiếu: 16/12/2026. Code baseline: `d6a449f`; gồm P1-01–P1-03 và
+P1-04 provider/usage/retry đã test offline; live acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -21,7 +22,7 @@ Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1
 - `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
 - `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
 - Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Test plan phân biệt case
-  đã triển khai ở P1-01/P1-02/P1-03 với các test tương lai còn là đề xuất.
+  đã triển khai ở P1-01/P1-02/P1-03/P1-04 với các test tương lai còn là đề xuất.
 
 Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
 §0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.

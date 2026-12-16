@@ -8,7 +8,7 @@
         <mxCell id="title" value="AegisAI / System architecture" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="9 modules + composition roots + external boundaries. P1-01 status is explicit; all other product capabilities are planned." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="P1-01-04 code implemented offline; M01 partial. Other runtime modules remain planned. See page 07 for current implementation." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="72" width="1520" height="44" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="DESIGN TARGET / Planned unless marked IMPLEMENTED | Source: Charter + Phase 0 v0.1 | 16 Dec 2026 | Local-first MVP" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;fontStyle=0;" vertex="1" parent="1">
@@ -41,7 +41,7 @@
         <mxCell id="router" value="&lt;b&gt;M07 / Cache + Router&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Authorize before cache hit&lt;br&gt;Versioned keys; allowed-model routing&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#E6F6F8;strokeColor=#36858C;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="1190" y="355" width="330" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="llm" value="&lt;b&gt;M01 / LLM Gateway&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Two providers; structured output&lt;br&gt;Streaming / retry / fallback / usage&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#E6F6F8;strokeColor=#36858C;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="llm" value="&lt;b&gt;M01 / LLM Gateway — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ollama default / fake / optional OpenAI&lt;br&gt;Bounded Ollama retry + generation usage&lt;br&gt;PLANNED: streaming / fallback / task budget&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#E6F6F8;strokeColor=#36858C;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="1190" y="515" width="330" height="100" as="geometry" />
         </mxCell>
         <mxCell id="verify" value="&lt;b&gt;M08 / Evaluation + Verifier&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Check schema / numbers / citations&lt;br&gt;Publish only verified results; bounded repair&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#FFF2DF;strokeColor=#B78030;strokeWidth=1.5;" vertex="1" parent="1">
@@ -519,7 +519,7 @@
         <mxCell id="title" value="AegisAI / Data contracts and persistence" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Logical design only. Exact BNPL schema and prediction semantics remain an integration validation gate." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="P1-02 data envelopes are implemented; trusted identity binding, persistence and runtime checks remain planned. BNPL semantics unverified." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="72" width="1520" height="44" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="DESIGN TARGET / Planned unless marked IMPLEMENTED | Source: Charter + Phase 0 v0.1 | 16 Dec 2026 | Local-first MVP" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;fontStyle=0;" vertex="1" parent="1">
@@ -670,7 +670,7 @@
         <mxCell id="delivery" value="DEVELOPMENT AND DELIVERY" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=16;fontSize=16;fontStyle=1;fontColor=#4169A1;fillColor=#EAF2FF;fillOpacity=35;strokeColor=#4169A1;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
           <mxGeometry x="40" y="660" width="1520" height="480" as="geometry" />
         </mxCell>
-        <mxCell id="ci" value="&lt;b&gt;PR / deterministic CI&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy / pytest&lt;br&gt;Current P1-01: 19 tests&lt;br&gt;Planned catalogue: 83 cases (not executed)&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1-01-04 local run: 414 tests PASS&lt;br&gt;Live provider / benchmark: NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="70" y="730" width="430" height="130" as="geometry" />
         </mxCell>
         <mxCell id="integration" value="&lt;b&gt;Real capability gates&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Service integration + Docker/WSL isolation&lt;br&gt;Two real adapters opt-in + cost cap&lt;br&gt;Crash/resume, approval and cancel tests&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
@@ -687,6 +687,85 @@
         </mxCell>
         <mxCell id="e6" value="accept" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="integration" target="demo">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aegis-07" name="07 Current implementation P1-04">
+    <mxGraphModel dx="1600" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="AegisAI / Current implementation after P1-04" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="20" width="1520" height="46" />
+        </mxCell>
+        <mxCell id="subtitle" value="Implemented code paths only. Source: d6a449f | 16 Dec 2026 | Live Ollama smoke deferred by user choice." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="72" width="1520" height="44" />
+        </mxCell>
+        <mxCell id="status" value="&lt;b&gt;IMPLEMENTED OFFLINE / P1-01 to P1-04&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Settings + health; shared contracts / typed errors; fake + Ollama + optional OpenAI; bounded Ollama retry and per-generation usage.&lt;br&gt;API and worker are composition roots; task submission, worker execution and agent orchestration remain planned.&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="135" width="1520" height="95" />
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;apps.api / FastAPI factory&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Settings injection; no inference route&lt;br&gt;No task submission or agent execution&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="270" width="330" height="110" />
+        </mxCell>
+        <mxCell id="health" value="&lt;b&gt;GET /health&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Liveness JSON only&lt;br&gt;No external service / model readiness check&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="435" width="330" height="110" />
+        </mxCell>
+        <mxCell id="cli" value="&lt;b&gt;apps.llm / explicit CLI or helper&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Validate ModelRequest; select configured provider&lt;br&gt;Default: Ollama / qwen2.5:7b-instruct&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="270" width="390" height="110" />
+        </mxCell>
+        <mxCell id="config" value="&lt;b&gt;Settings / OLLAMA_RETRY JSON&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Default 3 attempts; 0.25s base / 2s delay cap&lt;br&gt;max_attempts=1 disables retries; allowed range 1-8&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1040" y="270" width="480" height="110" />
+        </mxCell>
+        <mxCell id="retry" value="&lt;b&gt;aegis.llm / RetryingLLMProvider&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;One deadline for calls + capped exponential backoff&lt;br&gt;Shrink per-attempt timeout to remaining duration&lt;br&gt;Retry only explicit transient TIMEOUT / unavailable&lt;br&gt;Never retry forbidden, invalid input or verification&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="435" width="390" height="170" />
+        </mxCell>
+        <mxCell id="adapter" value="&lt;b&gt;apps.adapters.ollama / raw adapter&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;One HTTP attempt; no hidden retry or cloud fallback&lt;br&gt;POST /api/chat; stream=false; no native tool execution&lt;br&gt;Normalize output / typed error; preserve valid counts&lt;br&gt;Malformed or truncated output is not usable success&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1040" y="435" width="480" height="170" />
+        </mxCell>
+        <mxCell id="alternatives" value="&lt;b&gt;Explicit alternative selection&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Fake: deterministic script&lt;br&gt;OpenAI: optional SDK and credentials&lt;br&gt;Both remain single-attempt in composition&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E6F6F8;strokeColor=#36858C;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="645" width="330" height="140" />
+        </mxCell>
+        <mxCell id="server" value="&lt;b&gt;External Ollama server / selected model&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP response or transport error&lt;br&gt;Live inference NOT RUN; tests use MockTransport&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E6F6F8;strokeColor=#36858C;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1040" y="685" width="480" height="100" />
+        </mxCell>
+        <mxCell id="planned" value="&lt;b&gt;PLANNED / task-wide runtime&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Budget reservation / token-USD enforcement&lt;br&gt;Durable usage and audit&lt;br&gt;Cancellation usage reconciliation&lt;br&gt;Worker / harness / tool execution&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0F3F7;strokeColor=#6B7C91;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="855" width="330" height="130" />
+        </mxCell>
+        <mxCell id="usage" value="&lt;b&gt;ModelResponse or terminal AegisError / usage + attempts&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Each dispatched call is counted, including failures. Per-attempt records contain measurements and safe error codes, without content.&lt;br&gt;Aggregate a field only when every attempt knows it; otherwise null. Known measurements remain available in the attempt records.&lt;br&gt;Ollama USD cost stays unknown. CLI success: stdout JSON; terminal error: stderr JSON / exit 1. Cancellation propagates unchanged.&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="855" width="1040" height="130" />
+        </mxCell>
+        <mxCell id="evidence" value="&lt;b&gt;OFFLINE EVIDENCE / 414 tests passed; Ruff lint + format and strict mypy passed&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Shared provider contract suite: 34 scenarios x fake / Ollama HTTP mock / OpenAI SDK mock = 102 executions.&lt;br&gt;Retry tests: capped attempts and backoff; one deadline; permanent errors; usage on failure; unknowns; cancellation; concurrent invocation isolation.&lt;br&gt;NOT VERIFIED: live model/server/GPU readiness, financial quality, task budget enforcement, durable recovery or benchmark performance.&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#FFF2DF;strokeColor=#B78030;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1020" width="1520" height="135" />
+        </mxCell>
+        <mxCell id="footer" value="CURRENT CODE SNAPSHOT / Pages 01-06 retain design targets unless marked implemented. Task retry states are distinct from generation retries." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1202" width="1520" height="26" />
+        </mxCell>
+        <mxCell id="api-health" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="api" target="health">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="config-cli" value="policy / model settings" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="config" target="cli">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="cli-retry" value="default Ollama selection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cli" target="retry">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="retry-adapter" value="remaining deadline / request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="retry" target="adapter">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="adapter-server" value="HTTP request / response" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="adapter" target="server">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="retry-usage" value="aggregate + attempt records" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="retry" target="usage">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="adapter-usage" value="observed usage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=1;entryX=0.46;entryY=0;" edge="1" parent="1" source="adapter" target="usage">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="960" y="640" />
+              <mxPoint x="960" y="820" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

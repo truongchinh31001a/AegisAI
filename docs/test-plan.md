@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước thay đổi: `376cd79`; bổ sung P1-03.
+Ngày: 16/12/2026. Code baseline: `d6a449f`; P1-01–P1-04 được kiểm tra offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
