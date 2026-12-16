@@ -4,14 +4,14 @@ The phases below describe planned direction, not completed functionality.
 Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemented
 and tested offline. Live provider acceptance and durable runtime work remain open.
 Phase 2 has P2-01 ingestion, P2-02 authorized lexical retrieval/citations
-and P2-03 embeddings/hybrid retrieval,
+P2-03 embeddings/hybrid retrieval and P2-04 local reranking/bounded context,
 using a local task breakdown documented below.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
-| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01/02 authorized ingestion/retrieval/citations + P2-03 embeddings/RRF offline; rerank/context planned |
+| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–04 authorized ingestion/hybrid retrieval + local rerank/context offline; live, ground truth and durable integration pending |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
@@ -102,7 +102,7 @@ Fixtures and tests cover invalid input, bounds, concurrent duplicates and immuta
 versions. See [ingestion details](rag.md); this is partial RAG-01 evidence.
 
 P2-02 implements the in-memory read path below. P2-03 adds embeddings and hybrid
-retrieval; reranking and context assembly remain separate steps with their own tests. PostgreSQL,
+retrieval; P2-04 adds local reranking/context below. PostgreSQL,
 live embedding/model calls, API/worker wiring and benchmarks remain pending.
 
 ## P2-02 boundary
@@ -132,5 +132,22 @@ See [hybrid contracts and architecture decisions](hybrid-retrieval.md).
 Offline tests verify contracts, synthetic ranking, safe failures and authorization
 regressions. They do not accept a live embedding model/dimension setting, semantic
 quality, Recall@5, financial budget guarantees or production security. Live Ollama
-remains deferred. Next: scope reranking/context assembly, point-of-use authorization
-and a ground-truth retrieval evaluation set before broader Phase 2 acceptance.
+remains deferred. P2-04 below adds local reranking/context and point-of-use checks.
+A ground-truth retrieval evaluation set remains needed before broader Phase 2 acceptance.
+
+## P2-04 boundary and next step
+
+LocalReranker and TermCoverageReranker provide a deterministic lexical coverage
+baseline over canonical authorized evidence. ContextBuilder resolves/deduplicates
+citations, rechecks snapshots across the reranker await, selects whole chunks within
+source/serialized-character limits and reports READY/PARTIAL/ABSTAIN with reasons.
+Materialize re-authorizes current grants/principal/date/revision and reconstructs
+canonical user JSON at point of use. Fixed developer instructions remain separate
+from all retrieved text/metadata. See [context architecture and limitations](context.md).
+
+The offline smoke composes this with synthetic hybrid retrieval and FakeLLMProvider.
+It does not implement a learned reranker, semantic contradiction/grounding verifier,
+production answer service, tokenizer/model-window reservation, API/worker/runtime
+integration or external identity authority. Live Ollama stays deferred. Next Phase 2
+step: create a versioned retrieval ground-truth set and deterministic evaluation
+runner before making quality claims or choosing/tuning a learned reranker.

@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline trước P2-03: `14ed493`; P1 và P2-01/02/03
+Ngày đối chiếu: 17/12/2026. Baseline trước P2-04: `417657a`; P1 và P2-01–04
 được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
@@ -128,7 +128,14 @@ Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
   trước embedding/cache; snapshot revision chặn result/cache commit khi ACL đổi.
 - [x] P2-03: bounded document-vector LRU tách tenant/model revision, query không cache;
   usage gồm failed calls, missing tokens/cost giữ unknown; chưa task-wide reservation.
-- [ ] Nghiệm thu live embedding model/dimensions, reranker, vector DB và context wiring.
+- [x] P2-04: LocalReranker port + deterministic term-coverage baseline; validate
+  đầy đủ candidate indices/scores, stable ties; chưa learned reranker/quality acceptance.
+- [x] P2-04: canonical batch citation reads, exact dedup và context builder giữ nguyên
+  chunk/checksum trong source/serialized-char budget; READY/PARTIAL/ABSTAIN có lý do.
+- [x] P2-04: materialize recheck current tenant/ACL/date/principal/revision, reconstruct
+  user JSON; retrieved text/metadata không đi vào trusted instruction; fake-only capture tests.
+- [ ] Nghiệm thu live embedding/dimensions và learned reranker khi cần, vector DB,
+  production context-to-model/API/worker wiring và post-generation publication checks.
 - [x] P2-02: lexical baseline, bounded k và deterministic tie-break; query terms được
   chuẩn hóa riêng, citation vẫn giữ nguyên source/chunk text/checksum.
 - [x] P2-02: in-memory search/resolve filter tenant, read scope, current role/user

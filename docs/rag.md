@@ -117,12 +117,13 @@ Representations omit text, titles, source references and reader user IDs. Explic
 document serialization still contains content and grants and is not a logging API.
 
 Not implemented: PDF/DOCX/OCR parsing, file/URL loaders, durable vector/database
-storage, reranking, external identity/policy authority,
-abstention/context assembly, RAG-to-harness
+storage, learned reranking, external identity/policy authority,
+semantic abstention/grounding verification, RAG-to-harness
 wiring, API/worker integration or retrieval/financial benchmarks. Live Ollama
 acceptance remains deferred by the user's earlier choice.
 
 P2-02 implements permission/effective-date-aware lexical retrieval and citations;
-P2-03 adds [embeddings/hybrid retrieval](hybrid-retrieval.md). Reranking, evaluation
-fixtures and context integration remain next. No source
+P2-03 adds [embeddings/hybrid retrieval](hybrid-retrieval.md). P2-04 adds
+[local reranking/bounded context](context.md). Evaluation fixtures, learned-reranker
+acceptance and production context integration remain next. No source
 task IDs beyond Phase 1 are implied by this local breakdown.

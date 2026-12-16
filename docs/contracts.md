@@ -163,3 +163,7 @@ chunk decoding and rechecks at resolve; ingestion metadata remains immutable.
 P2-03 adds [embedding spaces, async provider and hybrid/snapshot contracts](hybrid-retrieval.md).
 Embedding and generation are distinct ports; the shared Usage envelope counts one
 embedding RPC as one model call without assuming known tokens or zero local cost.
+
+P2-04 adds [local reranker, canonical evidence snapshots and bounded context contracts](context.md).
+Context states describe selection only. A saved ContextBundle is not an access
+capability; materialization re-authorizes and reconstructs its user-channel payload.

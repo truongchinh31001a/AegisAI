@@ -140,6 +140,7 @@ in-memory corpus and synthetic principals/text; they are not database/auth-provi
 live-model, financial-quality, security-certification or retrieval benchmarks.
 
 P2-03 implements [embeddings/hybrid retrieval](hybrid-retrieval.md) separately.
-Next steps remain reranking, evaluation corpus/ground truth,
-context assembly with point-of-use authorization, abstention/grounding verification,
+P2-04 adds [local reranking and bounded context](context.md) with point-of-use checks.
+Next steps remain evaluation corpus/ground truth, learned reranking if needed,
+production context assembly/publication and abstention/grounding verification,
 durable storage and API/worker integration. Live Ollama acceptance is still deferred.

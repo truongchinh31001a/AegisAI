@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước P2-03: `14ed493`; P1 và P2-01/02/03 được test offline.
+Ngày: 17/12/2026. Baseline trước P2-04: `417657a`; P1 và P2-01–04 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -17,6 +17,7 @@ P1-05 thêm registry, P1-06 có fake smoke harness và P1-07 rà soát các fail
 P2-01 là ID nội bộ cho ingestion text/Markdown và version/chunk publication trong bộ nhớ.
 P2-02 thêm scoped lexical retrieval/citations, local ACL revocation và các negative tests.
 P2-03 thêm embeddings/hybrid RRF, explicit routing và authorization qua async calls; test offline.
+P2-04 thêm local reranking, canonical context selection/materialization và fake-only model boundary tests.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -286,6 +287,34 @@ Snapshot fence là consistency trong process, không recall bytes đã dispatch 
 thay authentication authority. Live Ollama/dimensions vẫn **NOT RUN** theo lựa chọn
 người dùng; chưa benchmark Recall@5/latency/cost, vector DB, reranker, context-to-LLM,
 financial budget reservation hay E2E authorization/grounding. Xem [chi tiết](hybrid-retrieval.md).
+
+
+
+### P2-04 — local reranking và bounded context (offline)
+
+Baseline: `417657a`, **946 tests**. Nguồn Phase 2 / Module 03 / FR-03 không gán
+P2 task IDs; P2-04 là breakdown nội bộ, chưa đóng toàn bộ M03 hoặc E2E-01.
+
+| Scope/case | Automated evidence | Assertions và giới hạn |
+| --- | --- | --- |
+| RAG-02 rerank subset | `tests/unit/rag/test_context.py`, `tests/integration/test_rag_context.py` | Local term-coverage/NFC/casefold/distinct terms; finite bounded scores; đầy đủ indices đúng một lần; stable input-order ties; không learned relevance/Recall@5 |
+| RAG-03 context boundary | Context integration tests | Citation-only input, canonical read; cả batch được authorize trước bất kỳ body decode; denied/foreign/private/future/expired/ambiguous không đến reranker/context; Admin không bypass |
+| RAG-04 provenance | Context integration | Microsecond boundary chọn đúng v1/v2, canonical chunk/text/checksum/offsets và materialize tại cùng read point; không truncate nguồn |
+| RAG-05 selection subset | Context unit/integration | Exact dedup không bỏ forged refs; source cap, complete serialized-char boundary, skip oversized source; READY/PARTIAL/ABSTAIN + explicit reasons; empty/threshold/char abstention không materialize message |
+| RAG-06 point of use | Context integration | Saved bundle rechecks grants/principal/scopes/date/tenant/corpus revision; revoke trong await không block update và không trả bundle; duplicate/foreign publication không invalidate; denial trước fake model dispatch |
+| PRM-02/SEC injection subset | Context integration | Source role/delimiter/instruction strings và metadata ở user JSON; fixed developer instruction không bị thay; không suy ra live model immunity |
+| Failure/integrity | Context unit/integration | Bounds, malformed/missing/extra/duplicate/range/nonfinite output; typed safe errors/no fallback, deadline/cancel, modified message with recomputed hash vẫn fail; config swap không bypass budget |
+| Composition | `tests/integration/test_context_smoke.py` | Fake hybrid → local rerank → bounded context → fresh materialize → fake generation; saved context deny sau revoke; không live provider/network |
+
+Kết quả P2-04: **1023 tests passed** (946 baseline + **77** cases mới sau parametrization).
+Ruff lint/format, strict mypy và build/package checks đạt. Diagram XML/refs/bounds
+được kiểm tra; không có draw.io renderer để nghiệm thu hình ảnh xuất ra.
+
+Context states không phải TaskState hoặc semantic sufficiency verdict. Character budget
+không phải model-token/USD reservation. Learned reranker, ground-truth dataset,
+Recall@5, semantic conflict/grounding verifier, external auth/policy authority và
+API/worker/production publication boundary chưa nghiệm thu. Live Ollama vẫn NOT RUN
+theo lựa chọn người dùng. Xem [context reference](context.md).
 
 
 ## 3. Fixtures và oracle cần xây dựng
@@ -619,6 +648,6 @@ injection/financial verification vẫn chưa hoàn tất. Trước integration t
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
 
-**P2-01/02/03:** ingestion, authorized retrieval/citations và embeddings/hybrid đã có
-evidence offline. Live embedding acceptance, reranking, evaluation corpus và context
-assembly/grounding với point-of-use authorization là các bước tiếp theo, chưa hoàn tất.
+**P2-01–04:** ingestion, authorized hybrid retrieval/citations, local reranking và
+bounded context/materialization có evidence offline. Live model acceptance, learned
+reranker/quality evaluation, production context wiring và semantic grounding vẫn mở.

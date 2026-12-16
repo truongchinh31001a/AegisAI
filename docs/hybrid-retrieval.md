@@ -3,8 +3,9 @@
 P2-03 is a repository-local Phase 2 task. It adds an asynchronous embedding port,
 scripted fake, native Ollama `/api/embed` adapter and bounded in-memory hybrid
 retrieval. Existing ingestion fingerprints and synchronous lexical search/resolve
-remain compatible. Reranking, context assembly, durable vector storage and measured
-retrieval quality remain separate work.
+remain compatible. P2-04 adds [local reranking/bounded context](context.md) on
+these citations. Durable vector storage, learned rerankers and measured retrieval
+quality remain separate work.
 
 ```powershell
 uv run python -m apps.hybrid_smoke
@@ -187,4 +188,5 @@ dates, cached revocation, mutations during awaits, bounds, timeout and cancellat
 
 Live Ollama remains deferred by user choice. No real embedding model/dimensions,
 Recall@5, semantic conflict detection, latency/cost benchmark, persistent vector DB,
-reranker, API/worker or context-to-LLM integration has been accepted by these tests.
+learned reranker or API/worker/production context-to-LLM integration has been
+accepted by these tests; P2-04 adds a separate fake-only composition.

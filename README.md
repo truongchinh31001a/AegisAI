@@ -17,6 +17,8 @@ ingestion and deterministic character chunking into an in-memory store.
 P2-02 adds lexical retrieval and citations with current tenant/ACL/effective-date checks.
 P2-03 adds explicit embedding spaces, fake/Ollama embedding adapters and authorized
 hybrid retrieval using lexical + cosine ranks fused with RRF.
+P2-04 adds local reranking and bounded citation-based context, with point-of-use
+authorization and a separate fake-only context-to-generation smoke.
 
 ## Problem
 
@@ -46,7 +48,7 @@ or connect to it in this task.
 | --- | --- | --- |
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
-| Advanced RAG | `aegis.rag` | P2-01/02 ingestion, authorized retrieval/citations + P2-03 embeddings/hybrid; rerank/context planned |
+| Advanced RAG | `aegis.rag` | P2-01–04 ingestion, authorized hybrid retrieval, local rerank and bounded context; live/quality/durable gates open |
 | MCP Gateway | `aegis.mcp` | Planned |
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
@@ -57,8 +59,8 @@ or connect to it in this task.
 ## Current status
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
-P2-01/02 ingestion and scoped retrieval/citations plus P2-03 embeddings/hybrid are tested offline. Live provider acceptance and durable
-worker integration remain pending.
+P2-01–04 ingestion, authorized hybrid retrieval, local reranking and bounded context
+are tested offline. Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
@@ -68,7 +70,8 @@ The prompt foundation includes trusted definitions, schema validation, few-shot 
 deterministic render tests; see [prompt usage and boundaries](docs/prompts.md).
 The harness smoke loop composes these foundations through core ports; see
 [harness scope and usage](docs/harness.md). RAG has offline ingestion and authorized hybrid retrieval;
-see [ingestion](docs/rag.md) and [embeddings/hybrid scope](docs/hybrid-retrieval.md). The other five modules and worker contain
+see [ingestion](docs/rag.md), [hybrid retrieval](docs/hybrid-retrieval.md) and
+[local reranking/context](docs/context.md). The other five modules and worker contain
 package markers only. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
@@ -77,7 +80,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **946 passing tests**; live
+retry response/usage validation. The local suite has **1023 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task
@@ -125,6 +128,18 @@ resolution, bounded vector reuse and ACL revocation. It needs no live model or
 network. Ollama embeddings require an explicitly configured embedding model,
 revision/dimensions and tenant route; the generation model is not reused implicitly.
 See [embedding contracts, bounds and remaining gates](docs/hybrid-retrieval.md).
+
+## Run the offline context smoke task
+
+```powershell
+uv run python -m apps.context_smoke
+```
+
+This composes synthetic hybrid retrieval, local term-coverage reranking, bounded
+context and fake generation. Sources enter user JSON; trusted instructions stay
+separate. Materialization rechecks current grants and canonical content, including
+for a saved bundle. No live model/network call is made. See [context contracts and
+limits](docs/context.md); READY/PARTIAL/ABSTAIN describe source selection, not answer quality.
 
 ## Installation
 

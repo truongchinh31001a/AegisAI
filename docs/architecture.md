@@ -16,12 +16,12 @@ P1-06 adds an explicit offline harness smoke composition with fake ports and per
 budget/trace. It is not wired to API or worker transport.
 P1-07 adds unit fault/regression review and safe validation at CLI/retry boundaries;
 it introduces no new runtime component or infrastructure connection.
-P2-01 adds a pure ingestion/chunking pipeline and local in-memory version publisher;
-embedding/context wiring remains planned.
-P2-03 adds bounded async embeddings/hybrid retrieval, explicit tenant/model routes
-and snapshot checks across awaits (see [hybrid architecture](hybrid-retrieval.md)).
-P2-02 adds the current in-memory authorized lexical read path and citation resolver;
-embedding/hybrid/context-to-LLM integration remains planned.
+P2-01 adds a pure ingestion/chunking pipeline and local in-memory version publisher.
+P2-02 adds authorized lexical reads/citations. P2-03 adds bounded embeddings/hybrid
+retrieval, explicit tenant/model routes and snapshot checks across awaits. P2-04
+adds local reranking and bounded citation-based context with point-of-use access
+checks; [context-to-generation composition](context.md) is fake-only. Production
+model/API/worker/harness integration and learned-reranker evaluation remain open.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -52,12 +52,19 @@ flowchart TD
     Harness -. future context wiring .-> RAG[aegis.rag: ingestion and authorized lexical/hybrid reads]
     Ingest[apps.rag_smoke: explicit synthetic ingestion] --> RAG
     Reads[apps.retrieval_smoke: authorized reads and citations] --> RAG
-    RAG --> Versions[Atomic in-memory version publisher]
+    RAG --> Versions[In-memory versions and current ACL overlay]
     Hybrid[apps.hybrid_smoke: synthetic vectors] --> RAG
     RAG --> Snapshot[Authorized snapshot: tenant / ACL / as_of / revision]
     RAG --> Embed[Injected EmbeddingProvider: fake or native Ollama]
     Embed --> Vectors[Validated same-space vectors: bounded LRU]
     RAG --> Fusion[Lexical + cosine ranks: RRF and exact citations]
+    ContextSmoke[apps.context_smoke: fake-only composition] --> Hybrid
+    ContextSmoke --> Context[ContextBuilder: local rerank and bounded selection]
+    Fusion -->|citations| Context
+    Context --> Evidence[Atomic canonical evidence read and snapshot checks]
+    Evidence --> Versions
+    Context --> Data[Materialize: re-authorized user JSON with exact citations]
+    Data -->|fake-only smoke| Fake
     Harness -.-> MCP[aegis.mcp: planned]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
@@ -83,8 +90,9 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
-| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01/02 ingestion and scoped reads + P2-03 bounded embeddings/RRF; rerank/context planned |
+| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01–04 authorized ingestion/retrieval, local rerank and bounded context; live/quality/durable gates open |
 | `apps/rag_smoke.py` | Synthetic ingestion composition | Same version twice, one publication; no model/file/network/database call |
+| `apps/context_smoke.py` | Fake-only context/generation composition | Local rerank, whole-source selection, fresh materialization and revoked-bundle denial |
 | `apps/hybrid_smoke.py` | Synthetic hybrid composition | Explicit fake vectors; cache, exact citation and revocation; no network |
 | `apps/retrieval_smoke.py` | Synthetic retrieval/citation/revocation composition | Explicit read point; exact citation; no model/network/database call |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
@@ -179,4 +187,9 @@ an ingestion snapshot, not a claim that read filtering remains unimplemented.
 Page **12 Embeddings and hybrid P2-03** shows the authorized snapshot, explicit
 embedding route, checks across async calls, bounded same-space LRU and RRF evidence.
 Pages 07–11 remain historical implementation snapshots. Embedding calls are tested
-with fake vectors/MockTransport; live Ollama and context/harness integration stay open.
+with fake vectors/MockTransport; live Ollama and production context/harness integration stay open.
+
+Page **13 Local rerank and context P2-04** shows atomic canonical evidence reads,
+local reranking, bounded whole-source selection and point-of-use materialization
+before a fake generation call. Pages 07–12 remain historical implementation snapshots.
+The source role/data tests are not a claim of live-model prompt-injection immunity.

@@ -7,6 +7,7 @@ from threading import Lock
 
 from pydantic import ValidationError
 
+from aegis.core.context import AuthorizedEvidence, EvidenceRead
 from aegis.core.contracts import Contract, Identifier, Principal, Role, validate_contract
 from aegis.core.errors import (
     BudgetExceededError,
@@ -192,30 +193,64 @@ class InMemoryDocumentStore:
     def resolve(self, citation: Citation, principal: Principal, as_of: datetime) -> EvidenceChunk:
         request = validate_contract(CitationRequest, {"citation": citation, "as_of": as_of})
         principal = self._reader(principal)
-        cited = request.citation
-        if cited.tenant_id != principal.tenant_id:
-            raise ForbiddenError()
         with self._lock:
-            selected = next(
-                (
-                    stored
-                    for stored in self._eligible(principal, request.as_of)
-                    if stored.metadata.document_id == cited.document_id
-                    and stored.metadata.version == cited.version
-                ),
-                None,
-            )
-            # Unknown, denied, inactive and ambiguous resources have one safe
-            # failure; existence or a hidden timeline is not disclosed.
-            if selected is None:
-                raise ForbiddenError()
-            doc = self._decode(selected)
+            return self._resolve_many((request.citation,), principal, request.as_of)[0]
+
+    def _resolve_many(
+        self, citations: tuple[Citation, ...], principal: Principal, as_of: datetime
+    ) -> tuple[EvidenceChunk, ...]:
+        """Caller holds lock. Authorize the entire batch before decoding any body."""
+        selected = {
+            (stored.metadata.document_id, stored.metadata.version): stored
+            for stored in self._eligible(principal, as_of)
+        }
+        if any(
+            cited.tenant_id != principal.tenant_id
+            or (cited.document_id, cited.version) not in selected
+            for cited in citations
+        ):
+            raise ForbiddenError()
+        documents: dict[tuple[str, str], PreparedDocument] = {}
+        result: list[EvidenceChunk] = []
+        for cited in citations:
+            key = (cited.document_id, cited.version)
+            if key not in documents:
+                documents[key] = self._decode(selected[key])
+            doc = documents[key]
             if doc.fingerprint != cited.document_fingerprint:
                 raise VerificationFailedError()
-            chunk = next((chunk for chunk in doc.chunks if chunk.chunk_id == cited.chunk_id), None)
+            chunk = next((item for item in doc.chunks if item.chunk_id == cited.chunk_id), None)
             if chunk is None or chunk.checksum != cited.checksum:
                 raise VerificationFailedError()
-            return evidence(doc, chunk)
+            result.append(evidence(doc, chunk))
+        return tuple(result)
+
+    def read_evidence(
+        self, citations: tuple[Citation, ...], principal: Principal, as_of: datetime
+    ) -> AuthorizedEvidence:
+        request = validate_contract(EvidenceRead, {"citations": citations, "as_of": as_of})
+        principal = self._reader(principal)
+        with self._lock:
+            items = self._resolve_many(request.citations, principal, request.as_of)
+            return AuthorizedEvidence(
+                tenant_id=principal.tenant_id,
+                principal_fingerprint=self._principal_fingerprint(principal),
+                as_of=request.as_of,
+                revision=self._revisions.get(principal.tenant_id, 0),
+                items=items,
+            )
+
+    def check_evidence(
+        self, snapshot: AuthorizedEvidence, principal: Principal, as_of: datetime
+    ) -> None:
+        snapshot = validate_contract(AuthorizedEvidence, snapshot)
+        current = self.read_evidence(
+            tuple(item.citation for item in snapshot.items), principal, as_of
+        )
+        # Re-read canonical content and grants atomically. A bundle is not a
+        # signed capability, and caller-modified text is never trusted.
+        if current != snapshot:
+            raise ForbiddenError()
 
     def update_read_access(
         self,
