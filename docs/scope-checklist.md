@@ -1,0 +1,245 @@
+# Checklist phạm vi MVP AegisAI
+
+Ngày đối chiếu: 16/12/2026. Baseline code: commit `3126ace` (P1-01).
+
+Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
+rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
+bằng chứng nghiệm thu; không đánh dấu một module hoàn thành chỉ vì đã tạo package.
+
+## Nguồn và cách dùng
+
+Nguồn yêu cầu: *AegisAI — Secure, Cost-Aware and Evaluation-Driven Agent Harness*,
+Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1,
+30/11/2026. Tham chiếu bên dưới dùng số mục của tài liệu Word, đặc biệt §0.1–0.13.
+Đường dẫn nguồn tại thời điểm đọc:
+`C:\Users\ADMIN\Downloads\AegisAI — Secure, Cost-Aware and Evaluation-Driven Agent Harness.docx`.
+
+- `[x]`: đã có code hoặc bằng chứng kiểm tra trong repo hiện tại.
+- `[ ]`: chưa thực hiện hoặc chưa xác minh. Thiết kế trong Word không phải bằng chứng pass.
+- `P0`: chặn nghiệm thu nếu sai quyền, sai số liệu trọng yếu, mất kiểm soát execution,
+  vượt budget hoặc công bố kết quả chưa được kiểm chứng.
+- `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
+- `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
+- Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Mã test trong đó là đề xuất,
+  trừ các test P1-01 được ghi nhận rõ là đã tồn tại.
+
+Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
+§0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.
+
+## Ranh giới scope
+
+**Trong MVP:** một workspace chính và workspace thứ hai dùng kiểm tra isolation;
+Viewer/Analyst/Admin; hai model/provider; ba nhóm MCP tools (Knowledge, BNPL
+read-only, Workspace/Reporting); một sandbox Python; policy tổng hợp có phiên bản;
+luồng tạo báo cáo và artifacts trong workspace; API và UI tối giản khi đến Phase 8.
+
+**Ngoài MVP:** quyết định tín dụng thật, ghi vào BNPL, sửa lại pipeline ingestion/ML,
+arbitrary SQL, tự động gửi báo cáo ra ngoài, multi-agent phức tạp, fine-tuning,
+Kubernetes, public multi-tenant deployment. Semantic cache chỉ làm khi chứng minh
+được tính tương đương; gVisor/microVM là hướng nâng cao. Stack đề xuất không phải
+danh sách thư viện phải cài ngay.
+
+## S00 — Nền tảng và hợp đồng dùng chung
+
+Nguồn: §0.5–0.7, §0.12–0.13; NFR-05/06. Ưu tiên P0/P1.
+
+- [x] Python 3.12, uv, dependency group dev và lockfile do uv sinh.
+- [x] Cấu trúc modular monolith; `apps/api`, `apps/worker` và 9 package dự kiến.
+- [x] Settings có validation, `.env.example`, bỏ qua file môi trường riêng.
+- [x] Factory API và `/health` chỉ báo liveness.
+- [x] Ruff lint/format, mypy và 19 test P1-01 chạy đạt khi đối chiếu.
+- [x] CI cấu hình lint/format/type/test; không suy ra workflow đã chạy trên GitHub.
+- [ ] P1-02: typed contracts cho TaskRequest, Principal, Evidence, ToolCall,
+  ToolResult, Artifact và errors; không tin identity do client tự gửi.
+- [ ] Chốt state transitions, retryability và error mapping trước khi viết adapters.
+- [ ] Kiểm tra dependency boundary: core không import FastAPI/apps/infrastructure;
+  harness chỉ dùng contracts và injected ports.
+- [ ] Run manifest có code/config/prompt/model/data/policy version và trace ID;
+  structured log được lọc secrets/PII và không chứa chain-of-thought.
+- [ ] Xác minh fresh checkout cài từ lockfile và chạy được checks trong CI thực tế.
+
+Bằng chứng đóng scope: hợp đồng đã review, test `FND-*`, baseline P1-01 và CI run.
+
+## S01 — LLM Gateway
+
+Nguồn: Module 01, FR-01, §0.6; Phase 1. Ưu tiên P0/P1.
+
+- [ ] Interface thống nhất messages, structured output, tool calls, usage và errors.
+- [ ] Fake provider deterministic để test không cần mạng/keys/GPU.
+- [ ] Hai model/provider qua cùng bộ contract tests; có smoke test adapter thật opt-in.
+- [ ] Streaming có vòng đời kết thúc/hủy rõ ràng; không công bố output bị cắt là hoàn chỉnh.
+- [ ] Timeout, retry/backoff có giới hạn; chỉ retry lỗi transient.
+- [ ] Usage/cost được ghi nhận; thiếu usage phải ghi unknown hoặc xử lý theo policy,
+  không tự ghi bằng 0 rồi tuyên bố nằm trong budget.
+- [ ] Fallback chỉ tới model/provider được phép với dữ liệu của task.
+
+Bằng chứng: `LLM-*`, `E2E-07`; manifest model/version và lần thử adapter thật.
+
+## S02 — Prompt Engineering
+
+Nguồn: Module 02, FR-02; Phase 1. Ưu tiên P1, tách instruction/data là P0.
+
+- [ ] Registry có prompt ID/version/hash và task pin đúng phiên bản.
+- [ ] Template variables, composition, few-shot và output schema được validate.
+- [ ] Nội dung retrieved/tool output luôn là dữ liệu không tin cậy.
+- [ ] Regression dataset và cấu hình render tái lập; prompt đổi phải có đánh giá.
+
+Bằng chứng: `PRM-*`, `E2E-11`; bundle render và version/hash đã pin.
+
+## S03 — Advanced RAG
+
+Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
+
+- [ ] Ingest/parse/chunk/embed tài liệu tổng hợp, metadata và version/checksum.
+- [ ] Hybrid search và reranking; top-k, thứ tự và evidence có thể truy vết.
+- [ ] Tenant/ACL/effective date được filter trước khi context tới LLM.
+- [ ] Citation xác định đúng document/chunk/version còn hiệu lực tại `as_of`.
+- [ ] Thiếu nguồn, nguồn mâu thuẫn hoặc hết hiệu lực thì abstain/partial có lý do.
+- [ ] Có ground truth retrieval, Recall@5 và kiểm tra citation/grounding.
+
+Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài liệu trái quyền.
+
+## S04 — MCP Gateway và BNPL read-only
+
+Nguồn: Module 04, FR-04, §0.8; Phase 3. Ưu tiên P0/P1.
+
+- [ ] Server allowlist, discovery và tool schema/version được pin.
+- [ ] Validate input/output, giới hạn date range/rows/columns, timeout và typed errors.
+- [ ] Authorize mỗi invocation; principal/tenant do server cấp, audit cả allow và deny.
+- [ ] Ba nhóm tools Knowledge, BNPL, Workspace/Reporting có contract rõ ràng.
+- [ ] BNPL dùng business tools read-only; credential chỉ SELECT trên view được cấp.
+- [ ] Xác minh schema thực tế, event/prediction timestamps, label/horizon, model version,
+  currency và missing fields trước khi map logical contract.
+- [ ] Kết quả lớn qua data_ref có quyền/checksum/snapshot; không nhồi dữ liệu tùy ý vào prompt.
+- [ ] Thiếu field trả unavailable hoặc giảm scope; không bịa schema/dữ liệu.
+- [ ] Artifact creation là side effect; có idempotency/reconciliation, không cache/replay
+  như một read-only query.
+
+Bằng chứng: `MCP-*`, `E2E-02/04/05/08`; schema mapping và SELECT-only integration test.
+
+## S05 — Sandbox Execution
+
+Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
+
+- [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
+- [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.
+- [ ] Network mặc định tắt; không mount host/secrets/DB credentials/Docker socket.
+- [ ] Giới hạn CPU/RAM/PID/time/stdout/stderr/artifact size; terminate cả process con.
+- [ ] Thu exit code và artifacts hợp lệ; chống path traversal và symlink ra ngoài workspace.
+- [ ] Cleanup cả khi thành công, exception, timeout hoặc cancel.
+- [ ] Launcher có interface hạn chế; API và code container không được quyền Docker socket.
+- [ ] Test isolation trên Docker/WSL thực tế; demo dùng code tổng hợp tin cậy.
+
+Bằng chứng: `SBX-*`, `E2E-06`; cấu hình container và log host-level checks. Mock executor
+chỉ kiểm tra logic điều phối, không chứng minh isolation. Docker local không phải
+chứng nhận an toàn cho adversarial code hoặc public deployment.
+
+## S06 — Authentication, Authorization và Policy
+
+Nguồn: Module 06, FR-06, UC-04, T01–T08; xuyên Phase 1–8. Ưu tiên P0.
+
+- [ ] Identity được xác thực phía server; deny-by-default theo tenant/resource/action.
+- [ ] Viewer chỉ đọc policy được cấp; Analyst thêm BNPL query/sandbox; Admin quản trị
+  trong scope được cấp, không mặc định đọc mọi tenant.
+- [ ] Check quyền tại retrieval, trước cache hit, mỗi tool call và artifact download.
+- [ ] Policy/permission thay đổi vô hiệu hóa quyền dùng lại cache, context, refs,
+  approval và quyền resume tại lần sử dụng tiếp theo.
+- [ ] Approval bind task/action digest/principal/expiry/nonce; single-use và recheck policy.
+- [ ] Credentials không vào sandbox/prompt/tool output; audit/log/trace lọc secrets và PII.
+- [ ] Prompt injection, forged tool call và LLM-generated approval không cấp được quyền.
+
+Bằng chứng: `SEC-*`, `API-01/04`, `E2E-02/03/11/12`; zero unauthorized success trên
+toàn bộ tập test xác định. Giữ guardrails khi chạy ablations.
+
+## S07 — Cache và Intelligent Router
+
+Nguồn: Module 07, FR-07, RQ1; Phase 5. Ưu tiên P0/P1.
+
+- [ ] Exact/embedding/retrieval cache có TTL, invalidation và provenance.
+- [ ] Cache key bao gồm tenant, quyền/policy version, task/input digest, snapshot,
+  effective date, prompt/model/retrieval version theo loại kết quả.
+- [ ] Authorization được kiểm tra trước hit; không trả stale hoặc cross-tenant result.
+- [ ] Không cache/replay side effects; semantic cache bị tắt đến khi có tập kiểm chứng.
+- [ ] Router lọc allowed models/data policy trước khi so chất lượng/chi phí/latency.
+- [ ] Fallback/escalation giữ policy và remaining budget; không có route thì dừng có lý do.
+- [ ] Đo cold/warm cache và near-match khác quyền/thời gian; báo false-hit rate và chi phí thực.
+
+Bằng chứng: `GAT-*`, `E2E-03/07/09`, `BEN-*`; benchmark paired theo cùng task/snapshot.
+
+## S08 — Evaluation và Verification
+
+Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn thiện Phase 6.
+
+- [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
+- [ ] Deterministic verifier kiểm số liệu, schema, evidence, citation và artifact trước publish.
+- [ ] Failure không được đổi thành verified; repair có giới hạn, partial/failed có reason.
+- [ ] LLM judge chỉ hỗ trợ; có human review cho grounding/caveat cần diễn giải.
+- [ ] Có B0/B1/B2/B3, ablations và run manifest; giữ điều kiện so sánh công bằng.
+- [ ] Metrics có numerator/denominator, failure breakdown, missing-usage và độ biến thiên.
+- [ ] Chốt acceptance thresholds trước held-out run; không sửa ground truth để làm đẹp điểm.
+
+Bằng chứng: `EVAL-*`, `BEN-*`, `E2E-04/10`; báo cáo run thực, không điền số giả.
+
+## S09 — Custom Agent Harness và Worker
+
+Nguồn: Module 09, FR-09, §0.9, UC-05, RQ3. Ưu tiên P0/P1.
+
+- [ ] Phase 1 có bounded smoke loop dùng fake provider/tool; không chờ Phase 7 mới test runtime.
+- [ ] State machine và terminal states rõ ràng; FINALIZE chỉ SUCCEEDED khi verifier pass.
+- [ ] Planning/replanning/context management qua injected ports; LLM chỉ đề xuất action.
+- [ ] Reserve budget trước action, ghi usage sau action; có max steps/calls/tokens/USD/deadline.
+- [ ] Checkpoint sau kết quả; retry transient có giới hạn; không retry FORBIDDEN/invalid input.
+- [ ] Resume/recovery giữ snapshot/prompt/model đã pin và re-authorize theo quyền hiện tại.
+- [ ] Lease/heartbeat/optimistic version ngăn hai worker cùng thực thi task.
+- [ ] Crash giữa side effect và persist phải reconcile; không nhân đôi artifact khi replay.
+- [ ] Cancel, approval wait/expiry, lifecycle hooks và sanitized event trace có test.
+
+Bằng chứng: `HAR-*`, `E2E-08/09/10/12`; failure injection và operation identity audit.
+
+## S10 — API/UI, persistence và demo nghiệp vụ
+
+Nguồn: FR-10, §0.5/0.7, UC-01–05; Phase 8, contract cần thống nhất sớm.
+
+- [ ] API submit/status/events/cancel/approve/artifact download có validation và authorization.
+- [ ] Submit có idempotency key theo principal/tenant/input digest; không tạo task trùng.
+- [ ] State/events/checkpoints bền vững; Redis không phải nơi duy nhất giữ task state.
+- [ ] Tenant scope, FK/unique constraints và migrations cho schema thực sự cần dùng;
+  kiểm tra RLS nếu quyết định bổ sung lớp phòng thủ này.
+- [ ] UI tối giản: nhập task, theo dõi trạng thái/trace, quản lý quyền, xem/tải kết quả.
+- [ ] Demo Financial Risk Analysis: snapshot → policy đúng thời điểm → typed tools →
+  sandbox → verify → PDF/bảng/biểu đồ có evidence và checksum.
+- [ ] Báo cáo ghi data snapshot/model version, giới hạn dữ liệu và caveat; không diễn giải
+  prediction score là calibrated probability khi chưa xác minh.
+- [ ] Local deployment không mở Internet mặc định; hướng dẫn setup, demo, cleanup và giới hạn.
+
+Bằng chứng: `API-*`, toàn bộ `E2E-*`; trace và artifacts thật từ synthetic dataset.
+
+## Thứ tự thực hiện và điểm chặn
+
+| Gate | Làm trước | Điều kiện chuyển tiếp |
+| --- | --- | --- |
+| G0 — Chốt baseline | Scope, threat model, contracts, fixture design, budget và thresholds | Đã review; BNPL schema/model/isolation còn chưa xác minh phải ghi open |
+| G1 — Phase 1 | P1-02 contracts → fake/adapter 1 → adapter 2 → prompt registry → smoke harness → negative tests | Hai adapters qua cùng contract, bounded trace; secrets và dữ liệu nhạy cảm chưa được đưa vào fake loop |
+| G2 — Phase 2/3 | RAG + MCP, policy checks tại từng ranh giới | Tenant/ACL/effective date và read-only tests đạt trước luồng dữ liệu |
+| G3 — Phase 4 | Hardening sandbox, policy/approval/audit đầy đủ | Isolation và resource-limit tests trên runtime thật đạt |
+| G4 — Phase 5 | Cache/router | Không cross-tenant hit, policy-safe fallback, benchmark cold/warm |
+| G5 — Phase 6/7 | Eval framework, harness recovery/durability | Verifier, budget, crash/replay/cancel/approval tests đạt |
+| G6 — Phase 8 | Demo/benchmark/local deployment/UI | 12 AT scenarios đạt, thresholds chốt và báo cáo kết quả thực |
+
+Không đưa action dùng tài nguyên thật vào smoke harness trước khi có quyền, budget
+và timeout phù hợp. Phase là nhóm triển khai chính; test và security được bổ sung
+cùng hành vi, không dồn đến cuối dự án.
+
+## Checklist đóng MVP
+
+- [ ] Chín module có interface, hành vi thật, unit/contract/integration tests; không còn chỉ marker.
+- [ ] UC-01–05 và AT-01–12 qua test với trace/evidence; UI/API tối giản có nghiệm thu.
+- [ ] Không có unauthorized success trong các attempted cases; denial không tạo side effect.
+- [ ] Sandbox runtime thật đạt resource/isolation tests; ghi giới hạn threat model.
+- [ ] Worker restart, duplicate delivery, cancel và hết budget kết thúc đúng, không trùng artifact.
+- [ ] Kết quả đạt numerical/citation/schema checks; thiếu evidence không trả verified success.
+- [ ] Benchmark reproducible; mục tiêu chất lượng/chi phí/latency được báo theo số đo.
+- [ ] Tài liệu, CI, demo và known limitations khớp trạng thái thực tế.
+
+Lượt đối chiếu hiện tại: Ruff lint/format, mypy và `uv run pytest -q` đều đạt;
+**19 tests passed**. Đây chỉ là nền tảng P1-01, không chứng minh các scope còn lại.

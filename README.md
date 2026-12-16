@@ -50,6 +50,10 @@ The nine modules and worker contain package markers only. Phase 1's LLM and
 prompt capabilities have not been implemented. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
+Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
+and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
+and regression tests; only the P1-01 tests are implemented at present.
+
 ## Installation
 
 Requirements: Python **3.12**, uv and a terminal. Windows 11 PowerShell is supported;
