@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước P1-05: `d3679e0`; P1-01–P1-05 được kiểm tra offline.
+Ngày: 16/12/2026. Baseline trước P1-06: `c8caafa`; P1-01–P1-06 được kiểm tra offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -149,6 +149,29 @@ parametrization). Ruff lint/format đạt (60 files), mypy đạt (31 source fil
 API key, database hoặc mạng khi chạy tests. Hashing cũng reject Unicode không encode
 được bằng UTF-8 bằng typed error trước publication/render. Các test dùng fake provider và synthetic
 prompt, không chứng minh chất lượng tài chính hay chống injection của LLM thật.
+
+### P1-06 — bounded harness smoke loop
+
+| Case | Bằng chứng | Phạm vi / giới hạn |
+| --- | --- | --- |
+| HAR-01/02 một phần | `tests/integration/test_harness_smoke.py`, `tests/unit/harness/test_runtime.py` | Prompt pin → action → fake tool → observation → verifier; subset transitions, invalid proposals, forbidden RUN_CODE, repeated action, STOP/PARTIAL, success chỉ sau verify; chưa full durable lifecycle |
+| HAR-03 một phần | `tests/unit/harness/test_budget.py`, smoke tests | Reserve trước dispatch; exact/near/exceeded calls/tools/tokens/USD, pending reservations, single settlement, unknown/partial usage, Decimal, broken bounds, context/steps/deadline. Chưa distributed/shared-task atomic reservation hoặc provider thật |
+| HAR-04 một phần | Smoke failure tests | Provider/tool error giữ safe code, tính dispatch đã thất bại, không replay/retry ngầm; chưa harness transient recovery |
+| HAR-07/08 một phần | Smoke tests | Timeout provider/tool/verifier, late completion, cancellation propagates + recorder CANCELLED; STOP/missing evidence/step limit có terminal outcome; chưa cancel API/approval wait/expiry |
+| PRM-01/03, SEC-02/03 một phần | Smoke tests | Pin v1 khi publish v2; task/principal user/tenant binding, Analyst + explicit scope, tool allowlist/arguments, deny thì 0 invocation tương ứng; observation injection vẫn là user message. Chỉ synthetic policy, chưa authentication hoặc E2E isolation |
+| FND-02/03 một phần | Import guard, canary tests | Harness chỉ import core/own/validation/stdlib; trace không có prompt, arguments, code, observation hoặc raw exception; concurrent runs dùng ledgers/traces riêng |
+
+Kết quả P1-06: **622 tests passed** (532 baseline + 90 tests mới sau
+parametrization). Ruff lint/format và mypy đạt (37 source files). Smoke CLI
+`uv run python -m apps.smoke` tạo synthetic verified sum=5, 2 fake LLM dispatches,
+1 fake tool dispatch và trace JSON. Không cần key/server/network/database; tokens
+và USD là scripted fake measurements, không phải model benchmark hay pricing result.
+
+Budget smoke dựa trên trusted upper bounds cho fake ports; unknown measurement giữ
+reservation. Nếu bound sai, giữ số đã quan sát và dừng, không tuyên bố bảo đảm chi phí
+thật. Deadline giữa reserve và dispatch phải release mà không bịa call đã chạy.
+Ollama retry provider chưa được ghép vào harness vì cần reserve cho từng retry.
+Chi tiết: [harness scope, budget và cancellation](harness.md).
 
 Lệnh hiện chạy được:
 
@@ -479,10 +502,11 @@ gắn với run. Failed/NOT RUN phải hiện rõ; planned tests không được
 - Quality/performance/cost targets và coverage 80% chưa được đo; chưa có benchmark result.
 
 **P1-04 code:** Ollama adapter + per-generation usage/retry đã triển khai và test offline.
-Live acceptance vẫn pending theo lựa chọn người dùng. Task-wide budget/usage,
-routing và harness chưa triển khai; không suy ra hoàn tất các scope đó từ retry decorator.
+Live acceptance vẫn pending theo lựa chọn người dùng. Real-provider task budget,
+routing và durable harness chưa triển khai; smoke fake ledger có ở P1-06 bên trên.
 
 **P1-05 code:** Prompt Registry + schema validation đã có offline evidence ở trên.
-Next: **P1-06 minimal harness smoke loop với fake tool và bounded budget**, sau đó
-P1-07 rà soát invalid output/timeout/missing config/retry. Task prompt binding và
-trace runtime chưa được coi là hoàn tất từ việc pin một reference trong registry.
+P1-06 thêm in-process prompt binding và trace cho fake smoke; chưa persist/recover.
+Next: **P1-07 rà soát invalid output/timeout/missing configuration/retry**.
+Không đánh dấu durable worker, approvals, real-provider budget hoặc full injection/
+financial verification hoàn tất từ evidence offline này.

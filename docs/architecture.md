@@ -12,6 +12,8 @@ optional backend. This does not add task submission or agent execution to the AP
 P1-04 adds bounded retry and per-generation usage accounting to composed Ollama
 generation; live provider acceptance remains pending.
 P1-05 implements in-memory prompt registration, pin/render and local schema validation.
+P1-06 adds an explicit offline harness smoke composition with fake ports and per-run
+budget/trace. It is not wired to API or worker transport.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -21,7 +23,8 @@ flowchart TD
     Client[Local HTTP client] --> API[apps.api: implemented composition root]
     API --> Health[GET /health: implemented liveness]
     API --> Config[aegis.core: implemented settings]
-    API -. future wiring .-> Harness[aegis.harness: planned]
+    API -. future wiring .-> Harness[aegis.harness: implemented offline smoke loop]
+    Smoke[apps.smoke: explicit offline composition] --> Harness
     Worker[apps.worker: planned composition root] -. future wiring .-> Harness
     Worker -. future configuration .-> Config
     Harness -. future runtime wiring .-> LLM[apps.llm: implemented provider composition]
@@ -32,7 +35,10 @@ flowchart TD
     Retry --> Report[Response or typed error: aggregate usage and attempts]
     LLM -->|explicit fake selection| Fake[Scripted fake: one attempt]
     LLM -->|explicit cloud selection| Cloud[Optional OpenAI adapter: one attempt]
-    Harness -. future task binding .-> Prompts[aegis.prompts: implemented registry and render]
+    Harness -->|single-attempt injected fake| Fake
+    Harness --> Prompts[aegis.prompts: implemented registry and render]
+    Harness --> Ledger[Per-run budget reservation and content-free trace]
+    Harness --> Synthetic[Fake policy / addition tool / deterministic verifier]
     Caller[Explicit in-process prompt caller] --> Prompts
     Prompts --> Bundle[PromptBundle: reference / messages / schema / render hash]
     Harness -.-> RAG[aegis.rag: planned]
@@ -67,7 +73,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | Planned |
-| `aegis/harness` | Reusable agent orchestration | Planned |
+| `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
+| `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Future versioned evaluation inputs | Empty placeholders |
 | `fixtures` | Nonsecret test inputs | Synthetic prompt golden bundle; other fixtures planned |
 | `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
@@ -82,7 +89,7 @@ been selected. P1-01 does not create connections at startup or import time.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
-   Static import tests currently guard core, the empty harness package, prompt and LLM
+   Static import tests currently guard core, harness, prompt and LLM
    domain package. HTTPX/Ollama and optional OpenAI details remain in apps adapters.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
@@ -108,7 +115,7 @@ The native Ollama adapter, optional OpenAI adapter and scripted fake implement t
 Success returns a validated response; failures raise typed errors. Each request makes
 one attempt in raw adapters. The composition root wraps Ollama with bounded retry
 in `aegis.llm`, returning aggregate and per-attempt usage under one request deadline.
-Task budget reservation remains unimplemented. Native SDK retries are disabled;
+Real-provider task budget integration remains unimplemented. Native SDK retries are disabled;
 request deadlines, cancellation and client cleanup are tested via MockTransport.
 There are no external connections at
 import/startup. See [provider contract and remaining limits](providers.md).
@@ -119,6 +126,13 @@ JSON Schema validation is local and performs no reference retrieval. The caller
 explicitly builds ModelRequest from the rendered bundle and validates output against
 its registered pin. The CLI/API do not automatically render prompts. Durable task
 binding, authorization and persistence remain planned. See [prompt contracts](prompts.md).
+
+`apps.smoke` now composes a separate MinimalHarness with pinned prompts, fake
+single-attempt generation, explicit synthetic policy, a pure fake tool and verifier.
+It reserves each dispatch, settles measured/unknown usage, bounds context/steps/time
+and records a safe per-run trace. Candidate publication requires verification.
+This does not compose the Ollama retry decorator or implement distributed/durable
+budgets. See [harness contracts and remaining limits](harness.md).
 
 The distribution explicitly includes `aegis` and `apps`. Python 3.12 and
 `uv.lock` define the development dependency environment. Tests isolate process
@@ -135,3 +149,5 @@ Page **08 Prompt Registry P1-05** adds publication, explicit pin/render, caller
 composition and output validation. The P1-04 page remains a historical code snapshot.
 The target harness's RETRY_PENDING state is not implemented by the generation
 decorator. Durable task usage, budget reservation and recovery remain planned.
+Page **09 Harness smoke P1-06** shows the current bounded fake loop. Its in-memory
+ledger is separate from the planned durable/shared budget and recovery mechanisms.

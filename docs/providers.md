@@ -277,7 +277,9 @@ import boundaries. See [test plan](test-plan.md) for partial LLM-01/02/03/06 cov
 
 Not implemented: streaming, native function calls,
 strict OpenAI server-side JSON Schema output, fallback/router,
-automatic prompt-to-provider wiring, tool execution, task budget reservation and agent loop.
+automatic registry selection in the standalone LLM CLI, real tool execution and
+real-provider task budget integration. A separate [P1-06 fake smoke loop](harness.md)
+now composes pinned prompts, fake generation, pure synthetic tool and per-run budget.
 No live provider success, financial analysis quality, benchmark or pricing result
 is claimed. P1-04 provider/usage/retry code is implemented offline; live acceptance
 remains pending. Routing and task-wide budget enforcement are separate work.

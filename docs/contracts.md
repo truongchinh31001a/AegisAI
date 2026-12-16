@@ -135,8 +135,8 @@ except InvalidInputError as error:
   grants; safe boundary error conversion.
 - **FND-02:** AST import checks for `aegis/core` and `aegis/harness`, plus negative
   samples for apps/FastAPI/infrastructure/relative/TYPE_CHECKING imports. The harness
-  package remains empty; these checks establish dependency direction, not a working
-  runtime or a sandbox against dynamic code.
+  now has a minimal in-process smoke loop. These checks establish dependency direction,
+  not a sandbox against dynamic code or a complete worker runtime.
 - **FND-03 subset only:** error payload and boundary validation tests use synthetic
   secret canaries. End-to-end API/log/audit redaction remains planned.
 - P1-01 health/config tests remain part of the suite. Provider ports, provider
@@ -145,6 +145,8 @@ except InvalidInputError as error:
   and per-generation usage. P1-05 adds [prompt definitions/references/bundles](prompts.md)
   in `aegis.core.prompts` and an in-memory registry; live acceptance and tool/security/runtime
   behavior remain separate work.
+  P1-06 adds core [harness ports/results/trace/charge contracts](harness.md), with
+  execution and reservation in `aegis.harness`; durable recovery remains planned.
 
 Run the existing Ruff, mypy and pytest commands in the README. Tests need no network,
 keys, database, Docker or GPU. No runtime benchmark or coverage percentage is claimed.

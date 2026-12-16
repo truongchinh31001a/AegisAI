@@ -11,13 +11,15 @@ to **Ollama**, with OpenAI retained as an optional adapter. P1-04 adds bounded O
 retries and per-generation usage accounting; live acceptance remains pending.
 P1-05 adds an in-memory Prompt Registry with explicit version/hash pinning, validated
 rendering and local output schema checks.
+P1-06 adds a bounded offline harness smoke loop using a fake model/tool and verifier.
 
 ## Problem
 
 AI applications need explicit boundaries for model access, context, tools,
 execution, security, cost and evaluation. AegisAI will provide those reusable
 capabilities without coupling business workflows to a particular LLM framework.
-No cost optimization, security engine or agent execution is implemented yet.
+The current harness demonstration is offline and synthetic. Cost optimization and
+the production security engine remain planned.
 
 ## Architecture principles
 
@@ -45,12 +47,12 @@ or connect to it in this task.
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
 | Evaluation Framework | `aegis.evaluation` | Planned |
-| Custom Agent Harness | `aegis.harness` | Planned |
+| Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
 ## Current status
 
-Version **0.1.0**: **P1-01–P1-05 foundation code** implemented and tested offline;
-live provider acceptance and the P1-06 harness smoke loop remain pending.
+Version **0.1.0**: **P1-01–P1-06 foundation code** implemented and tested offline;
+live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
@@ -58,14 +60,27 @@ The LLM foundation has a deterministic fake, native Ollama adapter and optional
 OpenAI SDK adapter with shared offline contract tests; see [provider usage](docs/providers.md).
 The prompt foundation includes trusted definitions, schema validation, few-shot and
 deterministic render tests; see [prompt usage and boundaries](docs/prompts.md).
-The other seven modules and worker contain package markers only. Agent execution
-remains planned. See [roadmap](docs/roadmap.md),
+The harness smoke loop composes these foundations through core ports; see
+[harness scope and usage](docs/harness.md). The other six modules and worker contain
+package markers only. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
 Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
 and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
+
+## Run the offline harness smoke task
+
+```powershell
+uv run python -m apps.smoke
+```
+
+This produces a verified synthetic addition result and JSON trace with two fake
+LLM dispatches and one fake tool dispatch. It needs no Ollama server, key, network
+or database. Reported tokens and zero USD are scripted synthetic values. The smoke
+ledger relies on trusted fake-operation bounds; real-provider/retry budget integration
+is separate work. See [budget and cancellation semantics](docs/harness.md).
 
 ## Installation
 
@@ -201,7 +216,7 @@ with read-only repository permissions and no service secrets.
 
 There is no streaming, automatic provider fallback,
 durable prompt storage/task binding, RAG pipeline, MCP server, sandbox,
-authentication, authorization, cache, router, evaluation framework, agent loop,
+production authentication/authorization, cache, router, evaluation framework, durable agent execution,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local
 development; no production security or readiness guarantees are provided.

@@ -1,6 +1,6 @@
 """Serializable prompt definitions, pinned identities and rendered bundles."""
 
-from typing import Annotated
+from typing import Annotated, Protocol
 
 from pydantic import Field, JsonValue
 
@@ -37,3 +37,16 @@ class PromptBundle(Contract):
     messages: Annotated[tuple[ModelMessage, ...], Field(min_length=1, repr=False)]
     output_schema: dict[str, JsonValue] = Field(repr=False)
     render_hash: SHA256
+
+
+class PromptRenderer(Protocol):
+    def render(
+        self,
+        prompt_id: str,
+        version: str,
+        variables: dict[str, JsonValue],
+        *,
+        expected_hash: str | None = None,
+    ) -> PromptBundle: ...
+
+    def validate_output(self, reference: PromptReference, text: str) -> dict[str, JsonValue]: ...

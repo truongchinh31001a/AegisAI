@@ -8,7 +8,7 @@
         <mxCell id="title" value="AegisAI / System architecture" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="P1-01-05 foundation code implemented offline; M01/M02 partial. Other runtime modules remain planned. Current paths: pages 07-08." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="P1-01-06 foundation tested offline; M01/M02/M09 partial. Durable worker and other modules remain planned. Current snapshots: pages 07-09." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="72" width="1520" height="44" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="DESIGN TARGET / Planned unless marked IMPLEMENTED | Source: Charter + Phase 0 v0.1 | 16 Dec 2026 | Local-first MVP" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;fontStyle=0;" vertex="1" parent="1">
@@ -35,7 +35,7 @@
         <mxCell id="rag" value="&lt;b&gt;M03 / Advanced RAG&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ingest / hybrid search / rerank&lt;br&gt;ACL + effective date / citations&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="60" y="515" width="340" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="harness" value="&lt;b&gt;M09 / Custom Agent Harness&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Plan / act / observe / verify&lt;br&gt;Typed actions; state / checkpoints / recovery&lt;br&gt;Reserve budget before action; bounded loop&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#F0EBFF;strokeColor=#7861AA;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="harness" value="&lt;b&gt;M09 / Agent Harness — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;P1-06: bounded fake loop / verifier / trace&lt;br&gt;Reserve before dispatch; settle measured usage&lt;br&gt;PLANNED: worker / approvals / durable recovery&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#F0EBFF;strokeColor=#7861AA;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="520" y="355" width="570" height="150" as="geometry" />
         </mxCell>
         <mxCell id="router" value="&lt;b&gt;M07 / Cache + Router&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Authorize before cache hit&lt;br&gt;Versioned keys; allowed-model routing&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#E6F6F8;strokeColor=#36858C;strokeWidth=1.5;" vertex="1" parent="1">
@@ -670,7 +670,7 @@
         <mxCell id="delivery" value="DEVELOPMENT AND DELIVERY" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=16;fontSize=16;fontStyle=1;fontColor=#4169A1;fillColor=#EAF2FF;fillOpacity=35;strokeColor=#4169A1;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
           <mxGeometry x="40" y="660" width="1520" height="480" as="geometry" />
         </mxCell>
-        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1-01-05 local run: 532 tests PASS&lt;br&gt;Live provider / benchmark: NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1-01-06 local run: 622 tests PASS&lt;br&gt;Live provider / benchmark: NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="70" y="730" width="430" height="130" as="geometry" />
         </mxCell>
         <mxCell id="integration" value="&lt;b&gt;Real capability gates&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Service integration + Docker/WSL isolation&lt;br&gt;Two real adapters opt-in + cost cap&lt;br&gt;Crash/resume, approval and cancel tests&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
@@ -847,6 +847,95 @@
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="e8" value="response JSON + pin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="provider" target="output">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aegis-09" name="09 Harness smoke P1-06">
+    <mxGraphModel dx="1600" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="AegisAI / Minimal harness smoke P1-06" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=29;fontColor=#24354B;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="20" width="1520" height="46" />
+        </mxCell>
+        <mxCell id="subtitle" value="apps.smoke: explicit offline composition. Fake model + pure fake tool + synthetic policy/verifier; no API, worker or live model call." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#24354B;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="72" width="1520" height="46" />
+        </mxCell>
+        <mxCell id="task" value="&lt;b&gt;TaskRequest + trusted Principal&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Snapshot task/config; bind user and tenant&lt;br&gt;Task type / Analyst role / explicit scope checks&lt;br&gt;No authentication or durable submit implementation&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="175" width="440" height="150" />
+        </mxCell>
+        <mxCell id="prompt" value="&lt;b&gt;Pinned PromptRenderer port&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Resolve ID/version/hash; validate task variables&lt;br&gt;Instructions stay static; runtime data in user messages&lt;br&gt;P1-05 registry via core protocol; no apps import&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="580" y="175" width="440" height="150" />
+        </mxCell>
+        <mxCell id="config" value="&lt;b&gt;Trusted operation bounds / limits&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Per-run BudgetLedger; calls/tools/tokens/USD/time&lt;br&gt;Separate measured Usage from conservative charge&lt;br&gt;Pure fake bounds only; no real-provider guarantee&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="175" width="440" height="150" />
+        </mxCell>
+        <mxCell id="call" value="&lt;b&gt;Single-attempt fake model step&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Reserve before dispatch; check remaining deadline&lt;br&gt;Typed ActionEnvelope; validate pinned output schema&lt;br&gt;Settle success/failure, retaining unknown usage bounds&lt;br&gt;No hidden retry/fallback; bound steps and context&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="435" width="440" height="155" />
+        </mxCell>
+        <mxCell id="gate" value="&lt;b&gt;Application action gate&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;CALL_TOOL: deny unknown/unauthorized tool or bad args&lt;br&gt;RUN_CODE: FORBIDDEN; no code execution&lt;br&gt;STOP: PARTIAL without publishing unverified content&lt;br&gt;FINALIZE: VERIFYING; verifier must pass&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="580" y="435" width="440" height="155" />
+        </mxCell>
+        <mxCell id="tool" value="&lt;b&gt;CALL_TOOL / pure FakeAddTool&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Authorize + validate, then reserve tool capacity&lt;br&gt;Strict bounded integers; synthetic addition evidence&lt;br&gt;Settle once; observation enters a user message&lt;br&gt;Reject identical repeated proposal before dispatch&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="435" width="440" height="155" />
+        </mxCell>
+        <mxCell id="limits" value="&lt;b&gt;Terminal exits / future work&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Budget/step/context/deadline exhaustion: stop&lt;br&gt;Cancellation propagates; recorder retains CANCELLED&lt;br&gt;No worker/checkpoint/resume/approval/sandbox&lt;br&gt;Ollama retries need future per-attempt reservations&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0F3F7;strokeColor=#6B7C91;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="735" width="440" height="160" />
+        </mxCell>
+        <mxCell id="trace" value="&lt;b&gt;HarnessResult + safe RunTrace&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;State/reason, steps, prompt pin and model&lt;br&gt;Nullable actual usage; conservative charged capacity&lt;br&gt;Events: state / resource / action type / error code&lt;br&gt;No raw prompt, code, args, observations or exceptions&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="580" y="735" width="440" height="160" />
+        </mxCell>
+        <mxCell id="verify" value="&lt;b&gt;FINALIZE / mandatory deterministic verifier&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Candidate schema, sum and evidence match observation&lt;br&gt;Completion must remain within the task deadline&lt;br&gt;Only then SUCCEEDED; otherwise no candidate published&lt;br&gt;Pure fake verification, not financial-quality proof&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="735" width="440" height="160" />
+        </mxCell>
+        <mxCell id="evidence" value="&lt;b&gt;OFFLINE EVIDENCE / 622 tests pass; Ruff lint/format and strict mypy pass&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Smoke CLI: verified sum=5; 2 fake LLM dispatches, 1 fake tool dispatch, synthetic reported tokens/cost and JSON trace.&lt;br&gt;HAR-01/02/03/04/07/08 partial evidence: limits, deny-before-execution, failures, cancellation, pinning, canaries and independent runs.&lt;br&gt;No live-model, pricing, financial-quality, durable recovery, distributed reservation or end-to-end security claim.&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#FFF2DF;strokeColor=#B78030;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1010" width="1500" height="130" />
+        </mxCell>
+        <mxCell id="footer" value="CURRENT CODE / 16 Dec 2026. Pages 07-08 preserve earlier code snapshots; pages 01-06 retain broader design targets unless marked implemented." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#24354B;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1202" width="1520" height="26" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="task" target="prompt">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="configured bounds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="config" target="prompt">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3" value="pinned messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="prompt" target="call">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="800" y="380" />
+              <mxPoint x="280" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="typed action" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="call" target="gate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="CALL_TOOL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="gate" target="tool">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6" value="untrusted observation; next step" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="tool" target="call">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1320" y="650" />
+              <mxPoint x="280" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="FINALIZE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="gate" target="verify">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="800" y="690" />
+              <mxPoint x="1320" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="verify" target="trace">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e9" value="terminal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=8;html=1;endArrow=block;endFill=1;strokeColor=#657A96;strokeWidth=1.6;fontSize=12;fontColor=#40536F;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="limits" target="trace">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>

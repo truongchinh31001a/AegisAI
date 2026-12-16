@@ -2,12 +2,13 @@
 
 The phases below describe planned direction, not completed functionality.
 Phase 1 Tasks P1-01–P1-03, P1-04 provider/retry/usage code and the P1-05 prompt
-foundation are implemented. Live provider acceptance and later runtime work remain open.
+foundation and P1-06 offline smoke loop are implemented. Live provider acceptance and
+durable runtime work remain open.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
-| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-05 foundation code tested offline; live acceptance and harness smoke remain pending |
+| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-06 tested offline; P1-07 review, live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | Planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
@@ -62,6 +63,16 @@ deterministic rendering with a synthetic golden fixture. It has no database, adm
 API or automatic CLI selection. PRM-01–04 have offline tests; task binding, live
 model quality and end-to-end authorization are not implied. See [prompt reference](prompts.md).
 
-Next is **P1-06: minimal harness smoke loop with a fake tool and bounded budget**,
-then P1-07 failure/regression review. Persisted task execution and full nine-module
-integration remain later work. Live Ollama smoke stays deferred by user choice.
+## P1-06 boundary and next step
+
+MinimalHarness composes a pinned prompt, single-attempt fake provider, pure fake
+tool, mandatory synthetic policy and deterministic verifier. Each dispatch reserves
+capacity first and settles nullable usage afterward. State transitions, action/schema
+checks, bounded steps/context/deadlines, duplicate-action rejection and safe in-memory
+trace have tests. Only a verified candidate becomes SUCCEEDED. See [harness reference](harness.md).
+
+This adds no API route, worker, checkpoints, approvals, sandbox, retry/resume,
+distributed reservation or real-provider spending guarantee. Missing usage retains
+configured fake bounds; false bounds stop without hiding incurred measurements.
+Next is **P1-07 failure/regression review**. Persisted task execution and full
+nine-module integration remain later work. Live Ollama smoke stays deferred by user choice.

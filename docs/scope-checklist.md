@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline trước P1-05: `d3679e0`; code gồm P1-01–P1-03 và
-P1-04 provider/usage/retry và P1-05 prompt foundation đã test offline; live acceptance còn chờ.
+Ngày đối chiếu: 16/12/2026. Baseline trước P1-06: `c8caafa`; code P1-01–P1-06
+được test offline; harness chỉ dùng fake ports. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -22,7 +22,7 @@ Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1
 - `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
 - `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
 - Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Test plan phân biệt case
-  đã triển khai ở P1-01–P1-05 với các test tương lai còn là đề xuất.
+  đã triển khai ở P1-01–P1-06 với các test tương lai còn là đề xuất.
 
 Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
 §0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.
@@ -94,6 +94,7 @@ Nguồn: Module 02, FR-02; Phase 1. Ưu tiên P1, tách instruction/data là P0.
 - [x] P1-05: registry trong bộ nhớ có ID/version/hash, snapshot bất biến và explicit pin;
   publish v2 không đổi v1; unknown version/hash mismatch fail rõ.
 - [ ] Harness/task service lưu và khôi phục pin đúng phiên bản theo task.
+- [x] P1-06: smoke invocation dùng snapshot config/task và prompt pin; chưa persist/recover.
 - [x] P1-05: validate variables, composition, few-shot và input/output JSON schemas;
   schema/ref không hợp lệ bị reject trước publish, render lỗi không gọi provider.
 - [x] P1-05: biến runtime chỉ vào user message; instruction/schema/few-shot không bị thay đổi.
@@ -201,15 +202,21 @@ Bằng chứng: `EVAL-*`, `BEN-*`, `E2E-04/10`; báo cáo run thực, không đi
 
 Nguồn: Module 09, FR-09, §0.9, UC-05, RQ3. Ưu tiên P0/P1.
 
-- [ ] Phase 1 có bounded smoke loop dùng fake provider/tool; không chờ Phase 7 mới test runtime.
+- [x] P1-06: bounded in-process smoke loop dùng fake provider/tool, synthetic policy/verifier.
+- [x] P1-06: chỉ candidate qua verifier mới SUCCEEDED; STOP/PARTIAL, forbidden RUN_CODE,
+  malformed/repeated actions và terminal failures có tests trong subset state machine.
 - [ ] State machine và terminal states rõ ràng; FINALIZE chỉ SUCCEEDED khi verifier pass.
 - [ ] Planning/replanning/context management qua injected ports; LLM chỉ đề xuất action.
+- [x] P1-06: reserve/settle theo từng dispatch, bounds steps/context/calls/tokens/USD/time,
+  nullable usage và conservative charged capacity; chỉ áp dụng trusted fake ports.
 - [ ] Reserve budget trước action, ghi usage sau action; có max steps/calls/tokens/USD/deadline.
 - [ ] Checkpoint sau kết quả; retry transient có giới hạn; không retry FORBIDDEN/invalid input.
 - [ ] Resume/recovery giữ snapshot/prompt/model đã pin và re-authorize theo quyền hiện tại.
 - [ ] Lease/heartbeat/optimistic version ngăn hai worker cùng thực thi task.
 - [ ] Crash giữa side effect và persist phải reconcile; không nhân đôi artifact khi replay.
 - [ ] Cancel, approval wait/expiry, lifecycle hooks và sanitized event trace có test.
+- [x] P1-06: cancel active call truyền CancelledError, recorder giữ CANCELLED và usage;
+  trace in-memory không chứa prompt/arguments/code/observations/exception text thô.
 
 Bằng chứng: `HAR-*`, `E2E-08/09/10/12`; failure injection và operation identity audit.
 

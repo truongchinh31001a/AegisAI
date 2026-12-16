@@ -125,3 +125,7 @@ No live prompt-injection resistance, model quality, regression benchmark, task
 authorization, durable prompt store, admin API, task manifest or harness loop is
 claimed. Prompts and bundle repr omit content/schema, but explicit serialization
 contains rendered input; full logging/redaction remains separate work.
+
+P1-06 now uses this registry through a core PromptRenderer port in the separate
+[offline harness smoke loop](harness.md). Pinning is bound to one in-process invocation;
+durable task pin persistence/recovery and real-model validation remain future work.
