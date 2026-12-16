@@ -2,12 +2,19 @@
 
 from dataclasses import dataclass, replace
 from datetime import datetime
+from hashlib import sha256
 from threading import Lock
 
 from pydantic import ValidationError
 
 from aegis.core.contracts import Contract, Identifier, Principal, Role, validate_contract
-from aegis.core.errors import ForbiddenError, InvalidInputError, VerificationFailedError
+from aegis.core.errors import (
+    BudgetExceededError,
+    ForbiddenError,
+    InvalidInputError,
+    VerificationFailedError,
+)
+from aegis.core.hybrid import AuthorizedSnapshot, SnapshotRequest
 from aegis.core.json import canonical_json
 from aegis.core.rag import (
     Citation,
@@ -28,6 +35,8 @@ class _StoredVersion:
     encoded: str
     metadata: DocumentMetadata
     access: ReadGrants
+    chunk_count: int
+    fingerprint: str
 
 
 class _AccessKey(Contract):
@@ -39,6 +48,7 @@ class InMemoryDocumentStore:
     def __init__(self) -> None:
         self._versions: dict[tuple[str, str, str], _StoredVersion] = {}
         self._lock = Lock()
+        self._revisions: dict[str, int] = {}
 
     @property
     def document_count(self) -> int:
@@ -67,7 +77,10 @@ class InMemoryDocumentStore:
                         reader_roles=document.metadata.reader_roles,
                         reader_user_ids=document.metadata.reader_user_ids,
                     ),
+                    len(document.chunks),
+                    document.fingerprint,
                 )
+                self._revisions[key[0]] = self._revisions.get(key[0], 0) + 1
         return IngestReceipt(
             tenant_id=key[0],
             document_id=key[1],
@@ -133,6 +146,49 @@ class InMemoryDocumentStore:
             documents = (self._decode(stored) for stored in selected)
             return rank_documents(documents, request.query, request.k)
 
+    @staticmethod
+    def _principal_fingerprint(principal: Principal) -> str:
+        return sha256(canonical_json(principal.model_dump(mode="json")).encode()).hexdigest()
+
+    def snapshot(
+        self, principal: Principal, as_of: datetime, max_chunks: int
+    ) -> AuthorizedSnapshot:
+        request = validate_contract(SnapshotRequest, {"as_of": as_of, "max_chunks": max_chunks})
+        principal = self._reader(principal)
+        with self._lock:
+            selected = self._eligible(principal, request.as_of)
+            if sum(stored.chunk_count for stored in selected) > request.max_chunks:
+                raise BudgetExceededError()
+            return AuthorizedSnapshot(
+                tenant_id=principal.tenant_id,
+                principal_fingerprint=self._principal_fingerprint(principal),
+                as_of=request.as_of,
+                revision=self._revisions.get(principal.tenant_id, 0),
+                documents=tuple(self._decode(stored) for stored in selected),
+            )
+
+    def check_snapshot(
+        self, snapshot: AuthorizedSnapshot, principal: Principal, as_of: datetime
+    ) -> None:
+        """Fence async reads without retaining a lock while a provider is awaited.
+
+        Snapshots are internal capabilities issued by this source, not user input.
+        Any local tenant mutation conservatively invalidates an in-flight read.
+        """
+        snapshot = validate_contract(AuthorizedSnapshot, snapshot)
+        principal = self._reader(principal)
+        request = validate_contract(SnapshotRequest, {"as_of": as_of, "max_chunks": 1024})
+        with self._lock:
+            if (
+                snapshot.tenant_id != principal.tenant_id
+                or snapshot.principal_fingerprint != self._principal_fingerprint(principal)
+                or snapshot.as_of != request.as_of
+                or snapshot.revision != self._revisions.get(principal.tenant_id, 0)
+                or {doc.fingerprint for doc in snapshot.documents}
+                != {stored.fingerprint for stored in self._eligible(principal, request.as_of)}
+            ):
+                raise ForbiddenError()
+
     def resolve(self, citation: Citation, principal: Principal, as_of: datetime) -> EvidenceChunk:
         request = validate_contract(CitationRequest, {"citation": citation, "as_of": as_of})
         principal = self._reader(principal)
@@ -180,3 +236,4 @@ class InMemoryDocumentStore:
             if stored is None:
                 raise ForbiddenError()
             self._versions[key] = replace(stored, access=grants)
+            self._revisions[key[0]] = self._revisions.get(key[0], 0) + 1

@@ -3,14 +3,15 @@
 The phases below describe planned direction, not completed functionality.
 Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemented
 and tested offline. Live provider acceptance and durable runtime work remain open.
-Phase 2 has P2-01 ingestion and P2-02 authorized lexical retrieval/citations,
+Phase 2 has P2-01 ingestion, P2-02 authorized lexical retrieval/citations
+and P2-03 embeddings/hybrid retrieval,
 using a local task breakdown documented below.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
-| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01 ingestion + P2-02 tenant/ACL/time-aware lexical retrieval/citations offline; hybrid/embedding/context planned |
+| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01/02 authorized ingestion/retrieval/citations + P2-03 embeddings/RRF offline; rerank/context planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
@@ -100,8 +101,8 @@ metadata is retained, and same-tenant Admin plus explicit ingest scope is requir
 Fixtures and tests cover invalid input, bounds, concurrent duplicates and immutable
 versions. See [ingestion details](rag.md); this is partial RAG-01 evidence.
 
-P2-02 implements the in-memory read path below. Embeddings, hybrid retrieval,
-reranking and context assembly remain separate steps with their own tests/adapters. PostgreSQL,
+P2-02 implements the in-memory read path below. P2-03 adds embeddings and hybrid
+retrieval; reranking and context assembly remain separate steps with their own tests. PostgreSQL,
 live embedding/model calls, API/worker wiring and benchmarks remain pending.
 
 ## P2-02 boundary
@@ -117,3 +118,19 @@ See [read policy, citation and concurrency semantics](retrieval.md).
 This adds no embedding/model call, hybrid/rerank, authentication service, durable
 storage or context-to-LLM wiring. Local tests cover RAG-03/04 and parts of RAG-02/05/06;
 complete end-to-end policy/grounding and retrieval-quality evaluation remain open.
+
+## P2-03 boundary and next step
+
+The async EmbeddingProvider port has a scripted fake and native Ollama adapter.
+HybridRetriever combines authorized lexical and cosine ranks with RRF, preserving
+exact citations. Tenant/model routes deny by default; live ACL/date filtering happens
+before body decoding, embedding and cache lookup. Tenant revision snapshots fence
+async calls without holding the store lock over network awaits. The bounded LRU
+isolates tenant and model space; calls/batches/deadlines and usage include failures.
+See [hybrid contracts and architecture decisions](hybrid-retrieval.md).
+
+Offline tests verify contracts, synthetic ranking, safe failures and authorization
+regressions. They do not accept a live embedding model/dimension setting, semantic
+quality, Recall@5, financial budget guarantees or production security. Live Ollama
+remains deferred. Next: scope reranking/context assembly, point-of-use authorization
+and a ground-truth retrieval evaluation set before broader Phase 2 acceptance.

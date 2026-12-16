@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước P2-02: `178f237`; P1 và P2-01/02 được test offline.
+Ngày: 16/12/2026. Baseline trước P2-03: `14ed493`; P1 và P2-01/02/03 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -16,6 +16,7 @@ P1-04 bổ sung bounded retry/usage cho composed Ollama; chưa gọi provider th
 P1-05 thêm registry, P1-06 có fake smoke harness và P1-07 rà soát các failure paths.
 P2-01 là ID nội bộ cho ingestion text/Markdown và version/chunk publication trong bộ nhớ.
 P2-02 thêm scoped lexical retrieval/citations, local ACL revocation và các negative tests.
+P2-03 thêm embeddings/hybrid RRF, explicit routing và authorization qua async calls; test offline.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -259,6 +260,33 @@ uv run ruff format --check .
 uv run mypy aegis apps
 uv run pytest -q
 ```
+
+
+### P2-03 — embeddings và hybrid retrieval (offline)
+
+Baseline: `14ed493`, **805 tests**. Các vector sau là synthetic hoặc HTTP MockTransport;
+không dùng điểm similarity làm bằng chứng semantic quality hay Recall@5.
+
+| Scope/case | Automated evidence | Assertions và giới hạn |
+| --- | --- | --- |
+| RAG-01/02 subset | `tests/unit/rag/test_embeddings.py`, `tests/contracts/test_embedding_providers.py` | Same fake/Ollama contract; explicit provider/name/revision/dimensions; vector order/count/dimension/nonzero/finiteness; bounded input; unknown usage/cost giữ unknown |
+| RAG-02 ranking | `tests/integration/test_rag_hybrid.py` | Lexical + cosine RRF, rank/score tách riêng, stable ties độc lập publish order, dense-only synthetic synonym, negative/threshold/no-match, exact citations; chưa rerank/quality evaluation |
+| RAG-03 privacy | Hybrid integration | Foreign/private/expired/future/ambiguous không decode/embed; scope/grant và exact tenant/model route bắt buộc; Admin không bypass; cached vectors không bypass ACL/time |
+| RAG-04 time/version | Hybrid integration | Start-inclusive/end-exclusive tại microsecond boundary, đúng v1/v2 và citation resolve; current ACL không backdate |
+| RAG-06 async revocation | Hybrid integration | Snapshot bind principal/policy/as_of/revision/fingerprints; revoke/publish trong document hoặc query call => không trả result/commit cache; duplicate/foreign publication không invalidate |
+| Limits/accounting/failures | Hybrid integration + provider contracts | Preflight chunks/batches/calls; whole deadline, remaining timeout, cancellation; failed calls vẫn count; malformed accounting safe; no retry/fallback/redirect, safe typed HTTP/transport errors |
+| Cache isolation | Hybrid integration | LRU bounded/disable, exact tenant/model revision key, no query cache, warm query vẫn gọi provider; revoke/expiry deny cache reuse |
+| Composition | `tests/integration/test_hybrid_smoke.py` | CLI offline có dense-only hit, citation, cold/warm calls và revoked empty; không network/model server |
+
+Kết quả P2-03: **946 tests passed** (805 baseline + **141** cases mới sau
+parametrization). Ruff lint/format và strict mypy đạt; build/package và diagram XML
+được kiểm tra riêng. Không suy ra coverage %, semantic quality hoặc CI remote đã chạy.
+
+Snapshot fence là consistency trong process, không recall bytes đã dispatch và không
+thay authentication authority. Live Ollama/dimensions vẫn **NOT RUN** theo lựa chọn
+người dùng; chưa benchmark Recall@5/latency/cost, vector DB, reranker, context-to-LLM,
+financial budget reservation hay E2E authorization/grounding. Xem [chi tiết](hybrid-retrieval.md).
+
 
 ## 3. Fixtures và oracle cần xây dựng
 
@@ -591,6 +619,6 @@ injection/financial verification vẫn chưa hoàn tất. Trước integration t
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
 
-**P2-01/02:** ingestion foundation và authorized lexical retrieval/citation đã có
-evidence offline. Embedding/hybrid/rerank adapters, evaluation corpus và context
+**P2-01/02/03:** ingestion, authorized retrieval/citations và embeddings/hybrid đã có
+evidence offline. Live embedding acceptance, reranking, evaluation corpus và context
 assembly/grounding với point-of-use authorization là các bước tiếp theo, chưa hoàn tất.

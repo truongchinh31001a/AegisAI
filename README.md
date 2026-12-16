@@ -15,6 +15,8 @@ P1-06 adds a bounded offline harness smoke loop using a fake model/tool and veri
 Phase 2 starts with **P2-01**, a repository-local task for versioned text/Markdown
 ingestion and deterministic character chunking into an in-memory store.
 P2-02 adds lexical retrieval and citations with current tenant/ACL/effective-date checks.
+P2-03 adds explicit embedding spaces, fake/Ollama embedding adapters and authorized
+hybrid retrieval using lexical + cosine ranks fused with RRF.
 
 ## Problem
 
@@ -44,7 +46,7 @@ or connect to it in this task.
 | --- | --- | --- |
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
-| Advanced RAG | `aegis.rag` | P2-01 ingestion + P2-02 authorized lexical retrieval/citations; embedding/hybrid/context planned |
+| Advanced RAG | `aegis.rag` | P2-01/02 ingestion, authorized retrieval/citations + P2-03 embeddings/hybrid; rerank/context planned |
 | MCP Gateway | `aegis.mcp` | Planned |
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
@@ -55,7 +57,7 @@ or connect to it in this task.
 ## Current status
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
-P2-01 ingestion and P2-02 scoped retrieval/citations are implemented offline. Live provider acceptance and durable
+P2-01/02 ingestion and scoped retrieval/citations plus P2-03 embeddings/hybrid are tested offline. Live provider acceptance and durable
 worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -65,8 +67,8 @@ OpenAI SDK adapter with shared offline contract tests; see [provider usage](docs
 The prompt foundation includes trusted definitions, schema validation, few-shot and
 deterministic render tests; see [prompt usage and boundaries](docs/prompts.md).
 The harness smoke loop composes these foundations through core ports; see
-[harness scope and usage](docs/harness.md). RAG has an offline ingestion foundation;
-see [ingestion scope and usage](docs/rag.md). The other five modules and worker contain
+[harness scope and usage](docs/harness.md). RAG has offline ingestion and authorized hybrid retrieval;
+see [ingestion](docs/rag.md) and [embeddings/hybrid scope](docs/hybrid-retrieval.md). The other five modules and worker contain
 package markers only. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
@@ -75,7 +77,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **805 passing tests**; live
+retry response/usage validation. The local suite has **946 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task
@@ -111,6 +113,18 @@ This selects v2 at its effective-date boundary, resolves an exact citation and
 demonstrates denial after ACL revocation. Read scope and explicit role/user grants
 are required; Admin has no implicit read bypass. It makes no model/database/network
 call. See [retrieval and citation semantics](docs/retrieval.md).
+
+## Run the offline hybrid retrieval smoke task
+
+```powershell
+uv run python -m apps.hybrid_smoke
+```
+
+This uses scripted vectors to demonstrate lexical + dense RRF retrieval, citation
+resolution, bounded vector reuse and ACL revocation. It needs no live model or
+network. Ollama embeddings require an explicitly configured embedding model,
+revision/dimensions and tenant route; the generation model is not reused implicitly.
+See [embedding contracts, bounds and remaining gates](docs/hybrid-retrieval.md).
 
 ## Installation
 

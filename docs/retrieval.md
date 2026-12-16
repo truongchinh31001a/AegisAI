@@ -5,6 +5,8 @@ tenant/ACL/effective-date filtering, structured citations and access revocation.
 It implements the source Retriever search port without a database, embedding model,
 hybrid index, reranker, API or LLM/context integration. P2 task IDs are local to this
 repository; the source design specifies Phase 2 without assigning these IDs.
+[P2-03 embeddings and hybrid retrieval](hybrid-retrieval.md) now builds on this
+read policy; this page describes the synchronous lexical API.
 
 Run the synthetic demonstration:
 
@@ -137,6 +139,7 @@ integrity, read-point validation and DTO round trips. Integration tests use only
 in-memory corpus and synthetic principals/text; they are not database/auth-provider,
 live-model, financial-quality, security-certification or retrieval benchmarks.
 
-Next steps remain embedding/hybrid/rerank adapters, evaluation corpus/ground truth,
+P2-03 implements [embeddings/hybrid retrieval](hybrid-retrieval.md) separately.
+Next steps remain reranking, evaluation corpus/ground truth,
 context assembly with point-of-use authorization, abstention/grounding verification,
 durable storage and API/worker integration. Live Ollama acceptance is still deferred.

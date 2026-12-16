@@ -18,6 +18,8 @@ P1-07 adds unit fault/regression review and safe validation at CLI/retry boundar
 it introduces no new runtime component or infrastructure connection.
 P2-01 adds a pure ingestion/chunking pipeline and local in-memory version publisher;
 embedding/context wiring remains planned.
+P2-03 adds bounded async embeddings/hybrid retrieval, explicit tenant/model routes
+and snapshot checks across awaits (see [hybrid architecture](hybrid-retrieval.md)).
 P2-02 adds the current in-memory authorized lexical read path and citation resolver;
 embedding/hybrid/context-to-LLM integration remains planned.
 The product is a reusable agent harness.
@@ -47,10 +49,15 @@ flowchart TD
     Harness --> Synthetic[Fake policy / addition tool / deterministic verifier]
     Caller[Explicit in-process prompt caller] --> Prompts
     Prompts --> Bundle[PromptBundle: reference / messages / schema / render hash]
-    Harness -. future context wiring .-> RAG[aegis.rag: ingestion and scoped lexical reads]
+    Harness -. future context wiring .-> RAG[aegis.rag: ingestion and authorized lexical/hybrid reads]
     Ingest[apps.rag_smoke: explicit synthetic ingestion] --> RAG
     Reads[apps.retrieval_smoke: authorized reads and citations] --> RAG
     RAG --> Versions[Atomic in-memory version publisher]
+    Hybrid[apps.hybrid_smoke: synthetic vectors] --> RAG
+    RAG --> Snapshot[Authorized snapshot: tenant / ACL / as_of / revision]
+    RAG --> Embed[Injected EmbeddingProvider: fake or native Ollama]
+    Embed --> Vectors[Validated same-space vectors: bounded LRU]
+    RAG --> Fusion[Lexical + cosine ranks: RRF and exact citations]
     Harness -.-> MCP[aegis.mcp: planned]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
@@ -71,13 +78,14 @@ been selected. P1-01 does not create connections at startup or import time.
 | --- | --- | --- |
 | `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
-| `apps/adapters` | Concrete SDK/infrastructure translation | Native Ollama and optional OpenAI, not wired to API |
+| `apps/adapters` | Concrete SDK/infrastructure translation | Native Ollama generation/embeddings and optional OpenAI generation; not wired to API |
 | `apps/llm.py` | Explicit provider composition and CLI | Ollama with bounded retry/usage; explicit fake or optional OpenAI; no cloud fallback |
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
-| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01/02 in-memory foundation + lexical ranking; embedding/hybrid/context planned |
+| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01/02 ingestion and scoped reads + P2-03 bounded embeddings/RRF; rerank/context planned |
 | `apps/rag_smoke.py` | Synthetic ingestion composition | Same version twice, one publication; no model/file/network/database call |
+| `apps/hybrid_smoke.py` | Synthetic hybrid composition | Explicit fake vectors; cache, exact citation and revocation; no network |
 | `apps/retrieval_smoke.py` | Synthetic retrieval/citation/revocation composition | Explicit read point; exact citation; no model/network/database call |
 | `aegis/mcp` | Controlled tool integration boundary | Planned |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
@@ -167,3 +175,8 @@ from the future read/retrieval path. Schema/grant metadata is not runtime reader
 Page **11 Retrieval and citations P2-02** adds that in-memory read path, including
 filter-before-scoring, citation rechecks and current ACL overlay. The P2-01 page is
 an ingestion snapshot, not a claim that read filtering remains unimplemented.
+
+Page **12 Embeddings and hybrid P2-03** shows the authorized snapshot, explicit
+embedding route, checks across async calls, bounded same-space LRU and RRF evidence.
+Pages 07–11 remain historical implementation snapshots. Embedding calls are tested
+with fake vectors/MockTransport; live Ollama and context/harness integration stay open.

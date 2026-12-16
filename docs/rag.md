@@ -116,12 +116,13 @@ forged bundles, receipt validation and zero parser/publisher calls on denied ing
 Representations omit text, titles, source references and reader user IDs. Explicit
 document serialization still contains content and grants and is not a logging API.
 
-Not implemented: PDF/DOCX/OCR parsing, file/URL loaders, embeddings, vector/database
-storage, hybrid search, reranking, external identity/policy authority,
+Not implemented: PDF/DOCX/OCR parsing, file/URL loaders, durable vector/database
+storage, reranking, external identity/policy authority,
 abstention/context assembly, RAG-to-harness
 wiring, API/worker integration or retrieval/financial benchmarks. Live Ollama
 acceptance remains deferred by the user's earlier choice.
 
 P2-02 implements permission/effective-date-aware lexical retrieval and citations;
-embedding/hybrid/rerank adapters and evaluation fixtures remain next. No source
+P2-03 adds [embeddings/hybrid retrieval](hybrid-retrieval.md). Reranking, evaluation
+fixtures and context integration remain next. No source
 task IDs beyond Phase 1 are implied by this local breakdown.

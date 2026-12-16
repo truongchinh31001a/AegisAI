@@ -159,3 +159,7 @@ Read grants/time metadata do not implement retrieval authorization or `as_of` se
 P2-02 adds [Retriever, Citation/EvidenceChunk and read request/grant contracts](retrieval.md).
 The in-memory reader enforces tenant/scope/current grants/effective intervals before
 chunk decoding and rechecks at resolve; ingestion metadata remains immutable.
+
+P2-03 adds [embedding spaces, async provider and hybrid/snapshot contracts](hybrid-retrieval.md).
+Embedding and generation are distinct ports; the shared Usage envelope counts one
+embedding RPC as one model call without assuming known tokens or zero local cost.
