@@ -7,7 +7,8 @@ reusable agent harness. The first planned business use case is financial risk
 analysis. P1-01 provides the project foundation and a liveness API; P1-02 adds
 shared data contracts and typed errors; P1-03 adds fake generation and the first
 provider adapter behind a common async contract. Local generation now defaults
-to **Ollama**, with OpenAI retained as an optional adapter.
+to **Ollama**, with OpenAI retained as an optional adapter. P1-04 adds bounded Ollama
+retries and per-generation usage accounting; live acceptance remains pending.
 
 ## Problem
 
@@ -34,7 +35,7 @@ or connect to it in this task.
 
 | Module | Package | Status |
 | --- | --- | --- |
-| LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; streaming/retry/fallback planned |
+| LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | Planned |
 | Advanced RAG | `aegis.rag` | Planned |
 | MCP Gateway | `aegis.mcp` | Planned |
@@ -59,7 +60,7 @@ and agent execution remain planned. See [roadmap](docs/roadmap.md),
 Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
 and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
-implemented; the test plan records the remaining planned cases.
+implemented, together with P1-04 retry/usage tests; the test plan records remaining cases.
 
 ## Installation
 
@@ -131,11 +132,18 @@ uv run python -m apps.llm --model qwen2.5:7b-instruct --prompt "Hello" --max-out
 
 The CLI returns JSON with the provider, model, output and available usage. `--action`
 requests a typed action proposal; it does not execute tools or code. Local inference
-needs no API key. There is no automatic cloud fallback or retry. Ollama must be running
+needs no API key. Ollama generation permits at most three attempts for explicitly
+transient failures, with capped backoff inside one request deadline. There is no
+automatic cloud fallback. Ollama must be running
 and the selected model must be installed. Local-only runtime dependencies can be
 installed with `uv sync --locked --no-dev`; development tests include the optional
 OpenAI SDK. Cloud use requires `uv sync --locked --extra openai`, explicit
 `LLM_PROVIDER=openai`, `LLM_MODEL` and `OPENAI_API_KEY`.
+
+Configure retry with `OLLAMA_RETRY` JSON in `.env` (see `.env.example`);
+`max_attempts=1` disables retries. Responses and terminal errors expose aggregate
+usage and per-attempt records. Missing measurements stay `null`, including cost.
+See [retry policy and accounting limits](docs/providers.md#p1-04-bounded-retry-and-usage-accounting).
 
 ## Run the API locally
 
@@ -186,7 +194,7 @@ with read-only repository permissions and no service secrets.
 
 ## Current limitations
 
-There is no streaming, automatic retry/fallback,
+There is no streaming, automatic provider fallback,
 prompt registry, RAG pipeline, MCP server, sandbox,
 authentication, authorization, cache, router, evaluation framework, agent loop,
 database integration, frontend or production deployment. The dedicated worker

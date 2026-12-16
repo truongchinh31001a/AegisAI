@@ -84,6 +84,85 @@ async def test_local_request_preserves_roles_and_sets_nonstreaming_token_limit()
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"done_reason": "length"},
+        {"done": False},
+        {"message": {"role": "assistant", "content": " "}},
+        {"message": {"role": "assistant", "content": "x", "tool_calls": [{"name": "x"}]}},
+        {"model": "invalid model"},
+    ],
+)
+async def test_rejected_completion_still_exposes_observed_usage(updates: dict[str, object]) -> None:
+    async with provider_with(
+        lambda outgoing: httpx.Response(
+            200, json=body(prompt_eval_count=7, eval_count=3, **updates)
+        )
+    ) as provider:
+        with pytest.raises(VerificationFailedError) as caught:
+            await provider.generate(request())
+    assert caught.value.usage == Usage(
+        llm_calls=1, input_tokens=7, output_tokens=3, total_tokens=10
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("invalid", [-1, True, "3", 1.5])
+async def test_invalid_usage_does_not_destroy_other_valid_measurements(invalid: object) -> None:
+    async with provider_with(
+        lambda outgoing: httpx.Response(200, json=body(prompt_eval_count=7, eval_count=invalid))
+    ) as provider:
+        with pytest.raises(VerificationFailedError) as caught:
+            await provider.generate(request())
+    assert caught.value.usage == Usage(llm_calls=1, input_tokens=7)
+
+
+@pytest.mark.asyncio
+async def test_invalid_action_json_retains_usage_without_content_in_error() -> None:
+    async with provider_with(
+        lambda outgoing: httpx.Response(
+            200,
+            json=body(
+                prompt_eval_count=7,
+                eval_count=3,
+                message={"role": "assistant", "content": "private malformed action"},
+            ),
+        )
+    ) as provider:
+        with pytest.raises(VerificationFailedError) as caught:
+            await provider.generate(request(output_mode="action"))
+    assert caught.value.usage == Usage(
+        llm_calls=1, input_tokens=7, output_tokens=3, total_tokens=10
+    )
+    assert "private malformed action" not in str(caught.value.to_dict())
+
+
+@pytest.mark.asyncio
+async def test_service_error_retains_counts_when_ollama_supplies_them() -> None:
+    async with provider_with(
+        lambda outgoing: httpx.Response(
+            503, json={"error": "private", "prompt_eval_count": 7, "eval_count": 2}
+        )
+    ) as provider:
+        with pytest.raises(ProviderUnavailableError) as caught:
+            await provider.generate(request())
+    assert caught.value.retryable
+    assert caught.value.usage == Usage(llm_calls=1, input_tokens=7, output_tokens=2, total_tokens=9)
+
+
+@pytest.mark.asyncio
+async def test_non_json_service_error_still_maps_to_transient_failure() -> None:
+    async with provider_with(
+        lambda outgoing: httpx.Response(503, text="private error")
+    ) as provider:
+        with pytest.raises(ProviderUnavailableError) as caught:
+            await provider.generate(request())
+    assert caught.value.retryable
+    assert caught.value.usage == Usage(llm_calls=1)
+
+
+@pytest.mark.asyncio
 async def test_action_mode_sends_schema_and_still_validates_locally() -> None:
     captured: list[dict[str, object]] = []
 

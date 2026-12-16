@@ -1,7 +1,13 @@
 """Framework-independent error codes and safe, serializable application failures."""
 
+from __future__ import annotations
+
 from enum import StrEnum
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
+
+if TYPE_CHECKING:
+    from aegis.core.contracts import Usage
+    from aegis.core.llm import GenerationAttempt
 
 
 class ErrorCode(StrEnum):
@@ -37,18 +43,28 @@ _RETRYABLE_CODES = frozenset(
 class AegisError(Exception):
     """Expose a fixed safe message; keep provider/input details in the private cause.
 
-    Retryability is an explicit hint, not permission to replay an operation. A future
+    Retryability is an explicit hint, not permission to replay an operation. The
     caller must still enforce policy, idempotency, retry limits and remaining budget.
     """
 
     code: ClassVar[ErrorCode] = ErrorCode.INTERNAL_ERROR
 
-    def __init__(self, *, retryable: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        retryable: bool = False,
+        usage: Usage | None = None,
+        attempts: tuple[GenerationAttempt, ...] = (),
+    ) -> None:
         if not isinstance(retryable, bool):
             raise TypeError("retryable must be a boolean")
         if retryable and self.code not in _RETRYABLE_CODES:
             raise ValueError("This error code cannot be retryable")
         self._retryable = retryable
+        # Internal accounting metadata, deliberately excluded from the safe error
+        # payload. Generation boundaries validate it before aggregation/serialization.
+        self.usage = usage
+        self.attempts = attempts
         super().__init__(_MESSAGES[self.code])
 
     @property

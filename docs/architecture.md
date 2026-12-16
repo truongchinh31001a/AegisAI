@@ -91,7 +91,10 @@ execute state transitions. Those behaviors remain separate runtime responsibilit
 
 The native Ollama adapter, optional OpenAI adapter and scripted fake implement the same async port.
 Success returns a validated response; failures raise typed errors. Each request makes
-one attempt. Native SDK retries are disabled; request deadlines, cancellation and
+one attempt in raw adapters. The composition root wraps Ollama with bounded retry
+in `aegis.llm`, returning aggregate and per-attempt usage under one request deadline.
+Task budget reservation remains unimplemented. Native SDK retries are disabled;
+request deadlines, cancellation and
 client cleanup are tested via MockTransport. There are no external connections at
 import/startup. See [provider contract and remaining limits](providers.md).
 

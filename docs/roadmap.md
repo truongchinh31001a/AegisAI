@@ -7,7 +7,7 @@ completion claims are implied by the phase descriptions.
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
-| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01/02/03 implemented; second provider, retries, prompts and runtime planned |
+| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01/02/03 and P1-04 provider/retry/usage code implemented offline; prompts/runtime planned |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | Planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
@@ -44,7 +44,12 @@ as fake/OpenAI and is selected by default. The generation CLI uses configurable
 `LLM_MODEL`, defaulting to the locally identified `qwen2.5:7b-instruct` tag.
 OpenAI remains optional. Live smoke testing was deferred by the user.
 
-Next: complete **P1-04 usage/retry handling and remaining provider acceptance**.
-The second concrete adapter is present, but this does not complete P1-04. Keep
-future provider SDKs and infrastructure dependencies out until their task requires
-them. Benchmark results must come from actual measured runs; none exist yet.
+## P1-04 implementation and acceptance boundary
+
+Ollama, bounded retry and per-generation usage accounting are implemented with
+offline tests. A single deadline covers calls and backoff; only explicitly transient
+transport/service errors retry. See [retry/usage details](providers.md#p1-04-bounded-retry-and-usage-accounting).
+Live acceptance remains pending by user choice. Task-wide budget reservation and
+durable usage/audit belong to the harness. Prompt foundation can proceed separately;
+do not mark live acceptance or financial budget enforcement complete.
+Benchmark results require actual measured runs; none exist yet.

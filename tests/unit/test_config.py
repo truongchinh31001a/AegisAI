@@ -18,6 +18,7 @@ def test_settings_defaults() -> None:
         "llm_provider": "ollama",
         "llm_model": "qwen2.5:7b-instruct",
         "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
+        "ollama_retry": {"max_attempts": 3, "base_delay_seconds": 0.25, "max_delay_seconds": 2.0},
     }
 
 
@@ -40,6 +41,7 @@ def test_environment_overrides_application_settings(monkeypatch: pytest.MonkeyPa
         "llm_provider": "ollama",
         "llm_model": "qwen2.5:7b-instruct",
         "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
+        "ollama_retry": {"max_attempts": 3, "base_delay_seconds": 0.25, "max_delay_seconds": 2.0},
     }
 
 
@@ -90,6 +92,21 @@ def test_unknown_dotenv_key_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValidationError) as error:
         Settings()
     assert error.value.errors()[0]["type"] == "extra_forbidden"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        '{"max_attempts":0}',
+        '{"max_attempts":9}',
+        '{"max_attempts":true}',
+        '{"base_delay_seconds":3.0}',
+    ],
+)
+def test_invalid_retry_environment_is_rejected(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    monkeypatch.setenv("OLLAMA_RETRY", value)
+    with pytest.raises(ValidationError):
+        Settings()
 
 
 def test_optional_provider_secret_is_loaded_and_redacted(

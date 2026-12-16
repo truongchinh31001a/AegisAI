@@ -52,4 +52,4 @@ def normalize_completion(
             usage=usage if usage is not None else Usage(llm_calls=1),
         )
     except (ValueError, TypeError, ValidationError):
-        raise VerificationFailedError() from None
+        raise VerificationFailedError(usage=usage) from None

@@ -13,6 +13,7 @@ from aegis.core.config import Settings
 from aegis.core.errors import AegisError, InvalidInputError
 from aegis.core.llm import LLMProvider, ModelMessage, ModelRequest, ModelResponse
 from aegis.llm.fake import FakeCompletion, FakeLLMProvider
+from aegis.llm.retry import RetryingLLMProvider
 from apps.adapters.ollama import ollama_provider
 
 
@@ -24,7 +25,7 @@ async def llm_provider(
 ) -> AsyncIterator[LLMProvider]:
     if settings.llm_provider == "ollama":
         async with ollama_provider(settings) as provider:
-            yield provider
+            yield RetryingLLMProvider(provider, settings.ollama_retry)
     elif settings.llm_provider == "fake":
         if fake_script is None:
             raise InvalidInputError()
@@ -70,7 +71,11 @@ def main() -> None:
         print(json.dumps({"error": InvalidInputError().to_dict()}), file=sys.stderr)
         raise SystemExit(1) from None
     except AegisError as error:
-        print(json.dumps({"error": error.to_dict()}), file=sys.stderr)
+        payload: dict[str, object] = {"error": error.to_dict()}
+        if error.usage is not None:
+            payload["usage"] = error.usage.model_dump(mode="json")
+            payload["attempts"] = [attempt.model_dump(mode="json") for attempt in error.attempts]
+        print(json.dumps(payload), file=sys.stderr)
         raise SystemExit(1) from None
     # Keep JSON output portable on Windows terminals with legacy encodings.
     print(json.dumps(response.model_dump(mode="json"), ensure_ascii=True))

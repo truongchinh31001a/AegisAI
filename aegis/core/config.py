@@ -6,6 +6,7 @@ from pydantic import Field, HttpUrl, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from aegis.core.contracts import Identifier
+from aegis.core.llm import RetryPolicy
 
 
 class Settings(BaseSettings):
@@ -30,6 +31,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama", "fake", "openai"] = "ollama"
     llm_model: Identifier = "qwen2.5:7b-instruct"
     ollama_base_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
+    ollama_retry: RetryPolicy = Field(default_factory=RetryPolicy)
 
     @field_validator("ollama_base_url")
     @classmethod

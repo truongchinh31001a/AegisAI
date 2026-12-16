@@ -40,6 +40,27 @@ class _ChatResponse(BaseModel):
     error: object = None
 
 
+def _observed_usage(payload: object) -> Usage:
+    """Keep valid measurements even when the completion envelope is rejected."""
+    counts: list[int | None] = []
+    for name in ("prompt_eval_count", "eval_count"):
+        value = payload.get(name) if isinstance(payload, dict) else None
+        counts.append(
+            value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+        )
+    input_tokens, output_tokens = counts
+    return Usage(
+        llm_calls=1,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        total_tokens=(
+            input_tokens + output_tokens
+            if input_tokens is not None and output_tokens is not None
+            else None
+        ),
+    )
+
+
 class OllamaProvider(LLMProvider):
     """Caller owns the injected HTTP client; there is no implicit pull or fallback."""
 
@@ -74,6 +95,7 @@ class OllamaProvider(LLMProvider):
                     + json.dumps(schema),
                 },
             )
+        usage = Usage(llm_calls=1)
         try:
             async with asyncio.timeout(validated.timeout_seconds):
                 response = await self._client.post(
@@ -82,40 +104,41 @@ class OllamaProvider(LLMProvider):
                     timeout=validated.timeout_seconds,
                     follow_redirects=False,
                 )
+            try:
+                payload = response.json()
+            except ValueError:
+                # A non-JSON error body must not hide a transient HTTP status.
+                response.raise_for_status()
+                raise
+            usage = _observed_usage(payload)
             response.raise_for_status()
-            wire = _ChatResponse.model_validate(response.json())
+            wire = _ChatResponse.model_validate(payload)
             if not wire.done or wire.error is not None or wire.message.tool_calls:
-                raise VerificationFailedError()
-            total = None
-            if wire.prompt_eval_count is not None and wire.eval_count is not None:
-                total = wire.prompt_eval_count + wire.eval_count
+                raise VerificationFailedError(usage=usage)
             return normalize_completion(
                 validated,
                 provider="ollama",
                 model=wire.model,
                 text=wire.message.content,
-                usage=Usage(
-                    llm_calls=1,
-                    input_tokens=wire.prompt_eval_count,
-                    output_tokens=wire.eval_count,
-                    total_tokens=total,
-                ),
+                usage=usage,
             )
         except (httpx.TimeoutException, TimeoutError):
-            raise OperationTimeoutError(retryable=True) from None
+            raise OperationTimeoutError(retryable=True, usage=usage) from None
         except httpx.HTTPStatusError as error:
             status = error.response.status_code
             if status in {401, 403}:
-                raise ForbiddenError() from None
+                raise ForbiddenError(usage=usage) from None
             if status in {400, 404, 413, 422}:
-                raise InvalidInputError() from None
+                raise InvalidInputError(usage=usage) from None
             if status == 408:
-                raise OperationTimeoutError(retryable=True) from None
-            raise ProviderUnavailableError(retryable=status == 429 or status >= 500) from None
+                raise OperationTimeoutError(retryable=True, usage=usage) from None
+            raise ProviderUnavailableError(
+                retryable=status == 429 or status >= 500, usage=usage
+            ) from None
         except httpx.RequestError:
-            raise ProviderUnavailableError(retryable=True) from None
+            raise ProviderUnavailableError(retryable=True, usage=usage) from None
         except (ValidationError, ValueError, TypeError):
-            raise VerificationFailedError() from None
+            raise VerificationFailedError(usage=usage) from None
 
 
 @asynccontextmanager

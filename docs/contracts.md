@@ -90,7 +90,7 @@ until a future runtime reserves budget and records actual usage.
 All inherit `AegisError`; the base class also represents a safe internal error.
 Retryability defaults to **False**, including timeouts and unavailable providers.
 Only the three eligible categories accept `retryable=True`. This flag is a hint:
-future callers must still check operation idempotency, policy, retry count and budget.
+callers must still check operation idempotency, policy, retry count and budget.
 It is not an instruction to blindly replay a tool call or side effect.
 
 `error.to_dict()` exposes only `code`, a fixed safe `message` and `retryable`.
@@ -98,7 +98,10 @@ There is no arbitrary public message/details input. Wrap underlying exceptions
 using `raise ProviderUnavailableError() from cause` when appropriate, keeping raw
 diagnostics private. Serializing this safe payload does not sanitize arbitrary
 tracebacks, logging, API responses or third-party exception strings elsewhere.
-HTTP mappings and automatic retries are intentionally deferred.
+Public HTTP mappings remain deferred. P1-04 adds optional `.usage` and `.attempts`
+accounting metadata to typed errors without changing this safe payload; composed
+Ollama applies bounded retries only to explicit transient transport/service errors.
+See [provider retry and accounting](providers.md#p1-04-bounded-retry-and-usage-accounting).
 
 ## Example
 
@@ -138,8 +141,9 @@ except InvalidInputError as error:
   secret canaries. End-to-end API/log/audit redaction remains planned.
 - P1-01 health/config tests remain part of the suite. Provider ports, provider
   request/response schemas, the fake and first OpenAI adapter are now implemented
-  in P1-03; see [provider contracts](providers.md). A second adapter, retry and
-  prompt/tool execution/security/runtime behavior remain separate tasks.
+  in P1-03; see [provider contracts](providers.md). P1-04 adds Ollama, bounded retries
+  and per-generation usage; live acceptance and prompt/tool execution/security/runtime
+  behavior remain separate work.
 
 Run the existing Ruff, mypy and pytest commands in the README. Tests need no network,
 keys, database, Docker or GPU. No runtime benchmark or coverage percentage is claimed.

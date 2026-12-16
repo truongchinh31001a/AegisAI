@@ -7,6 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from aegis.core.config import Settings
+from aegis.core.contracts import Usage
 from aegis.core.errors import InvalidInputError, ProviderUnavailableError
 from aegis.core.llm import ModelMessage, ModelRequest, ModelResponse
 from aegis.llm.fake import FakeCompletion, FakeLLMProvider
@@ -29,7 +30,7 @@ async def test_ollama_context_is_selected_by_default_and_owns_its_client(
 
     monkeypatch.setattr("apps.adapters.ollama.httpx.AsyncClient", create_client)
     async with llm.llm_provider(Settings()) as provider:
-        assert type(provider).__name__ == "OllamaProvider"
+        assert type(provider).__name__ == "RetryingLLMProvider"
         assert not clients[0].is_closed
     assert clients[0].is_closed
 
@@ -74,6 +75,81 @@ def test_environment_overrides_local_backend_and_model(monkeypatch: pytest.Monke
     settings = Settings()
     assert settings.llm_model == "synthetic-model:1b"
     assert str(settings.ollama_base_url) == "http://localhost:11435/"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("max_attempts", [1, 3])
+async def test_composed_ollama_applies_configured_retry_and_reports_failed_calls(
+    monkeypatch: pytest.MonkeyPatch, max_attempts: int
+) -> None:
+    original = httpx.AsyncClient
+    requests: list[httpx.Request] = []
+    clients: list[httpx.AsyncClient] = []
+
+    def handle(outgoing: httpx.Request) -> httpx.Response:
+        requests.append(outgoing)
+        if len(requests) < 3:
+            return httpx.Response(503, json={"error": "private server failure"})
+        return httpx.Response(
+            200,
+            json={
+                "model": "synthetic",
+                "done": True,
+                "done_reason": "stop",
+                "message": {"role": "assistant", "content": "result"},
+                "prompt_eval_count": 7,
+                "eval_count": 3,
+            },
+        )
+
+    def create_client(**kwargs: object) -> httpx.AsyncClient:
+        client = original(**kwargs, transport=httpx.MockTransport(handle))
+        clients.append(client)
+        return client
+
+    monkeypatch.setattr("apps.adapters.ollama.httpx.AsyncClient", create_client)
+    monkeypatch.setenv(
+        "OLLAMA_RETRY",
+        json.dumps(
+            {"max_attempts": max_attempts, "base_delay_seconds": 0.001, "max_delay_seconds": 0.002}
+        ),
+    )
+    request = ModelRequest(model="synthetic", messages=(ModelMessage(role="user", content="x"),))
+    if max_attempts == 1:
+        with pytest.raises(ProviderUnavailableError) as caught:
+            await llm.generate(Settings(), request)
+        assert caught.value.usage == Usage(llm_calls=1)
+        assert len(caught.value.attempts) == 1
+    else:
+        response = await llm.generate(Settings(), request)
+        assert response.usage == Usage(llm_calls=3)
+        assert response.attempts[-1].usage.total_tokens == 10
+        assert len(response.attempts) == 3
+    assert len(requests) == max_attempts
+    assert clients[0].is_closed
+
+
+def test_cli_failure_includes_safe_usage_and_attempt_metadata(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from aegis.llm.retry import RetryingLLMProvider
+
+    async def generate(settings: Settings, request: ModelRequest) -> ModelResponse:
+        return await RetryingLLMProvider(
+            FakeLLMProvider([ProviderUnavailableError(usage=Usage(llm_calls=1, input_tokens=4))])
+        ).generate(request)
+
+    monkeypatch.setattr(llm, "generate", generate)
+    monkeypatch.setattr(sys, "argv", ["apps.llm", "--prompt", "private prompt"])
+    with pytest.raises(SystemExit):
+        llm.main()
+    output = capsys.readouterr()
+    assert output.out == ""
+    payload = json.loads(output.err)
+    assert payload["usage"]["llm_calls"] == 1
+    assert payload["usage"]["input_tokens"] == 4
+    assert payload["attempts"][0]["error_code"] == "PROVIDER_UNAVAILABLE"
+    assert "private prompt" not in output.err
 
 
 def test_cli_uses_configured_local_model_without_requiring_a_cloud_key(
@@ -129,7 +205,7 @@ from aegis.core.config import Settings
 assert Settings().llm_provider == "ollama"
 async def main():
     async with llm_provider(Settings()) as provider:
-        assert type(provider).__name__ == "OllamaProvider"
+        assert type(provider).__name__ == "RetryingLLMProvider"
 asyncio.run(main())
 assert "openai" not in sys.modules
 """

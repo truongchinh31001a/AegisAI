@@ -3,7 +3,8 @@
 P1-03 adds an async provider port, deterministic FakeLLMProvider and the first
 external adapter, OpenAI Responses. It implements one generation attempt and local
 output validation. A subsequent user-requested update adds Ollama and makes local
-generation the default, while OpenAI is optional. The HTTP application still only serves liveness;
+generation the default, while OpenAI is optional. P1-04 adds bounded Ollama retries
+and per-generation usage accounting. The HTTP application still only serves liveness;
 provider calls are not wired into an unauthenticated API route.
 
 ## Module boundaries
@@ -13,6 +14,7 @@ provider calls are not wired into an unauthenticated API route.
 | `aegis/core/llm.py` | LLMProvider protocol, ModelRequest/ModelResponse, messages and typed action proposals |
 | `aegis/llm/validation.py` | Shared completion validation; malformed output becomes VerificationFailedError |
 | `aegis/llm/fake.py` | Scripted completions/errors and an explicit request ledger for offline tests |
+| `aegis/llm/retry.py` | Bounded retries and per-generation usage accounting without infrastructure dependencies |
 | `apps/adapters/openai.py` | Concrete OpenAI SDK translation, error mapping, timeout and opt-in client composition |
 | `apps/adapters/ollama.py` | Native Ollama `/api/chat` translation through HTTPX, no SDK/key required |
 | `apps/llm.py` | Explicit provider selection and generation CLI; defaults to Ollama |
@@ -51,7 +53,7 @@ Explicitly injected HTTP clients remain the caller's responsibility.
 `ollama_base_url` must be an HTTP(S) origin with no credentials/path/query/fragment.
 The default is loopback; an explicitly configured remote server is the caller's
 choice, not an automatic route. There is no API key, auto-pull, server auto-start,
-cloud fallback or retry. Fake selection requires an explicit script; OpenAI requires
+cloud fallback. Composed Ollama uses bounded retry. Fake selection requires an explicit script; OpenAI requires
 explicit selection and its optional dependency/credentials.
 
 The native [Ollama chat API](https://docs.ollama.com/api/chat) receives nonstreaming
@@ -73,6 +75,56 @@ PROVIDER_UNAVAILABLE; other statuses remain non-retryable. Cancellation propagat
 
 Live local smoke testing is deferred at the user's request. Offline tests do not
 verify installed model weights, server readiness, GPU execution or model quality.
+
+## P1-04: bounded retry and usage accounting
+
+Raw adapters remain single-attempt implementations. `apps.llm.llm_provider` wraps
+Ollama with `RetryingLLMProvider`; optional OpenAI and explicit fake composition
+retain their existing behavior. The decorator depends only on core and the standard
+library; infrastructure and client lifecycle stay in the application composition root.
+Retries regenerate a completion; no tool, code or action is executed/replayed.
+
+`Settings.ollama_retry` accepts this JSON environment value (also in `.env.example`):
+
+```dotenv
+OLLAMA_RETRY={"max_attempts":3,"base_delay_seconds":0.25,"max_delay_seconds":2.0}
+```
+
+Attempts include the first call. The default permits three calls with 0.25/0.5-second
+backoffs. Exponential delays are capped by `max_delay_seconds`. Attempts must be
+1–8; delays must be finite, positive, at most 30 seconds and base <= maximum.
+Set `max_attempts=1` to disable retries while retaining accounting.
+Only TIMEOUT and PROVIDER_UNAVAILABLE with `retryable=True` retry.
+FORBIDDEN, INVALID_INPUT, BUDGET_EXCEEDED and verification failures never retry,
+even if a verification error carries a repair hint. No semantic repair is attempted.
+
+The request timeout covers all calls and backoff. Each attempt receives the remaining
+duration. If the next backoff cannot fit, return the last typed error without sleeping
+or dispatching again. Expiry during a call/backoff raises TIMEOUT. Cancellation
+propagates unchanged. Exhaustion preserves the last error code/retry hint; that hint
+does not override this invocation's cap. There is no outer retry or provider fallback.
+
+A decorated response has aggregate `usage` and numbered `attempts`, each with Usage
+and an optional error code. Terminal `AegisError` exposes `.usage` and `.attempts`;
+the CLI includes these as separate stderr JSON fields. `error.to_dict()` retains its
+original three safe fields. Attempt records contain no prompts, completion text,
+raw exceptions or credentials. Concurrent and subsequent invocations own separate ledgers.
+
+`llm_calls` counts dispatched adapter calls, including failures; this does not claim
+every dispatch was billed or reached model execution. Invalid input fails before dispatch.
+Tokens come only from reported provider fields. Valid counts survive malformed or
+truncated output, rejected actions and HTTP errors when supplied; an invalid counter
+stays unknown while other valid counters survive. Sum each usage field only when
+**every attempt** supplies it. An unknown-usage timeout followed by a measured success
+therefore reports two calls with unknown aggregate tokens/cost, while retaining the
+success's measurements in its attempt record. Known zeros stay zero. USD uses Decimal;
+Ollama cost stays unknown, without assumed free pricing or estimated tokens.
+
+This is per-generation accounting, not a durable task ledger. Task budget reservation,
+token/USD enforcement, persistent audit and cancellation-time reconciliation require
+the future harness. On cancellation no response/error ledger is returned; in-flight
+server execution and cost can remain unknown. Retry may incur additional inference
+cost. Live Ollama acceptance remains deferred by user choice.
 
 ## Generation contract
 
@@ -203,9 +255,9 @@ No provider reasoning item or refusal text is returned as public output.
 | Truncated/incomplete/failed/malformed output, inconsistent usage or invalid action | VERIFICATION_FAILED / false |
 | Caller cancellation | asyncio.CancelledError propagated |
 
-Retry hints do not cause retries. SDK exception bodies, provider messages and
+Raw adapters do not retry; composed Ollama applies the policy above. SDK exception bodies, provider messages and
 credentials are not copied into safe errors; raw SDK validation chains are
-suppressed. Complete logging/audit redaction and future failure usage accounting
+suppressed. Complete logging/audit redaction and task-wide usage persistence
 remain separate work. A failed provider call may have incurred unknown cost; failure
 does not imply zero usage.
 
@@ -224,8 +276,8 @@ Domain tests cover schemas, script determinism/isolation, config redaction and
 import boundaries. See [test plan](test-plan.md) for partial LLM-01/02/03/06 coverage.
 
 Not implemented: streaming, native function calls,
-strict server-side JSON Schema output, automatic retry/backoff, fallback/router,
+strict OpenAI server-side JSON Schema output, fallback/router,
 prompt registry, tool execution, task budget reservation and agent loop.
 No live provider success, financial analysis quality, benchmark or pricing result
-is claimed. Ollama supplies another adapter, but P1-04's usage/retry work and full
-acceptance remain incomplete; no retry loop or fallback was introduced by this update.
+is claimed. P1-04 provider/usage/retry code is implemented offline; live acceptance
+remains pending. Routing and task-wide budget enforcement are separate work.

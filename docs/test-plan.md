@@ -12,7 +12,7 @@ validation contracts/typed errors và FND-02 ở lớp kiểm tra import tĩnh. 
 error payload trong FND-03 được unit test; API/log/audit redaction vẫn chưa triển khai.
 P1-03 bổ sung provider contract tests cho fake và OpenAI SDK qua MockTransport,
 phủ một phần LLM-01/02/03/06. Bản cập nhật theo yêu cầu bổ sung Ollama local mặc định;
-chưa có lượt gọi provider thật hoặc retry loop.
+P1-04 bổ sung bounded retry/usage cho composed Ollama; chưa gọi provider thật.
 Các case còn lại vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -68,7 +68,8 @@ Chưa có auth/RAG/tool/sandbox/agent/evaluation tests để suy ra các năng l
 Xem [contracts và các quyết định validation](contracts.md). Invalid payload không
 tạo execution: P1-02 chỉ validate data, chưa có task service/tool invocation để test
 side effects end-to-end. State vocabulary có enum; transitions/reservation/retry
-loop/authorization vẫn thuộc các task sau. Provider port và schemas có ở P1-03 bên dưới.
+loop/authorization của task vẫn thuộc các task sau; retry generation có ở P1-04.
+Provider port và schemas có ở P1-03 bên dưới.
 
 Kết quả local khi hoàn thành P1-02 ngày 16/12/2026: **162 tests passed** (19 P1-01
 và 143 tests mới sau parametrization). `uv sync --locked`, Ruff lint/format check
@@ -113,6 +114,23 @@ cho native Ollama và các tests cấu hình/composition/CLI. Ruff lint/format, 
 (25 source files), locked sync và build đạt. Bản cài runtime isolated với `--no-dev`
 import được local composition khi OpenAI SDK không được cài. CLI `--help` đã kiểm tra;
 không chạy live inference/model benchmark theo lựa chọn của người dùng.
+
+### P1-04 — usage và bounded retry cho Ollama
+
+| Case | Test file | Phạm vi và giới hạn |
+| --- | --- | --- |
+| LLM-03 | `tests/unit/llm/test_retry.py` | Fake clock/sleeper: transient recovery, cap 1/2/3/8 attempts, backoff có trần, deadline giảm qua retries; thiếu thời gian thì dừng; permanent/verification không retry; real deadline và caller cancellation |
+| LLM-06 một phần | Cùng retry tests | Usage/cost Decimal của failed attempts + success, terminal error giữ ledger; unknown không thành zero, known zero giữ nguyên; JSON round-trip; request đồng thời/liên tiếp không lẫn usage; chưa persist/reserve budget toàn task |
+| LLM-02/06 | `tests/integration/test_ollama_adapter.py` | Giữ counts hợp lệ khi truncated/malformed/action sai và HTTP failure có counts; counter sai không làm mất counter hợp lệ; body lỗi không phải JSON vẫn giữ status mapping |
+| LLM-03/06, FND-02/03 | `tests/unit/llm/test_composition.py`, config/import tests | Ollama mặc định được wrap; env retry config được áp dụng/validate, max_attempts=1, client cleanup, CLI safe error + usage/attempts; không cần OpenAI SDK |
+
+Kết quả local P1-04: **414 tests passed** (358 baseline + 56 tests mới sau
+parametrization). Cùng 102 executions của raw provider contract suite vẫn pass.
+Ruff lint/format check và mypy (26 source files) đạt; không thêm dependency.
+Đây là offline evidence, không phải live model, benchmark, USD budget guarantee
+hay durable audit. Cancellation truyền nguyên trạng; usage của call đang chạy có
+thể unknown và chưa có reconciliation/persistence khi hủy. Live Ollama smoke test
+vẫn hoãn theo lựa chọn trước của người dùng; không tự start/pull hoặc gọi model.
 
 Lệnh hiện chạy được:
 
@@ -442,6 +460,6 @@ gắn với run. Failed/NOT RUN phải hiện rõ; planned tests không được
 - Dataset 120 cases, fixtures, 80/40 split, cache/router corpus và ground truth chưa tạo.
 - Quality/performance/cost targets và coverage 80% chưa được đo; chưa có benchmark result.
 
-Next task theo backlog nguồn: **P1-04 provider thứ hai và usage/retry handling**.
-Ollama đã được thêm theo yêu cầu người dùng, nhưng usage/retry handling, live
-acceptance, routing và harness vẫn chưa hoàn thành.
+**P1-04 code:** Ollama adapter + per-generation usage/retry đã triển khai và test offline.
+Live acceptance vẫn pending theo lựa chọn người dùng. Task-wide budget/usage,
+routing và harness chưa triển khai; không suy ra hoàn tất các scope đó từ retry decorator.

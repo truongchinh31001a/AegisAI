@@ -75,8 +75,11 @@ Nguồn: Module 01, FR-01, §0.6; Phase 1. Ưu tiên P0/P1.
   request deadline/cancel, lỗi chuẩn hóa và client cleanup có tests.
 - [ ] Hai model/provider qua cùng bộ contract tests; có smoke test adapter thật opt-in.
 - [ ] Streaming có vòng đời kết thúc/hủy rõ ràng; không công bố output bị cắt là hoàn chỉnh.
-- [ ] Timeout, retry/backoff có giới hạn; chỉ retry lỗi transient.
+- [x] P1-04: Ollama qua composition có deadline chung và retry/backoff có giới hạn,
+  chỉ retry lỗi transient; raw adapters vẫn một attempt. Chưa có task-wide retry runtime.
 - [x] Normalize token usage trên response thành công; thiếu measurements/cost giữ unknown.
+- [x] P1-04: usage từng attempt và aggregate một generation, gồm failed calls/retries;
+  giữ unknown khi thiếu measurements và giữ counts khi validation output/action thất bại.
 - [ ] Usage/cost cho toàn task, kể cả failure/retry được ghi nhận; thiếu usage phải ghi unknown,
   không tự ghi bằng 0 rồi tuyên bố nằm trong budget.
 - [ ] Fallback chỉ tới model/provider được phép với dữ liệu của task.
