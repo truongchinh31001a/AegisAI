@@ -8,7 +8,7 @@
         <mxCell id="title" value="AegisAI / System architecture" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="P1-01-06 foundation tested offline; M01/M02/M09 partial. Durable worker and other modules remain planned. Current snapshots: pages 07-09." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="P1-01-07 foundation and unit review tested offline; M01/M02/M09 partial. Durable worker and live gates remain open. Code snapshots: pages 07-09." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="72" width="1520" height="44" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="DESIGN TARGET / Planned unless marked IMPLEMENTED | Source: Charter + Phase 0 v0.1 | 16 Dec 2026 | Local-first MVP" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;fontStyle=0;" vertex="1" parent="1">
@@ -670,7 +670,7 @@
         <mxCell id="delivery" value="DEVELOPMENT AND DELIVERY" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=16;fontSize=16;fontStyle=1;fontColor=#4169A1;fillColor=#EAF2FF;fillOpacity=35;strokeColor=#4169A1;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
           <mxGeometry x="40" y="660" width="1520" height="480" as="geometry" />
         </mxCell>
-        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1-01-06 local run: 622 tests PASS&lt;br&gt;Live provider / benchmark: NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1-01-07 local run: 669 tests PASS&lt;br&gt;P1-07: +47 unit cases; live / benchmark NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="70" y="730" width="430" height="130" as="geometry" />
         </mxCell>
         <mxCell id="integration" value="&lt;b&gt;Real capability gates&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Service integration + Docker/WSL isolation&lt;br&gt;Two real adapters opt-in + cost cap&lt;br&gt;Crash/resume, approval and cancel tests&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">

@@ -49,6 +49,8 @@ contract. Errors are safe JSON on stderr with exit code 1; output is JSON on std
 with portable escaping for Windows terminals. The local helper owns/closes its HTTP
 client, disables environment proxies/redirect following, and never imports OpenAI.
 Explicitly injected HTTP clients remain the caller's responsibility.
+P1-07 rejects an explicitly empty/blank `--model` instead of substituting the default.
+Malformed JSON settings also return safe INVALID_INPUT JSON and exit 1 before dispatch.
 
 `ollama_base_url` must be an HTTP(S) origin with no credentials/path/query/fragment.
 The default is loopback; an explicitly configured remote server is the caller's
@@ -97,6 +99,11 @@ Set `max_attempts=1` to disable retries while retaining accounting.
 Only TIMEOUT and PROVIDER_UNAVAILABLE with `retryable=True` retry.
 FORBIDDEN, INVALID_INPUT, BUDGET_EXCEEDED and verification failures never retry,
 even if a verification error carries a repair hint. No semantic repair is attempted.
+P1-07 revalidates the complete response envelope at this decorator boundary. Invalid
+output/provenance and malformed usage produce non-retryable VERIFICATION_FAILED;
+valid measurements on rejected output remain recorded. Invalid measurements stay
+unknown. Unexpected provider exceptions become non-retryable INTERNAL_ERROR with
+the dispatch counted; raw exception text is excluded from the safe error payload.
 
 The request timeout covers all calls and backoff. Each attempt receives the remaining
 duration. If the next backoff cannot fit, return the last typed error without sleeping

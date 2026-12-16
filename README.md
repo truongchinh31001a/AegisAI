@@ -51,7 +51,7 @@ or connect to it in this task.
 
 ## Current status
 
-Version **0.1.0**: **P1-01–P1-06 foundation code** implemented and tested offline;
+Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
 live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -69,6 +69,9 @@ Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md
 and [scope-based test plan](docs/test-plan.md). These describe planned acceptance
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
+P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
+retry response/usage validation. The local suite has **669 passing tests**; live
+acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task
 

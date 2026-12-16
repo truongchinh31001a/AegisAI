@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 16/12/2026. Baseline trước P1-06: `c8caafa`; code P1-01–P1-06
+Ngày đối chiếu: 16/12/2026. Baseline trước P1-07: `e5699e0`; code P1-01–P1-07
 được test offline; harness chỉ dùng fake ports. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
@@ -22,7 +22,7 @@ Project Charter & Technical Roadmap v0.1 và Technical Design Specification v0.1
 - `P1`: chức năng và chất lượng bắt buộc trước khi đóng MVP.
 - `P2`: tối ưu hoặc nâng cao, triển khai khi có bằng chứng cần thiết.
 - Mã `Sxx` dùng đối chiếu với [test plan](test-plan.md). Test plan phân biệt case
-  đã triển khai ở P1-01–P1-06 với các test tương lai còn là đề xuất.
+  đã triển khai ở P1-01–P1-07 với các test tương lai còn là đề xuất.
 
 Các ưu tiên và thứ tự phụ thuộc là đề xuất từ việc đối chiếu scope. Các ngưỡng trong
 §0.4/§0.11 của nguồn là mục tiêu ban đầu, chưa phải số đo hay cam kết đã đạt.
@@ -86,6 +86,10 @@ Nguồn: Module 01, FR-01, §0.6; Phase 1. Ưu tiên P0/P1.
 - [ ] Fallback chỉ tới model/provider được phép với dữ liệu của task.
 
 Bằng chứng: `LLM-*`, `E2E-07`; manifest model/version và lần thử adapter thật.
+
+- [x] P1-07: review và bổ sung unit tests cho invalid output, timeout/cancel,
+  missing configuration và retry; 669 tests pass offline, 47 unit cases mới.
+  Evidence chi tiết nằm trong test plan; không đóng live-provider/E2E gates.
 
 ## S02 — Prompt Engineering
 

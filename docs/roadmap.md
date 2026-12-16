@@ -1,14 +1,13 @@
 # Roadmap
 
 The phases below describe planned direction, not completed functionality.
-Phase 1 Tasks P1-01–P1-03, P1-04 provider/retry/usage code and the P1-05 prompt
-foundation and P1-06 offline smoke loop are implemented. Live provider acceptance and
-durable runtime work remain open.
+Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemented
+and tested offline. Live provider acceptance and durable runtime work remain open.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
-| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-06 tested offline; P1-07 review, live acceptance and durable runtime remain pending |
+| 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | Planned |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
@@ -74,5 +73,18 @@ trace have tests. Only a verified candidate becomes SUCCEEDED. See [harness refe
 This adds no API route, worker, checkpoints, approvals, sandbox, retry/resume,
 distributed reservation or real-provider spending guarantee. Missing usage retains
 configured fake bounds; false bounds stop without hiding incurred measurements.
-Next is **P1-07 failure/regression review**. Persisted task execution and full
+P1-07 reviews these failure boundaries below. Persisted task execution and full
 nine-module integration remain later work. Live Ollama smoke stays deferred by user choice.
+
+## P1-07 boundary and remaining gates
+
+The unit review adds malformed output/accounting, timeout/cancellation, missing
+configuration and retry regression cases. Test-driven fixes reject explicit blank
+CLI model overrides, return safe JSON for malformed settings, revalidate retry
+provider responses and retain only valid measurements. Unexpected provider failures
+become safe terminal INTERNAL_ERROR with one dispatched call. There are 669 passing
+offline tests; [test-plan traceability](test-plan.md) records existing and new evidence.
+
+No new provider/harness features, automatic smoke retry, dependency or live call was
+added. Before integration, schedule outstanding live-provider gates and define
+Phase 2 RAG scope; full financial/security/worker acceptance is still pending.

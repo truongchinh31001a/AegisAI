@@ -14,6 +14,8 @@ generation; live provider acceptance remains pending.
 P1-05 implements in-memory prompt registration, pin/render and local schema validation.
 P1-06 adds an explicit offline harness smoke composition with fake ports and per-run
 budget/trace. It is not wired to API or worker transport.
+P1-07 adds unit fault/regression review and safe validation at CLI/retry boundaries;
+it introduces no new runtime component or infrastructure connection.
 The product is a reusable agent harness.
 
 ## High-level design

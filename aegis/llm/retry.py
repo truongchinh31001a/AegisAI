@@ -4,9 +4,18 @@ import asyncio
 import time
 from collections.abc import Awaitable, Callable, Sequence
 
+from pydantic import ValidationError
+
 from aegis.core.contracts import Usage, validate_contract
-from aegis.core.errors import AegisError, ErrorCode, OperationTimeoutError
+from aegis.core.errors import (
+    AegisError,
+    ErrorCode,
+    InternalError,
+    OperationTimeoutError,
+    VerificationFailedError,
+)
 from aegis.core.llm import GenerationAttempt, LLMProvider, ModelRequest, ModelResponse, RetryPolicy
+from aegis.llm.validation import reported_usage
 
 
 def aggregate_usage(attempts: Sequence[GenerationAttempt]) -> Usage:
@@ -71,6 +80,15 @@ class RetryingLLMProvider(LLMProvider):
             try:
                 async with asyncio.timeout(remaining):
                     response = await self._provider.generate(current)
+                try:
+                    response = ModelResponse.model_validate(response)
+                except ValidationError:
+                    observed: object = None
+                    if isinstance(response, ModelResponse):
+                        observed = response.usage
+                    elif isinstance(response, dict):
+                        observed = response.get("usage")
+                    raise VerificationFailedError(usage=reported_usage(observed)) from None
                 # An injected provider may finish without yielding control to the
                 # event loop's timeout callback. Still enforce the monotonic deadline
                 # and retain measurements from that late completion.
@@ -80,6 +98,8 @@ class RetryingLLMProvider(LLMProvider):
                 failure = OperationTimeoutError(retryable=True)
             except AegisError as error:
                 failure = error
+            except Exception:
+                failure = InternalError()
             else:
                 usage = validate_contract(Usage, response.usage).model_copy(update={"llm_calls": 1})
                 attempts.append(GenerationAttempt(attempt=number, usage=usage))
@@ -87,9 +107,10 @@ class RetryingLLMProvider(LLMProvider):
                     update={"usage": aggregate_usage(attempts), "attempts": tuple(attempts)}
                 )
 
-            usage = (
-                validate_contract(Usage, failure.usage) if failure.usage is not None else Usage()
-            ).model_copy(update={"llm_calls": 1})
+            observed_usage = reported_usage(failure.usage)
+            if failure.usage is not None and observed_usage is None:
+                failure = VerificationFailedError()
+            usage = (observed_usage or Usage()).model_copy(update={"llm_calls": 1})
             attempts.append(GenerationAttempt(attempt=number, usage=usage, error_code=failure.code))
             transient = failure.retryable and failure.code in {
                 ErrorCode.TIMEOUT,

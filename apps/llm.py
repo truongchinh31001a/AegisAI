@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 
 from pydantic import ValidationError
+from pydantic_settings import SettingsError
 
 from aegis.core.config import Settings
 from aegis.core.errors import AegisError, InvalidInputError
@@ -60,14 +61,14 @@ def main() -> None:
     try:
         settings = Settings()
         request = ModelRequest(
-            model=args.model or settings.llm_model,
+            model=args.model if args.model is not None else settings.llm_model,
             messages=(ModelMessage(role="user", content=args.prompt),),
             output_mode="action" if args.action else "text",
             max_output_tokens=args.max_output_tokens,
             timeout_seconds=args.timeout,
         )
         response = asyncio.run(generate(settings, request))
-    except ValidationError:
+    except (ValidationError, SettingsError):
         print(json.dumps({"error": InvalidInputError().to_dict()}), file=sys.stderr)
         raise SystemExit(1) from None
     except AegisError as error:

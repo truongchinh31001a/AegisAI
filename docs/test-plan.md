@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 16/12/2026. Baseline trước P1-06: `c8caafa`; P1-01–P1-06 được kiểm tra offline.
+Ngày: 16/12/2026. Baseline trước P1-07: `e5699e0`; P1-01–P1-07 được kiểm tra offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -13,7 +13,8 @@ error payload trong FND-03 được unit test; API/log/audit redaction vẫn ch�
 P1-03 bổ sung provider contract tests cho fake và OpenAI SDK qua MockTransport,
 phủ một phần LLM-01/02/03/06. Bản cập nhật theo yêu cầu bổ sung Ollama local mặc định;
 P1-04 bổ sung bounded retry/usage cho composed Ollama; chưa gọi provider thật.
-Các case còn lại vẫn là specification **chưa triển khai/chưa chạy**; không phải
+P1-05 thêm registry, P1-06 có fake smoke harness và P1-07 rà soát các failure paths.
+Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
 ## 1. Chiến lược kiểm thử và điều kiện chạy
@@ -172,6 +173,34 @@ reservation. Nếu bound sai, giữ số đã quan sát và dừng, không tuyê
 thật. Deadline giữa reserve và dispatch phải release mà không bịa call đã chạy.
 Ollama retry provider chưa được ghép vào harness vì cần reserve cho từng retry.
 Chi tiết: [harness scope, budget và cancellation](harness.md).
+
+### P1-07 — unit failure/regression review
+
+Baseline 622 tests đã có action JSON/schema, SDK/HTTP error mapping, request
+deadlines/cancel, bounded retry/backoff, missing OpenAI key trước client allocation,
+fake script/config, prompt schemas và smoke budget failures. P1-07 giữ các test này
+và bổ sung **47 unit cases**; không chuyển tên integration tests để tính thành test mới.
+
+| Nhóm / test plan | Unit evidence mới | Assertion chính |
+| --- | --- | --- |
+| Invalid output — LLM-02/06, FND-03 | `tests/unit/llm/test_validation_failures.py`, `test_retry_failures.py` | Sai provenance/role/output kind, empty/null response, extra fields, invalid usage/model-copy không thành success; accounting sai dừng retry, raw exception thành INTERNAL_ERROR; valid spent usage giữ nguyên, invalid measurement thành unknown |
+| Missing configuration — FND-01, LLM-01, PRM-01 | `tests/unit/llm/test_configuration_failures.py`, `tests/unit/harness/test_failure_boundaries.py` | Model override rỗng/bounds sai, env JSON malformed, unknown provider, thiếu SDK/prompt/model/cost bounds: reject trước port/client/dispatch; không fallback; CLI safe JSON/exit 1 không có canary/traceback |
+| Timeout/cancel — LLM-03/06, HAR-03/07 | Retry failure tests, harness failure unit tests | Deadline hết trước dispatch có 0 calls; active retry timeout giữ attempt trước; cleanup khi cancel; blocked/late verifier không publish candidate; trace CANCELLED giữ usage đã đo |
+| Retry — LLM-03/06, HAR-04 subset | `tests/unit/llm/test_retry_failures.py`, existing `test_retry.py` | Remaining timeout trừ failed-call duration + backoff; malformed output/accounting và INTERNAL_ERROR không retry; cancellation không thành retry; limits/backoff/permanent failures và Decimal accounting từ P1-04 vẫn pass |
+| Harness invalid output — HAR-01/02/08 | `tests/unit/harness/test_failure_boundaries.py` | Stub ports, không registry/SDK/real tool; text response, cả text+action, nested action/provenance sai, output-token overrun: FAIL trước verifier, không tool invocation hoặc candidate publication |
+
+Regression tests tái hiện 11 failures trên implementation trước sửa. Ba thay đổi
+behavior cần thiết: CLI không fallback khi explicit model là chuỗi rỗng, normalize
+SettingsError thành INVALID_INPUT; retry revalidate full ModelResponse và chỉ giữ
+validated usage. Unexpected provider exceptions được normalize thành safe INTERNAL_ERROR,
+được tính một dispatch và không retry. Không thêm retry vào smoke harness.
+
+Kết quả local P1-07: **669 tests passed** (622 baseline + 47 unit cases mới).
+Ruff lint, format check và mypy (37 source files) đạt; không thêm dependency.
+Pure/stub tests không cần mạng, keys, Ollama server hoặc GPU. Fake clock/event
+coordination kiểm tra stopping/cleanup; một test dùng task deadline thật 1 giây
+với outer timeout để chứng minh verifier đang block bị hủy.
+Không đo coverage percentage, benchmark, model quality hay live provider acceptance.
 
 Lệnh hiện chạy được:
 
@@ -507,6 +536,8 @@ routing và durable harness chưa triển khai; smoke fake ledger có ở P1-06 
 
 **P1-05 code:** Prompt Registry + schema validation đã có offline evidence ở trên.
 P1-06 thêm in-process prompt binding và trace cho fake smoke; chưa persist/recover.
-Next: **P1-07 rà soát invalid output/timeout/missing configuration/retry**.
-Không đánh dấu durable worker, approvals, real-provider budget hoặc full injection/
-financial verification hoàn tất từ evidence offline này.
+**P1-07:** unit failure review hoàn tất trong phạm vi code hiện có; xem ma trận trên.
+Live provider acceptance, durable worker, approvals, real-provider budget và full
+injection/financial verification vẫn chưa hoàn tất. Trước integration tiếp theo,
+đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
+Phase 1 đã được nghiệm thu live từ kết quả offline này.
