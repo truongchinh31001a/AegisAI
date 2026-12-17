@@ -20,6 +20,8 @@ hybrid retrieval using lexical + cosine ranks fused with RRF.
 P2-04 adds local reranking and bounded citation-based context, with point-of-use
 authorization and a separate fake-only context-to-generation smoke. P2-05 adds a
 versioned 16-case synthetic dev ground truth and bounded retrieval evaluation runner.
+P2-06 adds typed exact-source excerpts and current-access checks before publication;
+free-form semantic answer verification remains planned.
 
 ## Problem
 
@@ -49,7 +51,7 @@ or connect to it in this task.
 | --- | --- | --- |
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
-| Advanced RAG | `aegis.rag` | P2-01–04 ingestion, authorized hybrid retrieval, local rerank and bounded context; live/quality/durable gates open |
+| Advanced RAG | `aegis.rag` | P2-01–06 scoped retrieval/context, synthetic eval and exact excerpt checks; semantic/live/durable gates open |
 | MCP Gateway | `aegis.mcp` | Planned |
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
@@ -60,8 +62,8 @@ or connect to it in this task.
 ## Current status
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
-P2-01–05 ingestion, authorized hybrid retrieval, bounded context and synthetic
-retrieval evaluation are tested offline. Live provider acceptance and durable worker integration remain pending.
+P2-01–06 scoped retrieval/context, synthetic evaluation and exact source-excerpt
+publication checks are tested offline. Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
@@ -81,7 +83,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **1094 passing tests**; live
+retry response/usage validation. The local suite has **1149 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task
@@ -155,6 +157,17 @@ because lexical misses the known synonym case; that failed case is retained.
 These are smoke results using scripted vectors, not real semantic-quality evidence.
 No held_out split or live model is supplied. See [fixture/oracles](evals/README.md)
 and [metrics, errors and reproducibility](docs/retrieval-evaluation.md).
+
+## Run the offline source-excerpt smoke task
+
+```powershell
+uv run python -m apps.answer_smoke
+```
+
+This checks a fake structured draft against canonical source text, citation/offsets
+and the current context pin, then blocks saved-result release after grant revocation.
+It returns source excerpts only; semantic claims and contradictions are not verified.
+See [extractive contracts, limits and publication checks](docs/answers.md).
 
 ## Installation
 

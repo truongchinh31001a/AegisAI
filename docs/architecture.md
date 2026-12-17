@@ -24,7 +24,8 @@ checks; [context-to-generation composition](context.md) is fake-only. Production
 model/API/worker/harness integration and learned-reranker evaluation remain open.
 P2-05 adds synthetic retrieval ground truth and a bounded evaluation runner through
 injected system ports; [evaluation architecture](retrieval-evaluation.md) distinguishes
-fixture smoke from live/held-out quality evidence.
+fixture smoke from live/held-out quality evidence. P2-06 adds [exact-source excerpt
+verification/publication checks](answers.md), separate from semantic answer verification.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -68,6 +69,11 @@ flowchart TD
     Evidence --> Versions
     Context --> Data[Materialize: re-authorized user JSON with exact citations]
     Data -->|fake-only smoke| Fake
+    AnswerCLI[apps.answer_smoke: one fake structured draft] --> Excerpts[ExtractiveAnswerVerifier]
+    Excerpts -->|materialize through core port| Context
+    AnswerCLI --> Fake
+    Fake -->|untrusted JSON in excerpt smoke| Excerpts
+    Excerpts --> Release[Exact excerpts / canonical citations / fresh publication checks]
     Harness -.-> MCP[aegis.mcp: planned]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
@@ -98,8 +104,9 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
-| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01–04 authorized ingestion/retrieval, local rerank and bounded context; live/quality/durable gates open |
+| `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01–06 scoped retrieval/context and exact excerpts; semantic/live/durable gates open |
 | `apps/rag_smoke.py` | Synthetic ingestion composition | Same version twice, one publication; no model/file/network/database call |
+| `apps/answer_smoke.py` | Fake source-excerpt composition | Exact drafts, post-generation and saved-result checks; no semantic verification claim |
 | `apps/context_smoke.py` | Fake-only context/generation composition | Local rerank, whole-source selection, fresh materialization and revoked-bundle denial |
 | `apps/hybrid_smoke.py` | Synthetic hybrid composition | Explicit fake vectors; cache, exact citation and revocation; no network |
 | `apps/retrieval_smoke.py` | Synthetic retrieval/citation/revocation composition | Explicit read point; exact citation; no model/network/database call |
@@ -206,3 +213,8 @@ Page **14 Retrieval evaluation P2-05** shows pinned dataset/config, independent
 oracle/split validation, oracle-free injected trials, safety-first scoring and actual
 run provenance. Pages 07–13 remain historical snapshots. The corpus/vectors are
 public synthetic smoke fixtures; no live or blind held-out result is implied.
+
+Page **15 Exact excerpts P2-06** shows quote-only model data, canonical span/citation
+checks, partial/abstain outcomes and current-access rechecks at saved-result release.
+Pages 07–14 remain historical snapshots. EXTRACTED proves an exact source excerpt,
+not semantic grounding, source truth or a successful financial task.

@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 17/12/2026. Baseline trước P2-05: `909c722`; P1 và P2-01–05 được test offline.
+Ngày: 17/12/2026. Baseline trước P2-06: `977329d`; P1 và P2-01–06 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -19,6 +19,7 @@ P2-02 thêm scoped lexical retrieval/citations, local ACL revocation và các ne
 P2-03 thêm embeddings/hybrid RRF, explicit routing và authorization qua async calls; test offline.
 P2-04 thêm local reranking, canonical context selection/materialization và fake-only model boundary tests.
 P2-05 thêm 16-case synthetic dev ground truth, independent oracle validation và bounded retrieval runner.
+P2-06 thêm quote-only answer contracts, exact span/citation checks và post-generation publication checks.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -348,6 +349,32 @@ Lexical `support-synonym` vẫn fail. Vector giả được khai báo cho known 
 Live Ollama, learned reranker, hidden/representative held-out set, larger task dataset,
 semantic conflict/grounding/BNPL verifier và production authorization/publication vẫn
 NOT RUN/chưa triển khai. Xem [metric definitions và provenance](retrieval-evaluation.md).
+
+
+
+### P2-06 — exact source excerpts và publication checks (offline)
+
+Baseline: `977329d`, **1094 tests**. Đây là exact-source extraction subset của
+RAG-05/06, không phải free-form semantic/financial answer-verification acceptance.
+
+| Scope/case | Automated evidence | Assertions và giới hạn |
+| --- | --- | --- |
+| Contracts/bounds | `tests/unit/rag/test_answer_contracts.py` | Typed quote-only schema, strict absolute offsets/labels/text bounds, answer/abstain consistency, quote/result hashes, repr privacy; extra prose/citation fields không được nhận |
+| RAG-05 source fidelity subset | `tests/integration/test_rag_answers.py` | Exact Unicode/raw source slice, nonzero absolute offsets, context pin, canonical citations/checksums; wrong text/case/normalization/relative offsets/unknown labels/overlap đều fail |
+| Context selection subset | Answer integration | PARTIAL caveats được giữ; empty context => no prepared message/ABSTAIN, hallucinated source fail; producer abstention không được coi là semantic verifier pass |
+| RAG-06 publication subset | Answer integration | Current tenant/scope/policy/date/grants recheck; revoke sau fake generation và giữa verify checks chặn output; saved result đổi citation/version hoặc nâng partial rồi rehash vẫn fail |
+| PRM/SEC data boundary subset | Answer integration | Source instructions/metadata/hash chỉ ở user JSON; trusted instruction/schema cố định; literal quote không được thực thi hoặc promote role; không claim live prompt-injection immunity |
+| Failure/output limits | Answer unit/integration | Exact input/raw-response/quoted-char/count boundaries, duplicate/nonfinite/malformed JSON/code fences, unsupported claims, safe unexpected context failures; no retry/repair loop |
+| Composition | `tests/integration/test_answer_smoke.py` | One FakeLLM call, exact v2 excerpt tại cutoff, fresh publish, saved-result revoke deny và empty abstain không gọi model thêm; no network/server |
+
+Kết quả P2-06: **1149 tests passed** (1094 baseline + **55** cases mới sau parametrization).
+Ruff lint/format và strict mypy đạt. Build/wheel/sdist và diagram XML/refs/bounds
+được kiểm tra riêng; không có renderer để nghiệm thu ảnh draw.io xuất ra.
+
+Không publish TaskState.SUCCEEDED từ quote matching. Semantic relevance, source
+truth/contradiction, arithmetic/BNPL derivations, real generation routing/budgets,
+external identity authority và production API/worker publication vẫn chưa nghiệm thu.
+Live Ollama vẫn NOT RUN theo lựa chọn người dùng. Xem [exact excerpt boundary](answers.md).
 
 
 ## 3. Fixtures và oracle cần xây dựng
@@ -681,6 +708,6 @@ injection/financial verification vẫn chưa hoàn tất. Trước integration t
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
 
-**P2-01–05:** ingestion, authorized hybrid/context và synthetic retrieval evaluation
+**P2-01–06:** scoped retrieval/context, synthetic eval và exact-excerpt publication
 có evidence offline. Representative/held-out/live model acceptance, learned reranker,
-production context wiring và semantic grounding vẫn mở; 16 dev cases không thay 120-task plan.
+production wiring và semantic grounding vẫn mở; quote matching không chứng minh claim truth.

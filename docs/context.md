@@ -110,8 +110,8 @@ ContextBundle has three selection states, distinct from TaskState:
 
 These states report selection completeness, not answer correctness or sufficiency.
 Forbidden/expired/forged input refs fail closed; they are not converted to an empty
-success or quietly removed. Semantic contradiction detection and a grounded-answer
-verifier remain future work. An application must preserve PARTIAL caveats and avoid
+success or quietly removed. P2-06 adds [exact excerpt checks](answers.md); semantic
+contradiction detection and a free-form grounded-answer verifier remain future work. An application must preserve PARTIAL caveats and avoid
 generation when materialization returns None.
 
 ## Untrusted data and point-of-use materialization
@@ -167,6 +167,7 @@ tampered bundles, prompt-channel capture, revocation across awaits, timeout/canc
 and the offline CLI.
 
 P2-05 adds [synthetic retrieval ground truth and a runner](retrieval-evaluation.md).
+P2-06 adds [quote-only answer drafts and publication checks](answers.md).
 Remaining: representative/held-out retrieval evaluation, learned reranker acceptance if
 needed, semantic absence/conflict/grounding verification, live Ollama, durable
 storage/authentication, API/worker/MinimalHarness integration, model-window/token

@@ -171,3 +171,7 @@ capability; materialization re-authorizes and reconstructs its user-channel payl
 P2-05 adds [synthetic dataset, oracle-free system input, observation and report contracts](retrieval-evaluation.md).
 Reports separate recall, expected-empty/errors and mandatory safety/integrity failures;
 zero metric denominators are null and missing usage cannot become zero.
+
+P2-06 adds [quote-only AnswerDraft, CitedExcerpt, ExtractiveAnswer and context materializer contracts](answers.md).
+They validate exact source fidelity and current publication access, not arbitrary
+claims, source truth or TaskState success. Saved result hashes confer no permission.

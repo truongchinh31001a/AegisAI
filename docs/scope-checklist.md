@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 17/12/2026. Baseline trước P2-05: `909c722`; P1 và P2-01–05
+Ngày đối chiếu: 17/12/2026. Baseline trước P2-06: `977329d`; P1 và P2-01–06
 được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
@@ -150,6 +150,10 @@ Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
 - [x] P2-05: 16 public synthetic dev cases có gold chunk refs, data/config hash,
   independent permission/split validation; lexical/hybrid/context runner có Recall@5
   với mẫu số rõ và no-answer/error checks. Scripted vectors không chứng minh semantic quality.
+- [x] P2-06 subset: typed quote-only draft, strict JSON/context pin, exact absolute
+  span/source match và canonical citation/quote checksum; partial/empty outcomes giữ caveats.
+- [x] P2-06 subset: recheck source access sau fake generation và trước publication;
+  saved-result publish kiểm lại binding/canonical refs; sửa hash không bypass quyền/nguồn.
 - [ ] Nghiệm thu ground truth đầy đủ, held-out/live Recall@5 và citation/semantic grounding.
 
 Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài liệu trái quyền.
@@ -230,6 +234,8 @@ Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn t
 - [x] P2-05 subset: manifest data/config/source/model/reranker versions, actual run ID/time,
   nullable usage và repeatable report hash; case/run limits và safe failures có tests.
 - [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
+- [x] P2-06 subset: deterministic exact-excerpt/schema/citation publication checks;
+  không kiểm arbitrary claims, semantic truth/conflicts hoặc numerical derivations.
 - [ ] Deterministic verifier kiểm số liệu, schema, evidence, citation và artifact trước publish.
 - [ ] Failure không được đổi thành verified; repair có giới hạn, partial/failed có reason.
 - [ ] LLM judge chỉ hỗ trợ; có human review cho grounding/caveat cần diễn giải.

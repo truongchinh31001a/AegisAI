@@ -8,7 +8,7 @@
         <mxCell id="title" value="AegisAI / System architecture" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="P1 + P2-01–05 offline: scoped retrieval/context and synthetic evaluation. M03/M08 partial; no live/held-out quality acceptance. Implementation snapshots: 07–14." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="P1 + P2-01–06 offline: scoped retrieval/context, synthetic eval and exact excerpts. Semantic/live/durable gates open. Implementation snapshots: 07–15." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="72" width="1520" height="44" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="DESIGN TARGET / Planned unless marked IMPLEMENTED | Source: Charter + Phase 0 v0.1 | 17 Dec 2026 | Local-first MVP" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;fontStyle=0;" vertex="1" parent="1">
@@ -32,7 +32,7 @@
         <mxCell id="prompt" value="&lt;b&gt;M02 / Prompt Registry — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;ID / version / hash; validated render&lt;br&gt;Few-shot / local input-output schemas&lt;br&gt;PLANNED: durable task pinning / evaluation&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="60" y="355" width="340" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="rag" value="&lt;b&gt;M03 / Advanced RAG — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Scoped hybrid / local rerank / bounded context&lt;br&gt;Canonical citations; point-of-use access checks&lt;br&gt;PLANNED: learned rerank / quality / durable wiring&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="rag" value="&lt;b&gt;M03 / Advanced RAG — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Scoped retrieval / context / exact source excerpts&lt;br&gt;Canonical refs; fresh publication access checks&lt;br&gt;PLANNED: semantic / live quality / durable wiring&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="60" y="515" width="340" height="100" as="geometry" />
         </mxCell>
         <mxCell id="harness" value="&lt;b&gt;M09 / Agent Harness — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;P1-06: bounded fake loop / verifier / trace&lt;br&gt;Reserve before dispatch; settle measured usage&lt;br&gt;PLANNED: worker / approvals / durable recovery&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#F0EBFF;strokeColor=#7861AA;strokeWidth=1.5;" vertex="1" parent="1">
@@ -670,7 +670,7 @@
         <mxCell id="delivery" value="DEVELOPMENT AND DELIVERY" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=16;fontSize=16;fontStyle=1;fontColor=#4169A1;fillColor=#EAF2FF;fillOpacity=35;strokeColor=#4169A1;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
           <mxGeometry x="40" y="660" width="1520" height="480" as="geometry" />
         </mxCell>
-        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1 + P2-01–05: 1094 tests PASS&lt;br&gt;P2-05 +71 cases; live / quality NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="ci" value="&lt;b&gt;Local checks / CI workflow&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / mypy: PASS&lt;br&gt;P1 + P2-01–06: 1149 tests PASS&lt;br&gt;P2-06 +55 cases; semantic / live NOT RUN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="70" y="730" width="430" height="130" as="geometry" />
         </mxCell>
         <mxCell id="integration" value="&lt;b&gt;Real capability gates&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Service integration + Docker/WSL isolation&lt;br&gt;Two real adapters opt-in + cost cap&lt;br&gt;Crash/resume, approval and cancel tests&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
@@ -1309,6 +1309,86 @@
           <mxGeometry x="40" y="1090" width="1520" height="105" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="IMPLEMENTED PROTOTYPE / 17 Dec 2026 | RAG-02 / EVAL subsets + repository-local P2-05 | Pages 07–13 are historical snapshots" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#24354B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1222" width="1520" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aegis-15" name="15 Exact excerpts P2-06">
+    <mxGraphModel dx="1600" dy="1260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="AegisAI / Exact source excerpts and publication checks P2-06" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=29;fontColor=#24354B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Quote-only extraction boundary. Exact source fidelity is checked; arbitrary prose, relevance, source truth, semantic conflict and financial reasoning are not verified." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#24354B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="72" width="1520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="input" value="&lt;b&gt;Bounded canonical ContextBundle&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Fresh trusted Principal + explicit aware as_of&lt;br&gt;Exact selected sources / labels / context hash&lt;br&gt;Retain partial selection caveats; no context capability&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="155" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="prepare" value="&lt;b&gt;prepare → current materialize + user JSON&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;ContextMaterializer port implemented by ContextBuilder&lt;br&gt;Recheck current scope / tenant / ACL / date / revision&lt;br&gt;Hash wrapper + source data only in user channel&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0EBFF;strokeColor=#7861AA;" vertex="1" parent="1">
+          <mxGeometry x="585" y="155" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="fake" value="&lt;b&gt;apps.answer_smoke / one fake generation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Fixed developer instruction + code-owned JSON schema&lt;br&gt;ANSWER with exact spans/text OR empty ABSTAIN&lt;br&gt;No free prose, tool request or model-supplied citation&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#EAF2FF;strokeColor=#4169A1;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="155" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="parse" value="&lt;b&gt;Strict bounded parse / context pin&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Reject duplicate/nonfinite JSON, code fences and extras&lt;br&gt;Validate labels / integer spans / text sizes / status&lt;br&gt;No repair/retry; draft hash must match original context&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="380" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="verify" value="&lt;b&gt;Canonical excerpt verifier&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Fresh materialize before and after quote checks&lt;br&gt;Exact absolute Unicode-character spans within chunk&lt;br&gt;Reject altered text / unknown labels / overlapping spans&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0EBFF;strokeColor=#7861AA;" vertex="1" parent="1">
+          <mxGeometry x="585" y="380" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="excerpts" value="&lt;b&gt;Rebuild output from source slices&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Canonical tenant/doc/version/fingerprint/chunk citation&lt;br&gt;Original chunk checksum + separate quote SHA-256&lt;br&gt;EXTRACTED / PARTIAL / ABSTAIN; never task SUCCEEDED&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="saved" value="&lt;b&gt;Saved ExtractiveAnswer + original context&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Answer hash is provenance, not an access token&lt;br&gt;Source text omitted from repr; explicit JSON contains data&lt;br&gt;Must publish-check again before each later release&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="610" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="publish" value="&lt;b&gt;publish → reconstruct + verify again&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Current canonical source/identity/date/grant checks&lt;br&gt;Require equality with saved result and caveats&lt;br&gt;Rehashed citation/version/state edits cannot bypass&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0EBFF;strokeColor=#7861AA;" vertex="1" parent="1">
+          <mxGeometry x="585" y="610" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="release" value="&lt;b&gt;Authorized structured source excerpts&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Revoked during generation/validation =&gt; no release&lt;br&gt;No selected sources =&gt; no prepared model message&lt;br&gt;Already handed-off bytes cannot be recalled&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="610" width="430" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="limits" value="&lt;b&gt;INPUT / OUTPUT LIMITS&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;32,768 prepared/raw-response chars by default&lt;br&gt;Max 8 quotes / 8,192 total quote chars by default&lt;br&gt;Whole source spans preserved; never silently truncate&lt;br&gt;No model-token/USD reservation or new billing ledger&lt;br&gt;Caller owns real provider routing/usage/deadlines&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#FFF2DF;strokeColor=#B78030;" vertex="1" parent="1">
+          <mxGeometry x="40" y="850" width="430" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" value="&lt;b&gt;ARCHITECTURE AND LOCAL ORDERING&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Domain imports core/validation/standard library only&lt;br&gt;No store lock or network operation in quote verifier&lt;br&gt;Store reads/checks provide process-local ordering&lt;br&gt;Fresh authenticated identity remains caller-owned&lt;br&gt;Fake-only composition; no production answer service&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#EAF2FF;strokeColor=#4169A1;" vertex="1" parent="1">
+          <mxGeometry x="585" y="850" width="430" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="future" value="&lt;b&gt;OPEN / Phase 2 and wider acceptance&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Semantic relevance / grounding / conflicting sources&lt;br&gt;BNPL numbers / financial derivations / source truth&lt;br&gt;Live Ollama / learned models / held-out quality&lt;br&gt;Production routing / budget / auth / storage / API&lt;br&gt;Phase 2 regression and acceptance review still needed&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0F3F7;strokeColor=#6B7C91;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="850" width="430" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="input" target="prepare">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="prepare" target="fake">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="fake" target="parse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="parse" target="verify">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="verify" target="excerpts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="excerpts" target="saved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="saved" target="publish">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="publish" target="release">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tests" value="&lt;b&gt;OFFLINE EVIDENCE / 1149 tests pass; Ruff lint/format and strict mypy pass&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;+55 cases: exact Unicode/nonzero spans, source/context pins, strict JSON/prose/citation rejection, overlap, limits and partial/empty outcomes.&lt;br&gt;Rehashed saved citations/caveats, changed current bindings, post-generation/in-verification ACL revocation, safe errors and fake CLI; no semantic proof.&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#FFF2DF;strokeColor=#B78030;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1090" width="1520" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="IMPLEMENTED PROTOTYPE / 17 Dec 2026 | Local P2-06: source-fidelity/publication subset | Pages 07–14 remain historical snapshots" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#24354B;" vertex="1" parent="1">
           <mxGeometry x="40" y="1222" width="1520" height="26" as="geometry" />
         </mxCell>
       </root>

@@ -143,5 +143,8 @@ P2-03 implements [embeddings/hybrid retrieval](hybrid-retrieval.md) separately.
 P2-04 adds [local reranking and bounded context](context.md) with point-of-use checks.
 P2-05 adds [synthetic dev evaluation](retrieval-evaluation.md).
 Next steps remain representative/held-out evaluation, learned reranking if needed,
-production context assembly/publication and abstention/grounding verification,
+production context assembly/publication and semantic abstention/grounding verification,
 durable storage and API/worker integration. Live Ollama acceptance is still deferred.
+
+P2-06 adds [quote-only answer verification/publication](answers.md) using these
+citations. Matching exact excerpts is distinct from verifying semantic claims.

@@ -5,14 +5,14 @@ Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemen
 and tested offline. Live provider acceptance and durable runtime work remain open.
 Phase 2 has P2-01 ingestion, P2-02 authorized lexical retrieval/citations
 P2-03 embeddings/hybrid retrieval, P2-04 local reranking/bounded context
-and P2-05 synthetic retrieval evaluation,
+P2-05 synthetic retrieval evaluation and P2-06 exact source-excerpt publication checks,
 using a local task breakdown documented below.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
-| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–05 authorized retrieval/context + synthetic ground truth/runner offline; live, held-out quality and durable integration pending |
+| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–06 retrieval/context, synthetic evaluation and exact excerpt publication checks; semantic/live/held-out/durable gates open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
@@ -169,6 +169,23 @@ See [evaluation scope and observed smoke](retrieval-evaluation.md).
 
 This is not the 120-task benchmark, a blind held-out set, a live-model quality gate,
 semantic grounding/conflict verification, BNPL verification or the full evaluation
-framework. Live Ollama remains deferred. Next: define the remaining Phase 2
-source/answer-verification boundary and integration gates before declaring Phase 2
-accepted; keep learned reranker/live evaluation and production auth/storage work open.
+framework. Live Ollama remains deferred. P2-06 below implements a deliberately
+extractive source/answer boundary. Semantic/live-model and production auth/storage
+integration gates remain open before broader Phase 2 acceptance.
+
+## P2-06 boundary and next step
+
+AnswerDraft permits exact labeled source quotes or abstention, with a context pin.
+ExtractiveAnswerVerifier prepares fresh user data, rejects malformed output, verifies
+absolute spans against canonical chunks and rebuilds citations/quote checksums.
+It preserves partial-context caveats and rechecks authorization after generation and
+before returning. Saved results must pass publish again; recomputing a hash does not
+bless changed citations or stale permissions. The explicit app smoke uses one fake
+provider call. See [exact excerpts and publication boundary](answers.md).
+
+This verifies source fidelity only. It does not verify arbitrary prose, relevance,
+source truth, numeric derivations or semantic conflicts, and does not assign task
+SUCCEEDED. No production generation/routing service, API/worker integration or new
+billing/budget ledger is added. Live Ollama remains deferred. Next: review Phase 2
+regressions and freeze its offline acceptance evidence, explicitly retaining live,
+semantic/held-out quality and production identity/storage gates before broader acceptance.

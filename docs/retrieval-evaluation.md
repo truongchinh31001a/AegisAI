@@ -170,3 +170,6 @@ The larger 120-task/80–40 dataset, genuinely separated held-out evaluation, li
 embedding/learned-reranker acceptance, semantic grounding/conflict detection, BNPL
 numerical verification, B0–B3/ablations, financial budgets, production authorization
 and API/worker integration remain open. See [test-plan evidence](test-plan.md#p2-05--retrieval-ground-truth-và-deterministic-evaluation-offline).
+
+P2-06 adds [exact source-excerpt checks](answers.md) separately. This does not change
+the frozen retrieval dataset/metrics or close semantic answer-verification gates.
