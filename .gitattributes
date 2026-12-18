@@ -3,3 +3,4 @@ fixtures/rag/*.md text eol=lf
 evals/**/*.json text eol=lf
 # Versioned synthetic BNPL fixtures are pinned by raw-byte SHA-256.
 fixtures/bnpl/*.json text eol=lf
+infra/sandbox/*.json text eol=lf

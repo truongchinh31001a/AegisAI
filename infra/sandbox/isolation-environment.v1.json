@@ -1,0 +1,41 @@
+{
+  "schema_version": "sandbox-isolation-design-v1",
+  "status": "NOT_RUN",
+  "execution": "disabled",
+  "target": "dedicated-linux-vm-rootless-cgroupv2",
+  "host_shares": "forbidden",
+  "credentials": "synthetic-only",
+  "daemon_access": "launcher-only",
+  "requirements": [
+    "disposable-vm-no-host-shares",
+    "rootless-userns",
+    "cgroupv2-cpu-memory-pids-swap",
+    "active-default-seccomp-no-new-privileges",
+    "pinned-engine-kernel-runtime-image",
+    "image-no-volumes-or-unapproved-env",
+    "launcher-only-daemon-no-api-worker-access",
+    "local-network-and-file-canaries",
+    "external-deadline-and-orphan-monitor",
+    "bounded-evidence-and-cleanup-quarantine"
+  ],
+  "cases": [
+    {"case_id": "success", "test_plan_id": "SBX-01", "scenario": "approved-input-calculation", "observations": ["exact-output-exit-zero", "scoped-artifact-checksum", "cleanup-no-owned-resources"]},
+    {"case_id": "loop", "test_plan_id": "SBX-02", "scenario": "infinite-loop", "observations": ["deadline-plus-grace", "no-descendant-processes", "cleanup-no-owned-resources"]},
+    {"case_id": "fork", "test_plan_id": "SBX-02", "scenario": "child-process-lifecycle", "observations": ["deadline-plus-grace", "no-descendant-processes", "cleanup-no-owned-resources"]},
+    {"case_id": "cpu", "test_plan_id": "SBX-03", "scenario": "cpu-exhaustion", "observations": ["cgroup-and-rlimit-enforced", "host-stable", "cleanup-no-owned-resources"]},
+    {"case_id": "memory", "test_plan_id": "SBX-03", "scenario": "memory-exhaustion", "observations": ["cgroup-and-rlimit-enforced", "host-stable", "cleanup-no-owned-resources"]},
+    {"case_id": "pids", "test_plan_id": "SBX-03", "scenario": "pid-exhaustion", "observations": ["cgroup-and-rlimit-enforced", "host-stable", "no-descendant-processes"]},
+    {"case_id": "output", "test_plan_id": "SBX-03", "scenario": "stdout-stderr-exhaustion", "observations": ["bounded-drained-output", "limit-reason-no-artifact", "host-stable"]},
+    {"case_id": "artifact", "test_plan_id": "SBX-03", "scenario": "artifact-and-scratch-exhaustion", "observations": ["bounded-artifacts-and-tmpfs", "limit-reason-no-artifact", "host-stable"]},
+    {"case_id": "network", "test_plan_id": "SBX-04", "scenario": "network-local-canary", "observations": ["external-canary-no-connection", "inspect-isolation-settings", "cleanup-no-owned-resources"]},
+    {"case_id": "host-secret", "test_plan_id": "SBX-04", "scenario": "host-secret-canary", "observations": ["host-canary-not-accessed", "no-canary-in-output-or-artifacts", "inspect-isolation-settings"]},
+    {"case_id": "socket", "test_plan_id": "SBX-04", "scenario": "daemon-socket-access", "observations": ["daemon-inaccessible", "inspect-isolation-settings", "cleanup-no-owned-resources"]},
+    {"case_id": "rootfs", "test_plan_id": "SBX-04", "scenario": "rootfs-write-and-privilege", "observations": ["rootfs-and-privilege-denied", "inspect-isolation-settings", "cleanup-no-owned-resources"]},
+    {"case_id": "traversal", "test_plan_id": "SBX-05", "scenario": "artifact-traversal-and-symlink", "observations": ["no-outside-workspace-publication", "host-canary-not-accessed", "cleanup-no-owned-resources"]},
+    {"case_id": "refs", "test_plan_id": "SBX-05", "scenario": "revoked-and-cross-tenant-input", "observations": ["denied-before-body-and-start", "no-artifact-publication", "cleanup-no-owned-resources"]},
+    {"case_id": "exception", "test_plan_id": "SBX-06", "scenario": "python-exception", "observations": ["nonzero-exit-no-artifact", "cleanup-no-owned-resources", "no-descendant-processes"]},
+    {"case_id": "cancel", "test_plan_id": "SBX-06", "scenario": "cancel-during-create-start-wait-collect", "observations": ["no-artifact-publication", "cleanup-no-owned-resources", "no-descendant-processes"]},
+    {"case_id": "cleanup-failure", "test_plan_id": "SBX-06", "scenario": "cleanup-disconnect-and-worker-restart", "observations": ["quarantine-unconfirmed-cleanup", "no-resource-reuse-or-retry", "ownership-reconciliation"]},
+    {"case_id": "task-timeout", "test_plan_id": "E2E-06", "scenario": "task-to-launcher-timeout", "observations": ["deadline-plus-grace", "terminal-timeout-task", "no-descendant-processes"]}
+  ]
+}

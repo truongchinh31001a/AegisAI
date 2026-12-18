@@ -108,6 +108,9 @@ flowchart TD
     Sandbox --> SandboxPolicy[Injected task / tenant / snapshot grants and revision fence]
     Sandbox --> SandboxFixtures[Trusted finite script: no code execution]
     Sandbox -->|in integration tests: current-principal refs| Resolve
+    DesignCLI[apps.sandbox_design: disabled profile and NOT_RUN inventory] --> LaunchDesign[Validated versioned design bundle]
+    LaunchComposition[Explicit offline test composition] --> Planner[aegis.sandbox: pure launch planner]
+    Planner --> Preview[apps.adapters.sandbox_docker: JSON preview only]
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
     Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
@@ -148,8 +151,9 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/bnpl_smoke.py` | Explicit synthetic business composition | Packaged pinned fixture, Q3/S1 oracle and current tenant/snapshot grants; no network/database |
 | `aegis/mcp/data_refs.py`, gateway resolver | Validated local result delivery | P3-04 bounded immutable ref registry, use-time authorization and checksum/schema checks; no remote URLs |
 | `apps/data_ref_smoke.py` | Explicit large synthetic result composition | 400 rows through a local ref, authorized materialization and revoked-read denial; no model/network |
-| `aegis/core/sandbox.py`, `aegis/sandbox` | Sandbox ports and bounded offline orchestration | P4-01 scripted fake, current ref access and quota decisions; actual execution/isolation planned |
+| `aegis/core/sandbox.py`, `aegis/core/sandbox_launcher.py`, `aegis/sandbox` | Sandbox ports and bounded offline orchestration | P4-01 fake; P4-02 metadata-only planner/profile; actual execution/isolation planned |
 | `apps/sandbox_smoke.py` | Explicit fake sandbox composition | Inert code, fixture result, in-memory text artifacts; no host/container runtime |
+| `apps/sandbox_design.py`, `apps/adapters/sandbox_docker.py` | P4-02 design bundle and Docker preview | Disabled, no client/daemon/start path; image unset, mock image metadata only |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
@@ -157,7 +161,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Versioned evaluation inputs | 16-case synthetic dev dataset + config/vector pins; no held-out/live benchmark |
 | `fixtures` | Nonsecret test inputs | Prompt golden, synthetic policy v1/v2 and reviewed chunk bundle; retrieval oracles now in evals |
-| `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
+| `infra/sandbox` | P4-02 profile and isolation-environment declarations | Versioned design JSON, 18 NOT_RUN scenarios; no Dockerfile/Compose/runtime |
+| Other `infra`, `migrations`, `mcp_servers` | Future infrastructure, schema and tool adapters | Empty placeholders |
 
 ## Dependency rules
 

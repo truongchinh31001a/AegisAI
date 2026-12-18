@@ -1,5 +1,8 @@
 # Sandbox foundation P4-01
 
+P4-02 separately adds a [launcher/profile and isolation-environment design](sandbox-launcher.md).
+It has no runtime transport; this fake's execution behavior is unchanged.
+
 P4-01 implements **contracts and a bounded scripted fake**, not Python execution.
 `ExecutionSpec.code` is opaque UTF-8 text: it is never parsed, compiled, evaluated,
 executed, sent to a subprocess or written to disk. Results come only from trusted

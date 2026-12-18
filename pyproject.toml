@@ -36,12 +36,14 @@ dev = [
 packages = ["aegis", "apps"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"infra/sandbox/profile.v1.json" = "apps/data/sandbox/profile.v1.json"
+"infra/sandbox/isolation-environment.v1.json" = "apps/data/sandbox/isolation-environment.v1.json"
 "fixtures/bnpl/synthetic_v1.json" = "aegis/mcp/data/bnpl_synthetic_v1.json"
 "evals/datasets/retrieval_smoke_v1.json" = "aegis/evaluation/data/datasets/retrieval_smoke_v1.json"
 "evals/configs/retrieval_smoke_v1.json" = "aegis/evaluation/data/configs/retrieval_smoke_v1.json"
 
 [tool.hatch.build.targets.sdist]
-include = ["/aegis", "/apps", "/tests", "/fixtures", "/evals", "/docs", "/README.md", "/.python-version"]
+include = ["/aegis", "/apps", "/tests", "/fixtures", "/evals", "/docs", "/infra", "/README.md", "/.python-version"]
 exclude = ["/evals/runs"]
 
 [tool.ruff]

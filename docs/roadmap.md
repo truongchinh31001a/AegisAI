@@ -13,6 +13,7 @@ P3-03 adds synthetic versioned BNPL manifests and bounded read-only business too
 P3-04 adds opt-in local result refs with current authorization at resolution.
 P3-05 reviews failures/regressions and records the offline acceptance matrix.
 P4-01 starts Phase 4 with shared sandbox contracts and a bounded scripted fake.
+P4-02 adds a design-only launcher/profile and versioned isolation test environment.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -20,7 +21,7 @@ P4-01 starts Phase 4 with shared sandbox contracts and a bounded scripted fake.
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01 fake foundation only; real runtime/isolation/security gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01 fake + P4-02 disabled launcher/profile design; real runtime/isolation/security gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -309,6 +310,27 @@ open: no real launcher, cgroups, hard OS deadline/process cleanup, network/files
 secret isolation or artifact publication/download service. Full production security,
 live BNPL/auth/read-only credentials and live Ollama gates are unchanged.
 
-Proposed next task: define a separate real sandbox launcher/profile and its isolation
-test environment before implementing or running code in that runtime. This proposal
-does not authorize host execution or claim acceptance of the remaining Phase 4 scope.
+The proposed launcher/profile design is implemented as P4-02 below.
+
+## P4-02 launcher/profile and isolation environment design
+
+Core profile/plan contracts and a pure authorized metadata planner are implemented.
+Docker API field translation lives in `apps.adapters` and accepts mock image metadata
+only. The versioned image remains unset; no client/start path, runner or image exists.
+The environment bundle defines a disposable Linux VM/rootless/cgroup v2 target,
+required effective controls and 18 NOT_RUN scenarios. Execution is disabled, with
+zero runtime isolation cases executed. See [design and lifecycle](sandbox-launcher.md)
+and [ADR 0002](adr/0002-sandbox-launcher.md).
+
+The proposed lifecycle bounds execution to 30 seconds plus 2 seconds kill grace and
+5 seconds cleanup, within the remaining outer task budget. Runtime supervision,
+authorization/materialization, safe artifact collection, cleanup quarantine and
+ownership reconciliation still need implementation and actual runtime evidence.
+
+Local evidence: 114 new offline design cases, 1,882 full-suite tests; lint/format/
+strict mypy pass. Configuration tests do not accept FR-05/S05/G3, SBX runtime X or
+E2E-06/AT-06. Host/container code execution was not performed. Live BNPL/auth/
+SELECT-only credentials and live Ollama gates remain open.
+
+Proposed next isolated task: design/implement a restricted runtime transport and
+supervisor behind mock lifecycle tests before connecting a daemon or running code.

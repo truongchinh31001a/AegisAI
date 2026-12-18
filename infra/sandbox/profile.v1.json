@@ -1,0 +1,34 @@
+{
+  "schema_version": "sandbox-docker-design-v1",
+  "engine_api_version": "1.47",
+  "platform": "linux/amd64",
+  "execution": "disabled",
+  "image_ref": null,
+  "profile": {
+    "profile_id": "aegis-python-isolation",
+    "version": "v1",
+    "isolation": "linux-private-no-network",
+    "uid": 10001,
+    "gid": 10001,
+    "cpu_millis": 500,
+    "workspace_bytes": 8388608,
+    "tmp_bytes": 8388608,
+    "shm_bytes": 1048576,
+    "nofile": 64,
+    "kill_grace_seconds": 2.0,
+    "cleanup_timeout_seconds": 5.0,
+    "max_limits": {
+      "timeout_seconds": 30.0,
+      "cpu_seconds": 10.0,
+      "memory_bytes": 268435456,
+      "max_processes": 4,
+      "max_code_bytes": 16384,
+      "max_input_bytes": 1048576,
+      "max_stdout_bytes": 16384,
+      "max_stderr_bytes": 16384,
+      "max_artifacts": 4,
+      "max_artifact_bytes": 262144,
+      "max_total_artifact_bytes": 1048576
+    }
+  }
+}

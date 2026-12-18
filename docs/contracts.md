@@ -218,3 +218,10 @@ checksummed fake payloads are not runtime isolation or future access capabilitie
 `aegis.sandbox` owns only bounded scripted behavior and a local grant policy;
 the application supplies identity, policy, script and resolver. Cancellation
 propagates after releasing local capacity; no retries or real code execution.
+
+P4-02 adds [design-only launcher intent](sandbox-launcher.md) in
+`aegis.core.sandbox_launcher`: SandboxLaunchProfile/Scope/Plan and the synchronous
+SandboxLaunchPlanner port. Plans bind profile/resource/request metadata without
+retaining code or resolving inputs. They are permanently execution-disabled and
+cannot grant current access or start a runtime. Docker translation and NOT_RUN
+environment declarations remain in `apps`/`infra`; no runtime dependency enters core.

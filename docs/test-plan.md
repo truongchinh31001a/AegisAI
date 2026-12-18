@@ -607,6 +607,43 @@ Production authentication/policy/audit, task-budget/resume và artifact-download
 authorization chưa triển khai. Live BNPL/auth/SELECT-only credentials và live Ollama
 gate vẫn mở. Không có benchmark/coverage/remote CI claim.
 
+### P4-02 — Launcher/profile và thiết kế môi trường isolation
+
+Baseline `3e69e2e`: 1768 tests. Thêm **114** contract/unit/bundle cases offline;
+full suite **1882 tests passed**, Ruff lint/format và strict mypy pass local.
+Xem [launcher/profile/lifecycle](sandbox-launcher.md) và [ADR 0002](adr/0002-sandbox-launcher.md).
+
+| Evidence | File | Phạm vi |
+| --- | --- | --- |
+| Profile/plan contracts | `tests/contracts/test_sandbox_launcher_contracts.py` | Version/resource bounds; invalid/non-root/profile flags; disabled plans; pinned image syntax; mock metadata không giả observed evidence |
+| Pure planner/renderer | `tests/unit/test_sandbox_planning.py` | Current task policy; ref metadata scope; no body access; strict caps/no CPU rounding up; exact Docker hardening fields; image env/volume/profile mismatch; fresh previews; no transport/execution APIs |
+| Versioned environment/CLI | `tests/integration/test_sandbox_design_bundle.py` | Profile defaults; mandatory VM requirements; đủ 18 scenario designs SBX-01–06/E2E-06; malformed JSON/config rejected; cannot label PASS; report zero executed isolation cases |
+
+```powershell
+uv run python -m apps.sandbox_design
+uv run pytest -q tests/contracts/test_sandbox_launcher_contracts.py tests/unit/test_sandbox_planning.py tests/integration/test_sandbox_design_bundle.py
+```
+
+`infra/sandbox/profile.v1.json` để image null và execution disabled.
+`infra/sandbox/isolation-environment.v1.json` là danh mục thiết kế, không phải probe
+hay báo cáo thực nghiệm. Gate quan sát thực tế: rootless/userns/cgroup delegation,
+seccomp/no-new-privileges, effective namespace/network/rootfs/mount/env, CPU aggregate,
+memory/swap/PID/output/artifact enforcement, deadline + 2s grace, cleanup 5s và no orphan.
+Case negative gồm canary synthetic, traversal/symlink, revoked input, cancel/ambiguous
+create/cleanup/restart. Cần observer ngoài container và evidence pin đầy đủ.
+
+**NOT RUN**: image build/pull, daemon inspection/connect, actual Python launcher,
+host/container execution, mọi runtime SBX X và E2E-06/AT-06. Không có Dockerfile,
+Compose launcher hoặc executable isolation suite. FR-05/S05/G3 **NOT ACCEPTED**;
+live BNPL/auth/read-only credentials và Ollama gate không thay đổi.
+
+Kiểm tra package: `uv build` pass; wheel chứa modules và hai JSON bundle, bytes
+khớp source; source distribution chứa infra/docs/tests. Wheel-only design CLI chạy
+ngoài checkout với dependencies đã cài, vẫn báo disabled/NOT_IMPLEMENTED/NOT_RUN,
+zero executions. Strict mypy kiểm 81 source files. 23 trang drawio được kiểm XML/
+IDs/edges/bounds, historical pages 07–22 giữ nguyên; chưa chạy visual renderer.
+185 relative Markdown file links tồn tại. Không suy ra remote CI, coverage hay runtime acceptance.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

@@ -214,9 +214,14 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
 - [x] Fake subset: quota/output/artifact checks, timeout/cancel cleanup của slot,
   input refs được resolve lại theo quyền hiện tại và kiểm checksum/provenance.
 - [x] Unit/contract/synthetic integration cho failure, timeout, cancellation và revoke.
+- [x] P4-02: versioned launcher/profile và metadata-only plan; Docker preview không
+  có transport/start path, image chưa cấu hình.
+- [x] Môi trường isolation được thiết kế: disposable VM/rootless/cgroup v2, 18 scenario
+  NOT_RUN; grace 2 giây, cleanup 5 giây; contract/config/bundle tests offline.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
+Xem [P4-02 launcher và môi trường test](sandbox-launcher.md); chưa chạy isolation probes.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.
