@@ -210,3 +210,11 @@ caps. Descriptor hashes change, so old refs are not reinterpreted under new pins
 This is [structural consistency](phase-three-acceptance.md), not authentication or
 general financial/query-truth verification. Fixture/schema version labels and data
 hashes remain unchanged.
+
+P4-01 adds [sandbox envelopes and ports](sandbox.md) in `aegis.core.sandbox`:
+ExecutionSpec/Limits/Result/Artifact, SandboxPolicy/Authorization and SandboxExecutor.
+Approved inputs use the existing core MCPDataRef/Resolver port. Declarations and
+checksummed fake payloads are not runtime isolation or future access capabilities.
+`aegis.sandbox` owns only bounded scripted behavior and a local grant policy;
+the application supplies identity, policy, script and resolver. Cancellation
+propagates after releasing local capacity; no retries or real code execution.

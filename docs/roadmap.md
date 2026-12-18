@@ -12,6 +12,7 @@ P3-02 adds an opt-in HTTP transport adapter, verified exclusively through mocks.
 P3-03 adds synthetic versioned BNPL manifests and bounded read-only business tools.
 P3-04 adds opt-in local result refs with current authorization at resolution.
 P3-05 reviews failures/regressions and records the offline acceptance matrix.
+P4-01 starts Phase 4 with shared sandbox contracts and a bounded scripted fake.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -19,7 +20,7 @@ P3-05 reviews failures/regressions and records the offline acceptance matrix.
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01 fake foundation only; real runtime/isolation/security gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -291,5 +292,23 @@ is not accepted. Live BNPL schema/mapping, identity/authentication, actual SELEC
 credentials/views and write-denial tests remain unreviewed/unrun. Live Ollama stays
 deferred. No live access or production authorization is implied by these results.
 
-Proposed next isolated task: Phase 4 sandbox contracts and a bounded fake executor
-with failure/cancellation tests before any real host/container code execution.
+The proposed sandbox fake task is implemented as P4-01 below.
+
+## P4-01 sandbox contracts and bounded fake
+
+Shared ports/envelopes, explicit scoped grants and a finite scripted executor are
+implemented without parsing or executing submitted code. Real async deadlines,
+capacity/output/artifact limits, simulated resource-quota decisions, scoped MCP
+input resolution and revoke/regrant fences have offline tests. Cancellation
+propagates after releasing local capacity; no failure publishes artifacts or retries.
+See [sandbox behavior and SBX mapping](sandbox.md).
+
+Local evidence: 149 new cases, 1,768 full-suite tests; lint/format/strict mypy pass.
+These results accept only the fake foundation. FR-05/S05/G3 and E2E-06/AT-06 remain
+open: no real launcher, cgroups, hard OS deadline/process cleanup, network/filesystem/
+secret isolation or artifact publication/download service. Full production security,
+live BNPL/auth/read-only credentials and live Ollama gates are unchanged.
+
+Proposed next task: define a separate real sandbox launcher/profile and its isolation
+test environment before implementing or running code in that runtime. This proposal
+does not authorize host execution or claim acceptance of the remaining Phase 4 scope.

@@ -65,7 +65,7 @@ or connect to it in this task.
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
 | Advanced RAG | `aegis.rag` | P2-01–06 scoped retrieval/context, synthetic eval and exact excerpt checks; semantic/live/durable gates open |
 | MCP Gateway | `aegis.mcp`, `apps.adapters.mcp_http` | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL, P3-04 local scoped refs; live/durable/workspace gates open |
-| Sandbox Execution | `aegis.sandbox` | Planned |
+| Sandbox Execution | `aegis.sandbox` | P4-01 contracts and bounded scripted fake; real execution/isolation planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
 | Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
@@ -80,6 +80,8 @@ P3-02 adds mock HTTP translation behind the same MCPClient port.
 P3-03 adds synthetic manifest/summary/flagged-list behavior behind that port.
 P3-04 adds opt-in reference delivery and current-permission resolution.
 P3-05 hardens projected output validation and failure/accounting boundaries.
+P4-01 adds sandbox contracts, scoped input resolution and bounded fake outcomes;
+no submitted code runs on the host or in a container.
 Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -92,7 +94,8 @@ The harness smoke loop composes these foundations through core ports; see
 [harness scope and usage](docs/harness.md). RAG has offline ingestion and authorized hybrid retrieval;
 see [ingestion](docs/rag.md), [hybrid retrieval](docs/hybrid-retrieval.md) and
 [local reranking/context](docs/context.md) and [MCP contracts/gateway](docs/mcp.md).
-The other three modules and worker contain
+See [sandbox contracts, fake usage and open isolation gates](docs/sandbox.md).
+The other two modules and worker contain
 package markers only. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
@@ -101,8 +104,18 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P3-05, the local suite has **1619 passing tests**; live
+retry response/usage validation. With P4-01, the local suite has **1768 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
+
+## Run the offline sandbox fake smoke
+
+```powershell
+uv run python -m apps.sandbox_smoke
+```
+
+This consumes a trusted scripted result with checked text-artifact metadata. Submitted
+Python is inert text; no host/container execution or isolation acceptance is implied.
+See [limits, cancellation and test mapping](docs/sandbox.md).
 
 ## Run the offline data-ref smoke
 

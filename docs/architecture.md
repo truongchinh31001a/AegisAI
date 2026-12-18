@@ -103,7 +103,11 @@ flowchart TD
     MCP -->|opt-in after validation| RefStore[Bounded in-memory result registry: bytes and scoped descriptor]
     Consumer[Explicit current-principal data consumer] --> Resolve[Gateway resolve_data: current scopes / grants / pin]
     Resolve -->|authorized read and checksum/schema validation| RefStore
-    Harness -.-> Sandbox[aegis.sandbox: planned]
+    Harness -. future runtime wiring .-> Sandbox[aegis.sandbox: bounded scripted fake]
+    SandboxCLI[apps.sandbox_smoke: explicit offline composition] --> Sandbox
+    Sandbox --> SandboxPolicy[Injected task / tenant / snapshot grants and revision fence]
+    Sandbox --> SandboxFixtures[Trusted finite script: no code execution]
+    Sandbox -->|in integration tests: current-principal refs| Resolve
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
     Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
@@ -144,7 +148,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/bnpl_smoke.py` | Explicit synthetic business composition | Packaged pinned fixture, Q3/S1 oracle and current tenant/snapshot grants; no network/database |
 | `aegis/mcp/data_refs.py`, gateway resolver | Validated local result delivery | P3-04 bounded immutable ref registry, use-time authorization and checksum/schema checks; no remote URLs |
 | `apps/data_ref_smoke.py` | Explicit large synthetic result composition | 400 rows through a local ref, authorized materialization and revoked-read denial; no model/network |
-| `aegis/sandbox` | Isolated execution boundary | Planned |
+| `aegis/core/sandbox.py`, `aegis/sandbox` | Sandbox ports and bounded offline orchestration | P4-01 scripted fake, current ref access and quota decisions; actual execution/isolation planned |
+| `apps/sandbox_smoke.py` | Explicit fake sandbox composition | Inert code, fixture result, in-memory text artifacts; no host/container runtime |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |

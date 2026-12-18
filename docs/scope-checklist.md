@@ -210,6 +210,14 @@ và không thay thế independent DB/auth integration evidence.
 
 Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
 
+- [x] P4-01: shared contracts và bounded scripted fake; code chỉ là dữ liệu inert.
+- [x] Fake subset: quota/output/artifact checks, timeout/cancel cleanup của slot,
+  input refs được resolve lại theo quyền hiện tại và kiểm checksum/provenance.
+- [x] Unit/contract/synthetic integration cho failure, timeout, cancellation và revoke.
+
+Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
+nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
+
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.
 - [ ] Network mặc định tắt; không mount host/secrets/DB credentials/Docker socket.

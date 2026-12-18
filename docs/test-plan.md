@@ -581,6 +581,32 @@ credentials/write-denial: **NOT RUN/NOT ACCEPTED**. Full M04/G2 còn mở; no ge
 wire conformance, general numerical/semantic verifier, durable store/audit or task
 budget acceptance implied. Xem [Phase 3 offline acceptance matrix](phase-three-acceptance.md).
 
+### P4-01 — Sandbox contracts và bounded fake executor
+
+Baseline: commit `77428c4`, 1619 tests. P4-01 thêm **149** cases offline;
+full suite **1768 tests passed**, Ruff lint/format và strict mypy pass local.
+Không chạy code được submit trên host/container. Xem [thiết kế và giới hạn](sandbox.md).
+
+| Test plan | Evidence mới | Giới hạn |
+| --- | --- | --- |
+| SBX-01 / contracts | `tests/contracts/test_sandbox_contracts.py` | Spec/limits/outcome invariants, scoped UTF-8 artifacts, byte/hash/provenance; output là script, không phải Python calculation |
+| SBX-02/03 / fake U | `tests/unit/test_sandbox.py` | Deadline gồm resolver/delay; code/input/output/artifact/concurrency/script caps; CPU/RAM/PID chỉ simulated |
+| SBX-05 / fake U | Same unit/contract files | Portable relative names/case collisions; tenant/snapshot/policy, checksum, denied-before-read, reauthorization/revoke-regrant |
+| SBX-06 / fake U | Same unit file | Scripted exception/internal failure, timeout, cancel trong resolve/delay/final resolve; nhả slot, không artifact/retry/replay |
+| SBX-01/05/06 / synthetic I | `tests/integration/test_sandbox_smoke.py` | Core port với P3 synthetic gateway: resolve trước dispatch/trước return; revoke trước/during => denied, không đọc thêm body trái quyền; explicit offline CLI |
+
+```powershell
+uv run pytest -q tests/contracts/test_sandbox_contracts.py tests/unit/test_sandbox.py tests/integration/test_sandbox_smoke.py
+```
+
+`SBX-02/03/04/05/06` runtime X và `E2E-06/AT-06`: **NOT RUN**. Không có real
+launcher/process/container, cgroups, kill grace/orphan checks, network/rootfs/
+secrets/caps/seccomp/mount/symlink probes hay actual retention. Fake cleanup chỉ là
+in-memory lease; không chứng minh runtime isolation. Full FR-05/S05/G3 **NOT ACCEPTED**.
+Production authentication/policy/audit, task-budget/resume và artifact-download
+authorization chưa triển khai. Live BNPL/auth/SELECT-only credentials và live Ollama
+gate vẫn mở. Không có benchmark/coverage/remote CI claim.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có
