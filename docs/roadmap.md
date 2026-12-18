@@ -14,6 +14,7 @@ P3-04 adds opt-in local result refs with current authorization at resolution.
 P3-05 reviews failures/regressions and records the offline acceptance matrix.
 P4-01 starts Phase 4 with shared sandbox contracts and a bounded scripted fake.
 P4-02 adds a design-only launcher/profile and versioned isolation test environment.
+P4-03 adds restricted mock RPC transport and a bounded lifecycle supervisor.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -21,7 +22,7 @@ P4-02 adds a design-only launcher/profile and versioned isolation test environme
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01 fake + P4-02 disabled launcher/profile design; real runtime/isolation/security gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01 fake + P4-02 design + P4-03 mock transport/supervisor; real runtime/isolation/security gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -332,5 +333,25 @@ strict mypy pass. Configuration tests do not accept FR-05/S05/G3, SBX runtime X 
 E2E-06/AT-06. Host/container code execution was not performed. Live BNPL/auth/
 SELECT-only credentials and live Ollama gates remain open.
 
-Proposed next isolated task: design/implement a restricted runtime transport and
-supervisor behind mock lifecycle tests before connecting a daemon or running code.
+The proposed mock lifecycle task is implemented as P4-03 below.
+
+## P4-03 restricted transport and bounded supervisor
+
+Core lifecycle contracts, a policy-aware supervisor and an explicit HTTP mock
+launcher client/server are implemented. The transport accepts no live endpoint,
+default real transport or arbitrary Docker options. Input/code is inert stage data.
+Creation/start is single-attempt; all execution stages share one deadline. Repeated
+cancellation awaits bounded owned cleanup. Late-create barriers, no-descendant
+confirmation, quarantine and no-replay/capacity bounds have mock regression tests.
+Current MCP refs are resolved/verified before use and after cleanup/publication checks.
+See [semantics and limitations](sandbox-runtime.md) and [ADR 0003](adr/0003-sandbox-runtime-mock.md).
+
+Local evidence: 147 new cases; 2,029 full-suite tests; lint/format/strict mypy pass.
+These are mocked lifecycle assertions, not actual cgroups, process signals, container
+removal or isolation measurements. The 18 isolation scenarios stay NOT_RUN. No real
+daemon transport/server, image/runner, safe filesystem artifact extraction, durable
+ownership/reconciliation or production API/worker budget integration is accepted.
+FR-05/S05/G3, E2E-06/AT-06 and live BNPL/auth/read-only/Ollama gates remain open.
+
+Proposed next isolated task: review failure/recovery coverage and the restricted
+launcher wire/runner protocol before separately implementing a real runtime bridge.

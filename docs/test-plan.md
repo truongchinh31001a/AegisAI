@@ -644,6 +644,36 @@ zero executions. Strict mypy kiểm 81 source files. 23 trang drawio được ki
 IDs/edges/bounds, historical pages 07–22 giữ nguyên; chưa chạy visual renderer.
 185 relative Markdown file links tồn tại. Không suy ra remote CI, coverage hay runtime acceptance.
 
+### P4-03 — Restricted runtime transport và mock lifecycle supervisor
+
+Baseline `f9131cc`: 1882 tests. Thêm **147** cases offline; full suite **2029 tests
+passed**, Ruff lint/format và strict mypy pass local. Xem [runtime semantics](sandbox-runtime.md)
+và [ADR 0003](adr/0003-sandbox-runtime-mock.md). Không có daemon hay submitted code execution.
+
+| Evidence | File | Phạm vi |
+| --- | --- | --- |
+| Restricted wire/contracts | `tests/contracts/test_sandbox_runtime_transport.py` | Exact version/envelope, malformed/duplicate/oversized output, closed streams, typed HTTP/timeouts, no retry/live transport/env fallback, finite budgets and mock-only receipts |
+| Lifecycle failure/cancel/cleanup | `tests/unit/test_sandbox_supervisor.py` | Create/start mất response, từng phase timeout/cancel trước/sau mutation, shared deadline, bounded shielded cleanup/repeated cancel, TERM/KILL mock escalation, sealed late-create fence, ack-only/orphan/unknown/foreign ownership => quarantine |
+| Quota/publication/regression | Same unit file | Source/task policy revision fences; no failed outputs/artifacts; aggregate output and synthetic resource caps; monotonic sequence/CPU, artifact scope/hash/count/size/unique IDs/paths; no replay/eviction/capacity reuse |
+| Actual synthetic source pipeline | `tests/integration/test_sandbox_runtime_pipeline.py` | P3 gateway refs được resolve 5 lần tại use/release boundaries; revoke trước create/stage/start/cleanup/publication blocks data; cancel từng materialization nhả slot chỉ sau confirmed mock cleanup; explicit CLI reports zero runtime execution |
+
+```powershell
+uv run pytest -q tests/contracts/test_sandbox_runtime_transport.py tests/unit/test_sandbox_supervisor.py tests/integration/test_sandbox_runtime_pipeline.py
+uv run python -m apps.sandbox_runtime_smoke
+```
+
+Mapping: SBX-01/03/05/06 có thêm mocked control-plane/lifecycle evidence; SBX-02 và
+E2E-06 có cooperative async deadlines/cancel/cleanup scenarios, không phải actual
+Python loop/fork/process-tree tests. SBX-04 active controls chỉ là synthetic mock
+receipts. 18 environment scenarios giữ nguyên **NOT_RUN**, zero executed isolation cases.
+FR-05/S05/G3 và E2E-06/AT-06 vẫn **NOT ACCEPTED**.
+
+**NOT RUN/NOT IMPLEMENTED**: real restricted launcher/daemon bridge/authentication,
+image/runner build/pull, effective inspect/cgroup monitoring, host/container execution,
+real signals/orphan/cleanup probes, filesystem extraction/mount/symlink isolation,
+durable ownership/audit/quarantine reconciliation, task cost/call-budget integration.
+Live BNPL/auth/SELECT-only credentials và live Ollama gate không thay đổi.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

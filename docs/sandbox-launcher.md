@@ -1,5 +1,8 @@
 # P4-02 launcher/profile and isolation test design
 
+P4-03 implements the [restricted transport/supervisor subset through mocks](sandbox-runtime.md).
+This page retains the P4-02 design; its real-runtime requirements remain open.
+
 This delivers a **design-only planner, Docker configuration preview and versioned
 test-environment bundle**. It does not deliver a real SandboxExecutor, container
 runner, Docker client, daemon/socket connection, image build/pull or executable
@@ -130,8 +133,9 @@ defines the preview field names, not runtime acceptance.
    reuse capacity based only on an API acknowledgement. Recovery/retention are not
    implemented by this design bundle.
 
-No lifecycle transition above is tested against a transport yet. Current tests
-verify planning/configuration invariants, not create/start/kill/cleanup semantics.
+At P4-02 only planning/configuration invariants were tested. P4-03 now exercises
+create/start/timeout/cancellation/cleanup via a restricted HTTP mock; none of these
+transitions has been verified on a real daemon, process tree or container.
 
 ## Isolation test environment and evidence
 

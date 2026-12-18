@@ -2,6 +2,8 @@
 
 P4-02 separately adds a [launcher/profile and isolation-environment design](sandbox-launcher.md).
 It has no runtime transport; this fake's execution behavior is unchanged.
+P4-03 separately adds a [mock runtime transport and supervisor](sandbox-runtime.md).
+This scripted fake remains unchanged; no real code execution is implemented.
 
 P4-01 implements **contracts and a bounded scripted fake**, not Python execution.
 `ExecutionSpec.code` is opaque UTF-8 text: it is never parsed, compiled, evaluated,

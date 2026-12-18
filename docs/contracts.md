@@ -225,3 +225,10 @@ SandboxLaunchPlanner port. Plans bind profile/resource/request metadata without
 retaining code or resolving inputs. They are permanently execution-disabled and
 cannot grant current access or start a runtime. Docker translation and NOT_RUN
 environment declarations remain in `apps`/`infra`; no runtime dependency enters core.
+
+P4-03 adds [restricted runtime contracts](sandbox-runtime.md) in
+`aegis.core.sandbox_runtime`: transport lifecycle port, scoped lease/handle,
+mock readiness/inspection/input/sample/collection/ownership, task-time budget,
+supervisor config and terminal result. Cleanup requires sealed creation plus absent/
+no-descendant assertions, not an acknowledgement. These are mock-only receipts and
+cannot attest real isolation. The existing design plan and P4-01 result stay unchanged.
