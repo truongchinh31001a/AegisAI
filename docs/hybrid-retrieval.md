@@ -194,3 +194,8 @@ accepted by these tests; P2-04 adds a separate fake-only composition.
 P2-05 now supplies [synthetic retrieval oracles and evaluation](retrieval-evaluation.md)
 for this composition. Its scripted-vector scores are fixture smoke only and do not
 close real embedding/Recall@5 acceptance gates.
+
+P2-07 validates falsey fake usage instead of replacing it with a default and uses the
+validated model for script dimension checks. Cross-module MockTransport regressions
+also cover second-call failure/cancellation and stale bindings after regrant. See
+[offline acceptance](phase-two-acceptance.md); live model gates remain open.

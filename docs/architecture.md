@@ -26,6 +26,8 @@ P2-05 adds synthetic retrieval ground truth and a bounded evaluation runner thro
 injected system ports; [evaluation architecture](retrieval-evaluation.md) distinguishes
 fixture smoke from live/held-out quality evidence. P2-06 adds [exact-source excerpt
 verification/publication checks](answers.md), separate from semantic answer verification.
+P2-07 reviews the failure boundaries and [offline acceptance matrix](phase-two-acceptance.md);
+it adds no runtime service or production wiring.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -114,7 +116,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
-| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; full task evaluation remains planned |
+| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Versioned evaluation inputs | 16-case synthetic dev dataset + config/vector pins; no held-out/live benchmark |
@@ -218,3 +220,7 @@ Page **15 Exact excerpts P2-06** shows quote-only model data, canonical span/cit
 checks, partial/abstain outcomes and current-access rechecks at saved-result release.
 Pages 07–14 remain historical snapshots. EXTRACTED proves an exact source excerpt,
 not semantic grounding, source truth or a successful financial task.
+
+Page **16 Phase 2 review P2-07** summarizes reviewed offline boundaries, corrected
+failure cases, actual local evidence and open gates. Pages 07–15 remain historical
+snapshots. Review PASS OFFLINE does not imply G2/full Phase 2 acceptance.

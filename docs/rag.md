@@ -127,3 +127,8 @@ P2-03 adds [embeddings/hybrid retrieval](hybrid-retrieval.md). P2-04 adds
 [local reranking/bounded context](context.md). P2-05 adds [synthetic evaluation fixtures/runner](retrieval-evaluation.md). Real/held-out
 quality acceptance, learned-reranker acceptance and production context integration remain next. No source
 task IDs beyond Phase 1 are implied by this local breakdown.
+
+P2-07 regression review makes None the only absent-config fallback. Invalid falsey
+Python values such as False/0/empty string/list fail the config contract before
+parsing/publication. Valid input and fixture fingerprints are unchanged. See the
+[review findings and acceptance boundary](phase-two-acceptance.md).

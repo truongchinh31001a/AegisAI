@@ -148,3 +148,8 @@ durable storage and API/worker integration. Live Ollama acceptance is still defe
 
 P2-06 adds [quote-only answer verification/publication](answers.md) using these
 citations. Matching exact excerpts is distinct from verifying semantic claims.
+
+P2-07 also compares decoded fingerprint/chunk count against stored version headers,
+raising VerificationFailedError for a mismatch before exposing content. Header-based
+candidate caps still apply before decoding. The [offline review](phase-two-acceptance.md)
+retains current authorization/date semantics and does not introduce durable storage.

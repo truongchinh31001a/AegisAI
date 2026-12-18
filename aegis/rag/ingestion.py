@@ -90,7 +90,7 @@ def prepare_document(
 ) -> PreparedDocument:
     """Pure transformation of caller-owned bytes, never a file/URL fetch or corpus read."""
     metadata = validate_contract(DocumentMetadata, metadata)
-    config = validate_contract(IngestionConfig, config or IngestionConfig())
+    config = validate_contract(IngestionConfig, config if config is not None else IngestionConfig())
     if not isinstance(source, bytes) or not source or len(source) > config.max_source_bytes:
         raise InvalidInputError()
     try:
@@ -136,7 +136,9 @@ def validate_prepared(document: PreparedDocument) -> PreparedDocument:
 class DocumentIngestor:
     def __init__(self, publisher: DocumentPublisher, config: IngestionConfig | None = None) -> None:
         self._publisher = publisher
-        self._config = validate_contract(IngestionConfig, config or IngestionConfig())
+        self._config = validate_contract(
+            IngestionConfig, config if config is not None else IngestionConfig()
+        )
 
     def ingest(
         self, metadata: DocumentMetadata, source: bytes, principal: Principal

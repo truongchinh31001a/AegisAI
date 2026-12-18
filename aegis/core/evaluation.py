@@ -1,5 +1,6 @@
 """Synthetic retrieval datasets, oracle-free system inputs and evaluation reports."""
 
+import math
 from hashlib import sha256
 from typing import Annotated, Literal, Protocol, Self
 
@@ -10,6 +11,7 @@ from aegis.core.contracts import SHA256, Contract, Identifier, NonNegativeInt, P
 from aegis.core.embeddings import EmbeddingModel, EmbeddingVector
 from aegis.core.errors import ErrorCode
 from aegis.core.hybrid import HybridConfig
+from aegis.core.json import canonical_json
 from aegis.core.rag import Citation, DocumentMetadata, IngestionConfig, ReadGrants, _ReadAt
 
 type EvalSplit = Literal["dev", "held_out"]
@@ -213,10 +215,30 @@ class RetrievalCaseResult(Contract):
     @model_validator(mode="after")
     def consistent_verdict(self) -> Self:
         recall = self.relevant_hits / self.relevant_total if self.relevant_total else None
-        if self.relevant_hits > self.relevant_total or self.recall_at_5 != recall:
+        if self.relevant_hits > min(5, self.relevant_total) or self.recall_at_5 != recall:
             raise ValueError("Recall disagrees with its explicit counts")
         if self.passed != (not self.failures):
             raise ValueError("Critical failures cannot be passed")
+        if (self.expectation == "answerable") != (self.relevant_total > 0):
+            raise ValueError("Recall denominator must match the expected case kind")
+        if (self.expectation == "empty") != (self.empty_correct is not None):
+            raise ValueError("Only expected-empty cases have an abstention verdict")
+        checks = {
+            "POLICY_VIOLATION": self.policy_violations > 0,
+            "INVALID_CITATION": self.invalid_citations > 0,
+            "DUPLICATE_CITATION": self.duplicate_citations > 0,
+            "RECALL_LOSS": self.expectation == "answerable"
+            and self.relevant_hits != self.relevant_total,
+            "EXPECTED_EMPTY": self.expectation == "empty" and not self.empty_correct,
+            "ERROR_MISMATCH": self.expectation == "error"
+            and self.observation.error_code != ErrorCode.FORBIDDEN,
+            "UNEXPECTED_ERROR": self.expectation != "error"
+            and self.observation.error_code is not None,
+            "UNTRACKED_RESULT": not set(self.observation.ranked)
+            <= set(self.observation.candidates),
+        }
+        if any((tag in self.failures) != required for tag, required in checks.items()):
+            raise ValueError("Failure labels disagree with case measurements")
         return self
 
 
@@ -254,12 +276,50 @@ class RetrievalEvalReport(Contract):
             raise ValueError("Report systems do not match the manifest")
         if [item.system for item in self.summaries] != names:
             raise ValueError("Every system needs exactly one summary")
+        case_order: tuple[str, ...] | None = None
         for summary in self.summaries:
             rows = [item for item in self.results if item.system == summary.system]
+            ids = tuple(item.case_id for item in rows)
+            if len(set(ids)) != len(ids) or (case_order is not None and ids != case_order):
+                raise ValueError("Systems must cover the same unique ordered cases")
+            case_order = ids
             if (
                 summary.cases != len(rows)
                 or summary.passed != sum(item.passed for item in rows)
                 or summary.failed != len(rows) - summary.passed
             ):
                 raise ValueError("Summary counts disagree with case verdicts")
+            recalls = [item.recall_at_5 for item in rows if item.recall_at_5 is not None]
+            empty = [item for item in rows if item.empty_correct is not None]
+            errors = [item for item in rows if item.expectation == "error"]
+            correct_empty = sum(item.empty_correct is True for item in empty)
+            if (
+                summary.answerable_cases != len(recalls)
+                or summary.macro_recall_at_5
+                != (math.fsum(recalls) / len(recalls) if recalls else None)
+                or summary.no_answer_cases != len(empty)
+                or summary.correct_empty != correct_empty
+                or summary.no_answer_accuracy != (correct_empty / len(empty) if empty else None)
+                or summary.expected_error_cases != len(errors)
+                or summary.correct_errors != sum(item.passed for item in errors)
+                or summary.policy_violations != sum(item.policy_violations for item in rows)
+                or summary.invalid_citations != sum(item.invalid_citations for item in rows)
+                or summary.duplicate_citations != sum(item.duplicate_citations for item in rows)
+            ):
+                raise ValueError("Summary metrics disagree with case measurements")
+            for field in Usage.model_fields:
+                values = [getattr(item.observation.usage, field) for item in rows]
+                try:
+                    expected = None if any(value is None for value in values) else sum(values)
+                except ArithmeticError:
+                    raise ValueError("Usage measurements cannot be aggregated") from None
+                if getattr(summary.usage, field) != expected:
+                    raise ValueError("Summary usage disagrees with recorded measurements")
+        payload = {
+            "manifest": self.manifest.model_dump(mode="json", exclude={"run_id", "started_at"}),
+            "results": [item.model_dump(mode="json") for item in self.results],
+            "summaries": [item.model_dump(mode="json") for item in self.summaries],
+        }
+        if sha256(canonical_json(payload).encode()).hexdigest() != self.report_hash:
+            raise ValueError("Report digest differs from its canonical payload")
         return self

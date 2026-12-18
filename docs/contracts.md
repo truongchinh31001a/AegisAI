@@ -175,3 +175,8 @@ zero metric denominators are null and missing usage cannot become zero.
 P2-06 adds [quote-only AnswerDraft, CitedExcerpt, ExtractiveAnswer and context materializer contracts](answers.md).
 They validate exact source fidelity and current publication access, not arbitrary
 claims, source truth or TaskState success. Saved result hashes confer no permission.
+
+P2-07 tightens existing evaluation record invariants: report digest, unique matching
+variant case order, row kind/failure labels, summary metrics and nullable usage are
+checked together. This is [record consistency](phase-two-acceptance.md), not signed
+authenticity or authorization. No contract fields, fixture pins or dependencies changed.

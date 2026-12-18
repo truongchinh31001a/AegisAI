@@ -129,7 +129,11 @@ class InMemoryDocumentStore:
     def _decode(stored: _StoredVersion) -> PreparedDocument:
         try:
             doc = validate_prepared(PreparedDocument.model_validate_json(stored.encoded))
-            if doc.metadata != stored.metadata:
+            if (
+                doc.metadata != stored.metadata
+                or doc.fingerprint != stored.fingerprint
+                or len(doc.chunks) != stored.chunk_count
+            ):
                 raise VerificationFailedError()
             return doc
         except (ValidationError, InvalidInputError):

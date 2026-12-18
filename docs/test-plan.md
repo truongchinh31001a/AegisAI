@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 17/12/2026. Baseline trước P2-06: `977329d`; P1 và P2-01–06 được test offline.
+Ngày: 18/12/2026. Baseline trước P2-07: `1cc2889`; P1 và P2-01–07 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -20,6 +20,7 @@ P2-03 thêm embeddings/hybrid RRF, explicit routing và authorization qua async 
 P2-04 thêm local reranking, canonical context selection/materialization và fake-only model boundary tests.
 P2-05 thêm 16-case synthetic dev ground truth, independent oracle validation và bounded retrieval runner.
 P2-06 thêm quote-only answer contracts, exact span/citation checks và post-generation publication checks.
+P2-07 rà soát regression/failure boundaries và chốt ma trận evidence offline, không đóng live/semantic gates.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -377,6 +378,35 @@ external identity authority và production API/worker publication vẫn chưa ng
 Live Ollama vẫn NOT RUN theo lựa chọn người dùng. Xem [exact excerpt boundary](answers.md).
 
 
+
+### P2-07 — Phase 2 failure review và offline acceptance matrix
+
+Baseline `1cc2889`: **1149 tests**. Review tái hiện 34 new assertions fail trước sửa
+ở config defaults, fake model/usage, memory headers và report consistency; đây là
+combinations của boundary issues, không phải 34 production incidents. Sau đó bổ sung
+case-row invariants và full cross-module chain. Corpus/gold/vector pins giữ nguyên.
+
+| Scope/case | New automated evidence | Assertions |
+| --- | --- | --- |
+| RAG-01/config regression | `tests/unit/rag/test_phase_two_regressions.py` | Invalid False/0/empty string/list không trở thành default; None vẫn chọn default; no publication side effect |
+| Embedding constructor boundary | Same unit file | Invalid falsey usage fail thay vì scripted default; dimension checks dùng model đã validate, valid mapping không AttributeError |
+| RAG read integrity | Same unit file | Corrupt fingerprint/chunk-count headers fail verification before search/resolve/snapshot expose content |
+| EVAL report integrity | `tests/unit/evaluation/test_report_regressions.py` | Digest checked on read; rehash không bless altered metrics/usage/denominators; variant case IDs unique/cùng thứ tự; case kind/safety/top-5 consistency |
+| RAG-02–06 cross-module | `tests/integration/test_phase_two_pipeline.py` | Native Ollama HTTPX MockTransport → hybrid/context → fake quote → publish, actual citation intact; denied canaries không đi vào adapter |
+| Failure/regrant/cancel | Same integration file | Second call timeout/invalid/revoke giữ call count, no partial cache/generation; cancel sau doc embedding; regrant chỉ cho context/result mới dù content hash giống |
+
+Kết quả P2-07: **1193 tests passed** (1149 baseline + **44** cases mới sau parametrization).
+Focused review suite: 44 pass. Ruff lint/format và strict mypy đạt; build/wheel/sdist,
+packaged resources/smokes và diagram XML/links được kiểm tra riêng. Không có renderer
+để tuyên bố visual draw.io acceptance, không suy ra remote CI/coverage/benchmark.
+
+Report checks là internal consistency, không signature/authenticity; coherent edits
+hoặc omission ở mọi variant vẫn cần đối chiếu external pinned dataset và re-run.
+Larger/held-out/live Recall@5, semantic/numerical verifier, task-wide real budgets,
+identity/durable storage và MCP/API/worker integration vẫn mở. **G2 chưa pass.**
+Ma trận trạng thái và các lệnh tái lập: [Phase 2 offline acceptance](phase-two-acceptance.md).
+
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Fixture dưới đây là **thiết kế**, chưa phải file dataset đã tạo. Tất cả dữ liệu là
@@ -708,6 +738,6 @@ injection/financial verification vẫn chưa hoàn tất. Trước integration t
 đối chiếu các validation gates và xác định scope RAG của Phase 2; không suy ra
 Phase 1 đã được nghiệm thu live từ kết quả offline này.
 
-**P2-01–06:** scoped retrieval/context, synthetic eval và exact-excerpt publication
-có evidence offline. Representative/held-out/live model acceptance, learned reranker,
-production wiring và semantic grounding vẫn mở; quote matching không chứng minh claim truth.
+**P2-01–07:** foundation và failure review có evidence offline tại
+[acceptance matrix](phase-two-acceptance.md). Full Phase 2/M03/M08 và G2 vẫn mở;
+representative/held-out/live, semantic và production gates không suy ra từ synthetic tests.

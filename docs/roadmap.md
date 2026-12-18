@@ -5,14 +5,14 @@ Phase 1 foundation code P1-01–P1-06 and P1-07 unit failure review are implemen
 and tested offline. Live provider acceptance and durable runtime work remain open.
 Phase 2 has P2-01 ingestion, P2-02 authorized lexical retrieval/citations
 P2-03 embeddings/hybrid retrieval, P2-04 local reranking/bounded context
-P2-05 synthetic retrieval evaluation and P2-06 exact source-excerpt publication checks,
-using a local task breakdown documented below.
+P2-05 synthetic retrieval evaluation, P2-06 exact-source publication checks and
+P2-07 offline regression/acceptance review, using a local task breakdown below.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
-| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–06 retrieval/context, synthetic evaluation and exact excerpt publication checks; semantic/live/held-out/durable gates open |
+| 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
@@ -186,6 +186,24 @@ provider call. See [exact excerpts and publication boundary](answers.md).
 This verifies source fidelity only. It does not verify arbitrary prose, relevance,
 source truth, numeric derivations or semantic conflicts, and does not assign task
 SUCCEEDED. No production generation/routing service, API/worker integration or new
-billing/budget ledger is added. Live Ollama remains deferred. Next: review Phase 2
-regressions and freeze its offline acceptance evidence, explicitly retaining live,
-semantic/held-out quality and production identity/storage gates before broader acceptance.
+billing/budget ledger is added. Live Ollama remains deferred. P2-07 below reviews
+these regressions and freezes offline evidence while retaining semantic/held-out
+quality and production identity/storage gates before broader acceptance.
+
+## P2-07 offline review and next step
+
+The Phase 2 regression review adds 44 cases and fixes invalid falsey config/usage
+fallbacks, validated fake-model access, decoded memory-header checks and serialized
+report/digest/metric consistency. Cross-module HTTP MockTransport regressions connect
+the native embedding adapter through hybrid/context/fake generation/excerpt release,
+including second-call failures, cancellation, and stale bindings after regrant.
+The frozen retrieval corpus and labels are unchanged. See [acceptance matrix](phase-two-acceptance.md).
+
+Current local evidence is 1,193 passing tests plus lint/format/type/build/package
+checks. The implemented offline foundation is reviewed; full Phase 2/M03/M08 and
+G2 are not accepted. Live Ollama stays deferred, and semantic/live/held-out quality,
+financial task budgeting, real identity/storage and production integration remain open.
+
+Next isolated coding task: Phase 3 MCP shared contracts and a fake read-only gateway,
+with allowlist/pinning/schema/authorization/failure tests. This is not permission to
+connect to real BNPL resources or execute actions before their controls exist.

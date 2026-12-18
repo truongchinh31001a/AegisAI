@@ -1,6 +1,6 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 17/12/2026. Baseline trước P2-06: `977329d`; P1 và P2-01–06
+Ngày đối chiếu: 18/12/2026. Baseline trước P2-07: `1cc2889`; P1 và P2-01–07
 được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
@@ -154,6 +154,8 @@ Nguồn: Module 03, FR-03, UC-01; Phase 2. Ưu tiên P0/P1.
   span/source match và canonical citation/quote checksum; partial/empty outcomes giữ caveats.
 - [x] P2-06 subset: recheck source access sau fake generation và trước publication;
   saved-result publish kiểm lại binding/canonical refs; sửa hash không bypass quyền/nguồn.
+- [x] P2-07: review failure/regression boundaries, 44 cases mới và native-adapter
+  MockTransport → hybrid/context/fake excerpt chain; [ma trận nghiệm thu offline](phase-two-acceptance.md).
 - [ ] Nghiệm thu ground truth đầy đủ, held-out/live Recall@5 và citation/semantic grounding.
 
 Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài liệu trái quyền.
@@ -233,6 +235,8 @@ Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn t
   input; fail cases vẫn ở denominator; policy/integrity failure luôn chặn pass.
 - [x] P2-05 subset: manifest data/config/source/model/reranker versions, actual run ID/time,
   nullable usage và repeatable report hash; case/run limits và safe failures có tests.
+- [x] P2-07: report reader đối chiếu digest, unique ordered case sets, denominators,
+  metrics/failure counts và nullable usage với rows; internal consistency không phải signature.
 - [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
 - [x] P2-06 subset: deterministic exact-excerpt/schema/citation publication checks;
   không kiểm arbitrary claims, semantic truth/conflicts hoặc numerical derivations.
@@ -296,6 +300,9 @@ Bằng chứng: `API-*`, toàn bộ `E2E-*`; trace và artifacts thật từ syn
 | G4 — Phase 5 | Cache/router | Không cross-tenant hit, policy-safe fallback, benchmark cold/warm |
 | G5 — Phase 6/7 | Eval framework, harness recovery/durability | Verifier, budget, crash/replay/cancel/approval tests đạt |
 | G6 — Phase 8 | Demo/benchmark/local deployment/UI | 12 AT scenarios đạt, thresholds chốt và báo cáo kết quả thực |
+
+P2-07 chỉ review foundation offline; **G2 còn mở** vì Phase 3/MCP/read-only integration
+và các gate live/semantic/production chưa được nghiệm thu. Xem [acceptance matrix](phase-two-acceptance.md).
 
 Không đưa action dùng tài nguyên thật vào smoke harness trước khi có quyền, budget
 và timeout phù hợp. Phase là nhóm triển khai chính; test và security được bổ sung

@@ -21,7 +21,8 @@ P2-04 adds local reranking and bounded citation-based context, with point-of-use
 authorization and a separate fake-only context-to-generation smoke. P2-05 adds a
 versioned 16-case synthetic dev ground truth and bounded retrieval evaluation runner.
 P2-06 adds typed exact-source excerpts and current-access checks before publication;
-free-form semantic answer verification remains planned.
+free-form semantic answer verification remains planned. P2-07 reviews these failure
+boundaries and records the [offline acceptance matrix](docs/phase-two-acceptance.md).
 
 ## Problem
 
@@ -62,8 +63,8 @@ or connect to it in this task.
 ## Current status
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
-P2-01–06 scoped retrieval/context, synthetic evaluation and exact source-excerpt
-publication checks are tested offline. Live provider acceptance and durable worker integration remain pending.
+P2-01–07 scoped retrieval/context, synthetic evaluation and exact-source publication
+checks have offline regression evidence. Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
@@ -83,7 +84,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **1149 passing tests**; live
+retry response/usage validation. The local suite has **1193 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline harness smoke task

@@ -27,14 +27,16 @@ class FakeEmbeddingProvider:
             text: validate_contract(EmbeddingVector, {"values": values})
             for text, values in vectors.items()
         }
-        if any(len(vector.values) != model.dimensions for vector in self._vectors.values()):
+        if any(len(vector.values) != self._model.dimensions for vector in self._vectors.values()):
             raise InvalidInputError()
-        self._usage = usage or Usage(llm_calls=1, tool_calls=0, output_tokens=0)
+        self._usage = (
+            usage if usage is not None else Usage(llm_calls=1, tool_calls=0, output_tokens=0)
+        )
         validate_contract(
             EmbeddingResponse,
             {
                 "model": self._model,
-                "vectors": (EmbeddingVector(values=(1.0,) * model.dimensions),),
+                "vectors": (EmbeddingVector(values=(1.0,) * self._model.dimensions),),
                 "usage": self._usage,
             },
         )

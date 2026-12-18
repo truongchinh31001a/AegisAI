@@ -173,3 +173,17 @@ and API/worker integration remain open. See [test-plan evidence](test-plan.md#p2
 
 P2-06 adds [exact source-excerpt checks](answers.md) separately. This does not change
 the frozen retrieval dataset/metrics or close semantic answer-verification gates.
+
+## P2-07 report-read consistency
+
+Report validation now recomputes the canonical digest and checks that each variant
+has the same unique ordered case IDs. Summary recall/empty/error/safety counts and
+nullable usage must agree with recorded case rows; rehashing conflicting fields
+cannot bless them. Rows also enforce kind/denominator/failure labels and at most
+five relevant hits for Recall@5. Valid existing reports and frozen fixture pins keep
+the same schema/behavior.
+
+These checks are internal consistency, not signatures or independent proof of raw
+measurements. Coherently rewriting observations or omitting a case from every variant
+requires the external pinned dataset/re-run to detect. The [P2-07 review](phase-two-acceptance.md)
+records this limit and keeps live/held-out quality and full evaluation acceptance open.
