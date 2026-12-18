@@ -10,13 +10,14 @@ P2-07 offline regression/acceptance review, using a local task breakdown below.
 P3-01 starts Phase 3 with internal MCP contracts and a fake read-only gateway.
 P3-02 adds an opt-in HTTP transport adapter, verified exclusively through mocks.
 P3-03 adds synthetic versioned BNPL manifests and bounded read-only business tools.
+P3-04 adds opt-in local result refs with current authorization at resolution.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
-| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL tools; live auth/mapping/credential gates open |
+| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–04 gateway/mock HTTP/synthetic BNPL/local refs; live/durable/auth/mapping/credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
@@ -255,6 +256,22 @@ See [contracts, fixture oracle and scope](bnpl.md).
 The public fixture and independent AT-04 oracles run in memory and through the
 HTTP adapter using MockTransport. This is not real schema mapping, DB read-only
 credential proof, financial task verification or full Phase 3/M04/G2 acceptance.
-Live Ollama remains deferred. Proposed next task: scoped/checksummed large-result
-references with fresh authorization at point of use, before sandbox/context wiring.
-Real BNPL integration still requires explicit schema, identity and credential review.
+Live Ollama remains deferred. The proposed reference task is implemented as P3-04
+below. Real BNPL integration still needs schema, identity and credential review.
+
+## P3-04 boundary and next step
+
+The gateway optionally stores a validated bounded result and returns an opaque
+tenant/snapshot/pin/query/checksum descriptor instead of duplicate inline data.
+The bounded in-memory registry is authoritative. Explicit resolution requires
+current resolve + original invoke/category scopes and tool/snapshot grants;
+forged metadata, stale policy/pins and corrupt bytes fail closed. Authorization
+is fenced across storage awaits and release. No remote URI fetch or tool replay.
+See [contracts, budgets, regrant semantics and limitations](data-refs.md).
+
+The unchanged small smoke remains inline; a new 400-row / 113,406-byte synthetic
+recipe is checked in memory and through mock HTTP. Storage is ephemeral, without
+TTL/durable retention or production identity. No live BNPL connection, sandbox/
+context consumption or full M04/G2 acceptance. Live Ollama remains deferred.
+Proposed next isolated task: Phase 3 failure/regression review and offline
+acceptance matrix, keeping live schema/auth/read-only credential gates separate.

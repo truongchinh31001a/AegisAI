@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 18/12/2026. Baseline trước P3-03: `f386f30`; P1, P2-01–07 và P3-01–03 được test offline.
+Ngày: 18/12/2026. Baseline trước P3-04: `4399e92`; P1, P2-01–07 và P3-01–04 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -24,6 +24,7 @@ P2-07 rà soát regression/failure boundaries và chốt ma trận evidence offl
 P3-01 thêm shared MCP contracts và fake read-only gateway; chưa có transport/BNPL thật.
 P3-02 thêm HTTP adapter với mock transport; chưa kết nối MCP server hoặc BNPL thật.
 P3-03 thêm versioned synthetic manifest và business tools với date/row/column quotas.
+P3-04 thêm scoped local data refs và resolve với quyền hiện tại; chưa có durable/remote store.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -507,6 +508,43 @@ kiểm tra ở server trước đọc snapshot, coverage trước scan. Một in
 vẫn tính là port attempt. No task/financial verifier, real schema/auth/credentials,
 large data refs hoặc full Phase 3/M04/G2 acceptance. MCP-05 DB write-denial: **NOT RUN**.
 Xem [BNPL contracts và decisions](bnpl.md) và diagram page 19.
+
+### P3-04 — Scoped data refs và point-of-use authorization
+
+Baseline `4399e92`: **1522 tests**. New files:
+`tests/unit/mcp/test_data_refs.py`, `tests/contracts/test_mcp_data_refs.py`,
+`tests/integration/test_data_ref_smoke.py`. Source fixtures/oracles không thay đổi.
+
+| Scope/case | Offline evidence |
+| --- | --- |
+| MCP-06 large result | 400-row / 113,406-byte actual BNPL reply qua in-memory và HTTP MockTransport; gateway returns metadata + empty data, explicit resolve returns all rows/checksum without tool replay |
+| MCP-03/06 current authority | Require resolve/invoke/category scopes, role and exact original tool/snapshot grant; cross-tenant/coherent relabel/hash/call/query forgery denied before body read; policy/tool pin changes reject old refs |
+| Revocation/regrant | Before-use revoke => 0 body reads; in-flight revoke/regrant suppresses release; a later fresh authorized read after explicit regrant can access same immutable value; same-tenant authorized user may share |
+| Integrity/schema | Canonical UTF-8 SHA/byte lengths; Unicode byte threshold; corrupt/invalid/nonfinite/duplicate/noncanonical JSON and wrong output schema reject; mixed inline/ref contract invalid |
+| Budgets/cleanup | Exact inline boundary, max result/entries/total bytes; no silent eviction; storage timeout/cancellation and safe errors; failed publication/audit rollback; late completion deadline rejects |
+| Regression/observability | Legacy inline cap preserved without opt-in; explicit HTTP result cap required; resolution tool_calls=0; metadata-only ref fingerprints; no URL/file fetch |
+
+```powershell
+uv run pytest -q tests/unit/mcp/test_data_refs.py tests/contracts/test_mcp_data_refs.py tests/integration/test_data_ref_smoke.py
+uv run python -m apps.data_ref_smoke
+```
+
+Kết quả local: **1580 tests passed** (1522 baseline + **58** new cases).
+Focused suite 58 pass; Ruff lint/format và strict mypy (`73` source files) pass.
+`uv build` tạo wheel/sdist có đủ ref modules/docs/tests; wheel-only smoke chạy
+ngoài checkout với dependencies đã cài, resolve đúng 400 rows / 113,406 bytes và
+revoked read không đọc body. Fixture source không đổi. Diagram có 20 pages:
+XML/IDs/edge refs/top-level bounds valid, pages 07–19 giữ nguyên; chưa chạy visual
+renderer. 112 relative Markdown file links được kiểm tra tồn tại.
+Test storage timeout expires the actual active timeout after storage has entered,
+avoiding a 20ms setup-speed assumption found during the full run; production timeout
+behavior is unchanged. Re-run full suite passed after this test correction.
+
+Refs are process-local, gateway-issued and bounded, not remote resources or auth
+capabilities. No TTL/durable retention, backend DB proof, consumer sandbox/context
+wiring, general numerical/semantic verification or task budget acceptance implied.
+MCP-05 real credentials/write-denial: **NOT RUN**; full M04/G2 remain open.
+See [contract and regrant semantics](data-refs.md) and diagram page 20.
 
 ## 3. Fixtures và oracle cần xây dựng
 

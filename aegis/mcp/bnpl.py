@@ -40,6 +40,7 @@ from aegis.core.errors import (
 from aegis.core.json import canonical_json, parse_json
 from aegis.core.mcp import (
     MCPCatalog,
+    MCPDataRefLimits,
     MCPInvocation,
     MCPLimits,
     MCPPolicy,
@@ -174,12 +175,18 @@ class SyntheticBNPLClient:
         *,
         policy: MCPPolicy,
         limits: BNPLLimits | None = None,
+        result_limits: MCPDataRefLimits | None = None,
     ) -> None:
         self._limits = validate_contract(BNPLLimits, BNPLLimits() if limits is None else limits)
         if len(snapshots) > self._limits.max_snapshots:
             raise BudgetExceededError()
         self._bindings = {b.descriptor.name: b for b in bnpl_bindings(self._limits)}
         self._policy = policy
+        self._result_limits = (
+            validate_contract(MCPDataRefLimits, result_limits)
+            if result_limits is not None
+            else None
+        )
         self._payloads: dict[tuple[str, str], str] = {}
         for original in snapshots:
             snapshot = validate_contract(BNPLSnapshot, original)
@@ -283,7 +290,11 @@ class SyntheticBNPLClient:
                 else:
                     data = BNPLManifestResult(manifest=snapshot.manifest, limits=self._limits)
                 payload = data.model_dump(mode="json")
-                if len(canonical_json(payload)) > MCPLimits().max_output_chars:
+                text = canonical_json(payload)
+                if self._result_limits is None:
+                    if len(text) > MCPLimits().max_output_chars:
+                        raise BudgetExceededError()
+                elif len(text.encode("utf-8")) > self._result_limits.max_result_bytes:
                     raise BudgetExceededError()
                 await asyncio.sleep(0)
                 self._policy.check(authorization, binding, request.principal)

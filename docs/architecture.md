@@ -35,6 +35,9 @@ with mock JSON/SSE responses; live compatibility/auth and BNPL integration stay 
 P3-03 adds [versioned synthetic BNPL manifests and business tools](bnpl.md) with
 server-side date/row/column limits. Domain policy remains authoritative; the HTTP
 contract path still uses MockTransport exclusively.
+P3-04 adds [optional local ref publication/resolution](data-refs.md) after validated
+tool output. Current tenant/snapshot policy is checked before body access and again
+at release; no remote ref, durable store or production consumer integration is added.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -94,6 +97,9 @@ flowchart TD
     BNPLSmoke[apps.bnpl_smoke: explicit synthetic composition] --> MCP
     MCP -->|injected client| BNPLTools[SyntheticBNPLClient: manifest / summary / flagged list]
     BNPLTools --> BnplSnapshots[Immutable tenant and snapshot data: checksums / coverage / minor units]
+    MCP -->|opt-in after validation| RefStore[Bounded in-memory result registry: bytes and scoped descriptor]
+    Consumer[Explicit current-principal data consumer] --> Resolve[Gateway resolve_data: current scopes / grants / pin]
+    Resolve -->|authorized read and checksum/schema validation| RefStore
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -133,6 +139,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/mcp_smoke.py` | Explicit synthetic tool composition | Knowledge/BNPL metadata fixtures; Analyst success, Viewer/spoof denial with 0 dispatch |
 | `aegis/core/bnpl.py`, `aegis/mcp/bnpl.py` | Versioned synthetic read-only business boundary | P3-03 manifests, exact summaries/projected rows, quotas and unavailable/partial status; real BNPL not mapped |
 | `apps/bnpl_smoke.py` | Explicit synthetic business composition | Packaged pinned fixture, Q3/S1 oracle and current tenant/snapshot grants; no network/database |
+| `aegis/mcp/data_refs.py`, gateway resolver | Validated local result delivery | P3-04 bounded immutable ref registry, use-time authorization and checksum/schema checks; no remote URLs |
+| `apps/data_ref_smoke.py` | Explicit large synthetic result composition | 400 rows through a local ref, authorized materialization and revoked-read denial; no model/network |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
@@ -259,3 +267,8 @@ Page **19 Synthetic BNPL P3-03** shows immutable scoped snapshots, versioned
 manifest, bounded business queries, exact currency-separated arithmetic and
 partial/unavailable semantics. Pages 07–18 remain historical snapshots; neither
 the in-memory path nor mock HTTP path establishes real read-only credentials.
+
+Page **20 Data refs P3-04** shows gateway-only publication, authoritative descriptor
+and bytes, bounded storage and explicit use-time policy/integrity validation.
+Pages 07–19 remain historical snapshots. References confer no permission, and
+materialized copies require fresh authorization at the next use boundary.

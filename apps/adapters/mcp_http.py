@@ -64,6 +64,7 @@ class MCPHTTPConfig(Contract):
     bearer_token: SecretStr | None = Field(default=None, repr=False)
     max_request_bytes: Annotated[int, Field(strict=True, gt=0, le=1_048_576)] = 65_536
     max_response_bytes: Annotated[int, Field(strict=True, gt=0, le=4_194_304)] = 262_144
+    max_tool_result_chars: Annotated[int, Field(strict=True, gt=0, le=4_194_304)] = 65_536
     max_catalog_bytes: Annotated[int, Field(strict=True, gt=0, le=8_388_608)] = 1_048_576
     max_pages: Annotated[int, Field(strict=True, gt=0, le=16)] = 4
     max_notifications: Annotated[int, Field(strict=True, ge=0, le=128)] = 16
@@ -342,7 +343,7 @@ class StreamableHTTPMCPClient:
                 binding.descriptor.output_schema, self._limits.max_schema_chars
             ).is_valid(data):
                 raise VerificationFailedError()
-            if len(canonical_json(data)) > self._limits.max_output_chars:
+            if len(canonical_json(data)) > self._config.max_tool_result_chars:
                 raise BudgetExceededError()
             reply = MCPReply.model_validate(
                 {

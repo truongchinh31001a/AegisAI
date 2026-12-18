@@ -149,3 +149,7 @@ production API/worker/harness wiring remain unimplemented. P3-03 adds separate
 [synthetic BNPL business tools](bnpl.md); the P3-01 metadata smoke is unchanged.
 Full Phase 3/M04 and
 G2 remain open. Live Ollama stays deferred by user choice.
+
+P3-04 extends delivery with [opt-in local data refs and point-of-use resolution](data-refs.md).
+The gateway issues refs only after validating a bounded complete reply; the original
+P3-01 smoke stays inline. Remote resource links/evidence refs remain unsupported.

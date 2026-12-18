@@ -13,6 +13,7 @@ from aegis.core.contracts import (
     ToolCall,
     ToolResult,
     ToolStatus,
+    Usage,
 )
 from aegis.core.errors import ErrorCode
 
@@ -20,7 +21,7 @@ type MCPName = Annotated[
     str, StringConstraints(strict=True, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.-]+$")
 ]
 type MCPCategory = Literal["knowledge", "bnpl", "workspace"]
-type MCPOperation = Literal["discover", "invoke"]
+type MCPOperation = Literal["discover", "invoke", "resolve"]
 
 
 class MCPToolDescriptor(Contract):
@@ -48,6 +49,46 @@ class MCPToolPin(Contract):
     tool_name: MCPName
     tool_version: MCPName
     descriptor_hash: SHA256
+
+
+class MCPDataContext(Contract):
+    """Gateway-owned provenance of a validated result, never caller authority."""
+
+    tenant_id: Identifier
+    snapshot_id: MCPName
+    tool_alias: MCPName
+    pin: MCPToolPin
+    call_id: Identifier
+    request_hash: SHA256
+    policy_version: Identifier
+
+
+class MCPDataRef(MCPDataContext):
+    ref_id: Annotated[
+        str, Field(strict=True, min_length=32, max_length=32, pattern=r"^[0-9a-f]{32}$")
+    ]
+    checksum: SHA256
+    size_bytes: Annotated[int, Field(strict=True, ge=2, le=4_194_304)]
+    media_type: Literal["application/json"] = "application/json"
+
+
+class MCPDataRefLimits(Contract):
+    inline_max_bytes: Annotated[int, Field(strict=True, ge=1, le=4_194_304)] = 16_384
+    max_result_bytes: Annotated[int, Field(strict=True, ge=2, le=4_194_304)] = 1_048_576
+    max_entries: Annotated[int, Field(strict=True, ge=1, le=4096)] = 64
+    max_total_bytes: Annotated[int, Field(strict=True, ge=2, le=67_108_864)] = 8_388_608
+
+    @model_validator(mode="after")
+    def coherent_caps(self) -> Self:
+        if not self.inline_max_bytes <= self.max_result_bytes <= self.max_total_bytes:
+            raise ValueError("Inline, per-result and total byte caps must be ordered")
+        return self
+
+
+class MCPResolvedData(Contract):
+    reference: MCPDataRef
+    data: dict[str, JsonValue] = Field(repr=False)
+    usage: Usage = Field(default_factory=lambda: Usage(tool_calls=0))
 
 
 class MCPCatalog(Contract):
@@ -87,18 +128,31 @@ class MCPReply(Contract):
 
 
 class MCPToolResult(ToolResult):
-    """Validated inline read result; large external data refs are deferred."""
+    """Validated inline data or a gateway-issued local reference, exclusively."""
 
     pin: MCPToolPin
     call_id: Identifier
     tenant_id: Identifier
     snapshot_id: MCPName
     data: dict[str, JsonValue] = Field(repr=False)
+    reference: MCPDataRef | None = None
 
     @model_validator(mode="after")
-    def inline_success_only(self) -> Self:
-        if self.status != ToolStatus.SUCCESS or self.data_ref is not None or self.evidence_refs:
-            raise ValueError("MCP inline results require success without external references")
+    def exclusive_delivery(self) -> Self:
+        if self.status != ToolStatus.SUCCESS or self.evidence_refs:
+            raise ValueError("MCP results require success without unchecked evidence references")
+        if self.reference is None:
+            if self.data_ref is not None:
+                raise ValueError("A data_ref requires validated reference metadata")
+        elif (
+            self.data
+            or self.data_ref != self.reference.ref_id
+            or self.tenant_id != self.reference.tenant_id
+            or self.snapshot_id != self.reference.snapshot_id
+            or self.pin != self.reference.pin
+            or self.call_id != self.reference.call_id
+        ):
+            raise ValueError("A reference result cannot carry inline data or mismatched provenance")
         return self
 
 
@@ -125,6 +179,7 @@ class MCPAuditEvent(Contract):
     policy_version: Identifier
     tool_alias: MCPName | None
     call_hash: SHA256 | None = None
+    ref_hash: SHA256 | None = None
     operation: MCPOperation
     phase: Literal["authorized", "completed", "denied", "failed", "cancelled"]
     error_code: ErrorCode | None = None
@@ -161,6 +216,33 @@ class MCPPolicy(Protocol):
 
 class MCPAuditSink(Protocol):
     def append(self, event: MCPAuditEvent) -> None: ...
+
+
+class MCPDataStore(Protocol):
+    """Trusted application storage port; consumers receive only the resolver port.
+
+    Implementations must register metadata atomically with immutable bytes. They
+    must never resolve file/HTTP URIs supplied in a reference.
+    """
+
+    @property
+    def limits(self) -> MCPDataRefLimits: ...
+
+    async def put(self, context: MCPDataContext, payload: bytes) -> MCPDataRef: ...
+
+    async def read(self, reference: MCPDataRef) -> bytes: ...
+
+    async def discard(self, reference: MCPDataRef) -> None: ...
+
+
+class MCPDataResolver(Protocol):
+    async def resolve_data(
+        self,
+        reference: MCPDataRef,
+        principal: Principal,
+        *,
+        timeout_seconds: float = 30.0,
+    ) -> MCPResolvedData: ...
 
 
 class MCPGateway(Protocol):

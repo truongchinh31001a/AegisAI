@@ -149,3 +149,8 @@ P3-03 adds [synthetic BNPL tools and manifest](bnpl.md) with business quotas and
 independent numerical oracles. Their actual implementation is exercised through
 this adapter using MockTransport; real schema/authentication/credential gates above
 remain open. The P3-02 section describes the original adapter acceptance boundary.
+
+P3-04 can spool large validated replies locally after HTTP translation. The new
+max_tool_result_chars config defaults to the prior 65,536 cap; opt-in roots can
+raise it up to 4,194,304, alongside the existing raw response cap. This does not
+implement remote MCP resource/ref fetch. See [local ref scope](data-refs.md).

@@ -99,8 +99,10 @@ semantic argument still counts the attempted port call. Limit changes alter pins
 Flagged lists project exactly requested columns in deterministic order. A cut list
 returns status=partial, truncated=true and matched/flagged/returned counts.
 Summary group overflow fails BUDGET_EXCEEDED rather than dropping totals. The
-existing 65,536-character inline output cap also applies. Large data refs and
-pagination are not implemented by these business tools.
+default 65,536-character inline output cap also applies. P3-04 adds an opt-in
+[gateway data store](data-refs.md) and explicit larger result byte bound; refs are
+issued by the gateway after validation. Business date/row/column quotas still apply.
+Pagination and remote refs are not implemented by these business tools.
 
 Missing/unmapped/null fields needed by a calculation or projection produce
 status=unavailable, explicit missing_fields and no fabricated numeric groups/rows.
@@ -136,4 +138,5 @@ Real schema/label/horizon/model mapping, authenticated live MCP, SELECT-only
 credentials/views and DB write-denial are NOT RUN. Large refs, artifact writes,
 general numerical/semantic verification, durable audit, task budgets and
 API/worker/harness wiring stay open. MCP-05/full M04/G2 are not accepted.
-Live Ollama remains deferred; no live system was contacted.
+Live Ollama remains deferred; no live system was contacted. P3-04 implements the
+local ref subset above; durable/remote storage and production consumption stay open.

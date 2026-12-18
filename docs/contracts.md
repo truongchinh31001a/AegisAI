@@ -196,3 +196,9 @@ P3-03 adds [synthetic BNPL contracts](bnpl.md) in aegis.core.bnpl: immutable sco
 snapshot/manifest, explicit source mapping and minor-unit records, limits and
 complete/partial/unavailable results. Core validates metadata/integrity/shape;
 aegis.mcp.bnpl performs authorized read calculations. Shared MCP ports are unchanged.
+
+P3-04 adds [local reference context/descriptor, limits, storage and resolver ports](data-refs.md)
+to aegis.core.mcp. MCPToolResult supports exclusive inline/reference delivery;
+MCPReply and MCPClient stay unchanged. References bind original tool/call/query,
+tenant/snapshot/policy version, bytes and checksum. MCPOperation/audit gain resolve;
+current resolve/invoke/category scopes and original snapshot grant are required.

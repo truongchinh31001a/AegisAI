@@ -65,11 +65,12 @@ class InMemoryReadOnlyPolicy:
             if (
                 principal.policy_version != self._version
                 or f"mcp:{operation}" not in principal.scopes
+                or (operation == "resolve" and "mcp:invoke" not in principal.scopes)
                 or f"mcp:{binding.category}:read" not in principal.scopes
                 or grant is None
                 or not (set(principal.roles) & set(grant.roles) & allowed_roles)
                 or not grant.snapshot_ids
-                or (operation == "invoke" and snapshot_id not in grant.snapshot_ids)
+                or (operation in {"invoke", "resolve"} and snapshot_id not in grant.snapshot_ids)
             ):
                 raise ForbiddenError()
             return MCPAuthorization(

@@ -12,7 +12,7 @@ from aegis.core.bnpl import BNPLFixture, BNPLLimits
 from aegis.core.contracts import Principal, Role, ToolCall, validate_contract
 from aegis.core.errors import ForbiddenError, VerificationFailedError
 from aegis.core.json import canonical_json, parse_json
-from aegis.core.mcp import MCPGrant, MCPToolBinding
+from aegis.core.mcp import MCPDataStore, MCPGrant, MCPToolBinding
 from aegis.mcp.bnpl import SERVER_ID, SyntheticBNPLClient, bnpl_bindings, prepare_bnpl_snapshot
 from aegis.mcp.fake import InMemoryMCPAuditSink
 from aegis.mcp.gateway import ReadOnlyMCPGateway
@@ -70,6 +70,7 @@ def build_demo(
     *,
     fixture: BNPLFixture | None = None,
     limits: BNPLLimits | None = None,
+    data_store: MCPDataStore | None = None,
 ) -> BNPLDemo:
     fixture = load_bnpl_fixture() if fixture is None else validate_contract(BNPLFixture, fixture)
     bindings = bnpl_bindings(limits)
@@ -92,6 +93,7 @@ def build_demo(
         tuple(prepare_bnpl_snapshot(source) for source in fixture.snapshots),
         policy=policy,
         limits=limits,
+        result_limits=data_store.limits if data_store is not None else None,
     )
     audit = InMemoryMCPAuditSink()
     gateway = ReadOnlyMCPGateway(
@@ -99,6 +101,7 @@ def build_demo(
         bindings=bindings,
         policy=policy,
         audit=audit,
+        data_store=data_store,
     )
     return BNPLDemo(gateway, client, policy, audit, bindings)
 

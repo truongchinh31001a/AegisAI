@@ -7,7 +7,7 @@ from time import monotonic
 
 from pydantic import ValidationError
 
-from aegis.core.contracts import Principal, ToolCall, ToolStatus, Usage
+from aegis.core.contracts import Principal, ToolCall, ToolStatus, Usage, validate_contract
 from aegis.core.errors import (
     AegisError,
     BudgetExceededError,
@@ -19,18 +19,23 @@ from aegis.core.errors import (
     ProviderUnavailableError,
     VerificationFailedError,
 )
-from aegis.core.json import canonical_json
+from aegis.core.json import canonical_json, parse_json
 from aegis.core.mcp import (
     MCPAuditEvent,
     MCPAuditSink,
     MCPAuthorization,
     MCPCatalog,
     MCPClient,
+    MCPDataContext,
+    MCPDataRef,
+    MCPDataRefLimits,
+    MCPDataStore,
     MCPInvocation,
     MCPLimits,
     MCPOperation,
     MCPPolicy,
     MCPReply,
+    MCPResolvedData,
     MCPToolBinding,
     MCPToolResult,
     MCPToolView,
@@ -59,7 +64,7 @@ class ReadOnlyMCPGateway:
     """Pins and policy come from the composition root, never from tool discovery.
 
     One monotonic deadline covers discovery and invocation. There is no automatic
-    replay, retry, writable operation, external data-ref resolution or fallback.
+    replay, retry, writable business operation or remote reference fetching.
     """
 
     def __init__(
@@ -70,12 +75,19 @@ class ReadOnlyMCPGateway:
         policy: MCPPolicy,
         audit: MCPAuditSink,
         limits: MCPLimits | None = None,
+        data_store: MCPDataStore | None = None,
     ) -> None:
         self._limits = MCPLimits.model_validate(MCPLimits() if limits is None else limits)
         self._clients = dict(clients)
         self._bindings: dict[str, MCPToolBinding] = {}
         self._policy = policy
         self._audit = audit
+        self._data_store = data_store
+        self._data_limits = (
+            validate_contract(MCPDataRefLimits, data_store.limits)
+            if data_store is not None
+            else None
+        )
         versions: dict[str, str] = {}
         native_tools: set[tuple[str, str]] = set()
         try:
@@ -109,6 +121,7 @@ class ReadOnlyMCPGateway:
         call: ToolCall | None = None,
         error: AegisError | None = None,
         dispatched: int = 0,
+        reference: MCPDataRef | None = None,
     ) -> None:
         try:
             self._audit.append(
@@ -122,6 +135,9 @@ class ReadOnlyMCPGateway:
                         if call
                         else None,
                         "operation": operation,
+                        "ref_hash": sha256(reference.ref_id.encode("ascii")).hexdigest()
+                        if reference is not None
+                        else None,
                         "phase": phase,
                         "error_code": error.code if error else None,
                         "tool_calls": dispatched,
@@ -220,6 +236,7 @@ class ReadOnlyMCPGateway:
         principal = Principal.model_validate(principal)
         binding: MCPToolBinding | None = None
         dispatched = 0
+        pending_ref: MCPDataRef | None = None
         try:
             # Detach nested caller-owned arguments before the first await.
             call = ToolCall.model_validate_json(canonical_json(call.model_dump(mode="json")))
@@ -267,14 +284,28 @@ class ReadOnlyMCPGateway:
             self._remaining(deadline)
             self._policy.check(authorization, binding, principal)
             result = self._validate_reply(raw, request, binding)
-            self._record(principal, binding, "invoke", "completed", call=call, dispatched=1)
+            async with asyncio.timeout(self._remaining(deadline)):
+                result = await self._deliver(result, call, principal)
+            pending_ref = result.reference
+            self._policy.check(authorization, binding, principal)
+            self._record(
+                principal,
+                binding,
+                "invoke",
+                "completed",
+                call=call,
+                dispatched=1,
+                reference=pending_ref,
+            )
             self._policy.check(authorization, binding, principal)
             self._remaining(deadline)
             return result
         except asyncio.CancelledError:
+            await self._discard(pending_ref)
             self._cancel(principal, binding, "invoke", call, dispatched)
             raise
         except Exception as cause:
+            await self._discard(pending_ref)
             error = self._safe_error(cause, dispatched)
             self._record(
                 principal,
@@ -301,7 +332,11 @@ class ReadOnlyMCPGateway:
                 or reply.snapshot_id != request.snapshot_id
             ):
                 raise VerificationFailedError()
-            if len(canonical_json(reply.data)) > self._limits.max_output_chars:
+            encoded = canonical_json(reply.data)
+            if self._data_limits is not None:
+                if len(encoded.encode("utf-8")) > self._data_limits.max_result_bytes:
+                    raise BudgetExceededError()
+            elif len(encoded) > self._limits.max_output_chars:
                 raise BudgetExceededError()
             if reply.error_code is not None:
                 if reply.data:
@@ -324,6 +359,147 @@ class ReadOnlyMCPGateway:
         except (ValueError, TypeError, RecursionError):
             raise VerificationFailedError() from None
 
+    async def _deliver(
+        self,
+        result: MCPToolResult,
+        call: ToolCall,
+        principal: Principal,
+    ) -> MCPToolResult:
+        if self._data_store is None or self._data_limits is None:
+            return result
+        text = canonical_json(result.data)
+        payload = text.encode("utf-8")
+        if (
+            len(payload) <= self._data_limits.inline_max_bytes
+            and len(text) <= self._limits.max_output_chars
+        ):
+            return result
+        context = MCPDataContext(
+            tenant_id=result.tenant_id,
+            snapshot_id=result.snapshot_id,
+            tool_alias=call.tool_name,
+            pin=result.pin,
+            call_id=result.call_id,
+            request_hash=sha256(
+                canonical_json(call.model_dump(mode="json")).encode("utf-8")
+            ).hexdigest(),
+            policy_version=principal.policy_version,
+        )
+        reference = await self._data_store.put(context, payload)
+        try:
+            reference = MCPDataRef.model_validate(reference)
+            if (
+                MCPDataContext.model_validate(
+                    reference.model_dump(include=set(MCPDataContext.model_fields))
+                )
+                != context
+                or reference.checksum != sha256(payload).hexdigest()
+                or reference.size_bytes != len(payload)
+            ):
+                raise VerificationFailedError()
+            return MCPToolResult(
+                status=ToolStatus.SUCCESS,
+                pin=result.pin,
+                call_id=result.call_id,
+                tenant_id=result.tenant_id,
+                snapshot_id=result.snapshot_id,
+                data={},
+                data_ref=reference.ref_id,
+                reference=reference,
+                usage=result.usage,
+            )
+        except Exception:
+            await self._discard(reference)
+            raise VerificationFailedError() from None
+
+    async def _discard(self, reference: MCPDataRef | None) -> None:
+        if reference is not None and self._data_store is not None:
+            try:
+                async with asyncio.timeout(0.25):
+                    await self._data_store.discard(reference)
+            except Exception:
+                # Cleanup cannot mask denial/cancellation; storage is bounded.
+                pass
+
+    async def resolve_data(
+        self,
+        reference: MCPDataRef,
+        principal: Principal,
+        *,
+        timeout_seconds: float = 30.0,
+    ) -> MCPResolvedData:
+        principal = validate_contract(Principal, principal)
+        reference = validate_contract(MCPDataRef, reference).model_copy(deep=True)
+        seconds = validate_contract(MCPLimits, {"timeout_seconds": timeout_seconds}).timeout_seconds
+        deadline = monotonic() + seconds
+        binding = self._bindings.get(reference.tool_alias)
+        try:
+            if (
+                self._data_store is None
+                or self._data_limits is None
+                or binding is None
+                or reference.tenant_id != principal.tenant_id
+                or reference.policy_version != principal.policy_version
+                or reference.pin != tool_pin(binding)
+            ):
+                raise ForbiddenError()
+            authorization = self._policy.authorize(
+                binding,
+                principal,
+                operation="resolve",
+                snapshot_id=reference.snapshot_id,
+            )
+            if reference.size_bytes > self._data_limits.max_result_bytes:
+                raise BudgetExceededError()
+            self._record(principal, binding, "resolve", "authorized", reference=reference)
+            async with asyncio.timeout(self._remaining(deadline)):
+                self._policy.check(authorization, binding, principal)
+                payload = await self._data_store.read(reference)
+                self._policy.check(authorization, binding, principal)
+                if (
+                    not isinstance(payload, bytes)
+                    or len(payload) != reference.size_bytes
+                    or len(payload) > self._data_limits.max_result_bytes
+                    or sha256(payload).hexdigest() != reference.checksum
+                ):
+                    raise VerificationFailedError()
+                try:
+                    data = parse_json(payload.decode("utf-8"))
+                    if (
+                        not isinstance(data, dict)
+                        or canonical_json(data).encode("utf-8") != payload
+                    ):
+                        raise VerificationFailedError()
+                    validator = checked_schema(
+                        binding.descriptor.output_schema,
+                        self._limits.max_schema_chars,
+                    )
+                    if not validator.is_valid(data):
+                        raise VerificationFailedError()
+                    resolved = MCPResolvedData.model_validate(
+                        {"reference": reference, "data": data}
+                    )
+                except (ValueError, TypeError, RecursionError):
+                    raise VerificationFailedError() from None
+            self._record(principal, binding, "resolve", "completed", reference=reference)
+            self._policy.check(authorization, binding, principal)
+            self._remaining(deadline)
+            return resolved
+        except asyncio.CancelledError:
+            self._cancel(principal, binding, "resolve", reference=reference)
+            raise
+        except Exception as cause:
+            error = self._safe_error(cause, 0)
+            self._record(
+                principal,
+                binding,
+                "resolve",
+                "denied" if isinstance(error, ForbiddenError) else "failed",
+                error=error,
+                reference=reference,
+            )
+            raise error from None
+
     @staticmethod
     def _safe_error(cause: Exception, dispatched: int) -> AegisError:
         if isinstance(cause, (TimeoutError, OperationTimeoutError)):
@@ -345,10 +521,17 @@ class ReadOnlyMCPGateway:
         operation: MCPOperation,
         call: ToolCall | None = None,
         dispatched: int = 0,
+        reference: MCPDataRef | None = None,
     ) -> None:
         try:
             self._record(
-                principal, binding, operation, "cancelled", call=call, dispatched=dispatched
+                principal,
+                binding,
+                operation,
+                "cancelled",
+                call=call,
+                dispatched=dispatched,
+                reference=reference,
             )
         except AegisError:
             # An unavailable audit sink must not swallow task cancellation.
