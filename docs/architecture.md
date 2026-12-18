@@ -30,6 +30,8 @@ P2-07 reviews the failure boundaries and [offline acceptance matrix](phase-two-a
 it adds no runtime service or production wiring.
 P3-01 adds [internal MCP ports and a fake read-only gateway](mcp.md), with explicit
 allowlist/pins/schema checks and per-call authorization; real MCP/BNPL remains planned.
+P3-02 adds an opt-in [HTTP transport adapter](mcp-http.md) behind MCPClient, tested
+with mock JSON/SSE responses; live compatibility/auth and BNPL integration stay open.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -84,6 +86,8 @@ flowchart TD
     MCP --> MCPPolicy[Tenant / role / scope / snapshot / current revision]
     MCP --> MCPFake[Injected FakeMCPClient: scoped in-memory fixtures]
     MCP --> MCPAudit[Bounded metadata-only audit; failure blocks release]
+    MCP -->|injected client in contract tests| MCPHTTP[apps.adapters.mcp_http: pinned HTTP translation]
+    MCPHTTP -->|offline verification| MCPMock[HTTPX MockTransport: JSON / SSE fixtures]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -108,7 +112,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | --- | --- | --- |
 | `apps/api` | HTTP transport, configuration injection, composition | Factory and liveness |
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
-| `apps/adapters` | Concrete SDK/infrastructure translation | Native Ollama generation/embeddings and optional OpenAI generation; not wired to API |
+| `apps/adapters` | Concrete SDK/infrastructure translation | Ollama generation/embeddings, optional OpenAI generation, P3-02 MCP HTTP profile; not wired to API |
 | `apps/llm.py` | Explicit provider composition and CLI | Ollama with bounded retry/usage; explicit fake or optional OpenAI; no cloud fallback |
 | `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model/retry contracts; P3-01 MCP client/gateway/policy/audit ports |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
@@ -237,3 +241,8 @@ Page **17 MCP contracts P3-01** shows the separate fake-only discovery/invoke pa
 application-owned pins and policy, post-await revocation checks, audit/deadline
 failures and open transport/BNPL gates. Pages 07–16 remain historical snapshots.
 Read-only fake implementations do not prove external database credential restrictions.
+
+Page **18 MCP transport P3-02** shows the unchanged domain port, explicit tenant
+endpoint/bindings, protocol/profile validation, bounded JSON/SSE and pagination,
+cleanup/error handling and mock gateway tests. Pages 07–17 are historical snapshots.
+No live server or database authorization acceptance is implied.

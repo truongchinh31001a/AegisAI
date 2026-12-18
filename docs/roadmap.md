@@ -8,13 +8,14 @@ P2-03 embeddings/hybrid retrieval, P2-04 local reranking/bounded context
 P2-05 synthetic retrieval evaluation, P2-06 exact-source publication checks and
 P2-07 offline regression/acceptance review, using a local task breakdown below.
 P3-01 starts Phase 3 with internal MCP contracts and a fake read-only gateway.
+P3-02 adds an opt-in HTTP transport adapter, verified exclusively through mocks.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
-| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01 fake-only contracts/gateway; real transport, resource mapping and read-only credential gates open |
+| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01 gateway + P3-02 mock-verified HTTP adapter; live transport/auth, mapping and credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
@@ -221,7 +222,21 @@ No real MCP transport, BNPL mapping/credentials, data refs, artifact writes,
 automatic retries, durable audit, runtime idempotency or task budget integration
 is implemented. Live Ollama remains deferred.
 
-Proposed next isolated task: review and implement an opt-in MCP transport adapter
-behind MCPClient with protocol translation and mocked transport contract tests.
-Real BNPL integration must first establish schema/identity/snapshot semantics and
-SELECT-only resources; this roadmap does not authorize a live connection.
+The proposed transport task is implemented as P3-02 below; the P3-01 description
+above remains the original fake-only boundary.
+
+## P3-02 boundary and next step
+
+StreamableHTTPMCPClient in apps/adapters implements the unchanged MCPClient port.
+It pins protocol 2026-07-28 and a documented AegisAI metadata profile, uses exact
+application-approved endpoint/bindings and tenant-scoped configuration, translates
+JSON-RPC JSON/SSE replies, bounds pagination/raw bytes/notifications and preserves
+one operation deadline. No retries, fallback, sessions or automatic continuation.
+MockTransport contract tests compose it through the real gateway/policy, including
+zero-HTTP denials and revocation before release. See [transport decisions](mcp-http.md).
+
+There is no live MCP/BNPL connection, authentication acceptance, database credential
+proof, arbitrary business mapping or API/worker/harness wiring. Phase 3/M04/G2 stay
+open. Live Ollama remains deferred. Proposed next task: define a versioned synthetic
+BNPL manifest and read-only business tools, with explicit date/row/column quotas
+and independent numerical oracles, before reviewing any real schema integration.

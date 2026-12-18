@@ -186,3 +186,8 @@ descriptor pins, catalogs/views, scoped invocations/replies, successful inline
 ToolResult extension, grants/authorization stamps, limits and safe audit events.
 They are internal contracts rather than MCP JSON-RPC schemas. Policy and pin/schema
 enforcement live in `aegis.mcp`; composition and synthetic fixtures live in `apps`.
+
+P3-02 leaves those domain ports unchanged. The [HTTP adapter](mcp-http.md) translates
+a pinned MCP revision and explicit version/scope metadata into the same catalog and
+reply envelopes. Server assertions are checked rather than filled from the request;
+they do not establish authentication or external read-only permissions.

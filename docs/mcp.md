@@ -140,7 +140,9 @@ Tests: `tests/unit/core/test_mcp_contracts.py`,
 the extended domain dependency guard. Local evidence is recorded in
 [test plan](test-plan.md#p3-01--mcp-contracts-và-fake-read-only-gateway).
 
-Real HTTP/stdio MCP, OAuth/token handling, protocol pagination/notifications,
+P3-02 adds a [pinned HTTP adapter with mock transport tests](mcp-http.md), including
+bounded JSON/SSE and pagination, behind the same port. The P3-01 smoke above remains
+fake-only. Stdio, OAuth/token issuance, notification subscriptions,
 external server deployment, Knowledge-to-RAG integration, BNPL resource mapping,
 large refs, Workspace artifact writes/approvals/idempotency, durable audit and
 production API/worker/harness wiring remain unimplemented. Full Phase 3/M04 and

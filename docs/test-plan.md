@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 18/12/2026. Baseline trước P3-01: `f6ad7f2`; P1, P2-01–07 và P3-01 được test offline.
+Ngày: 18/12/2026. Baseline trước P3-02: `e624188`; P1, P2-01–07 và P3-01–02 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -22,6 +22,7 @@ P2-05 thêm 16-case synthetic dev ground truth, independent oracle validation v�
 P2-06 thêm quote-only answer contracts, exact span/citation checks và post-generation publication checks.
 P2-07 rà soát regression/failure boundaries và chốt ma trận evidence offline, không đóng live/semantic gates.
 P3-01 thêm shared MCP contracts và fake read-only gateway; chưa có transport/BNPL thật.
+P3-02 thêm HTTP adapter với mock transport; chưa kết nối MCP server hoặc BNPL thật.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -442,6 +443,34 @@ quotas, real disconnect/transport translation, runtime retry/idempotency, durabl
 audit và scoped/checksummed data_ref còn mở. MCP-05 database credential/write-denial:
 **NOT RUN**. Phase 3/M04 và **G2 chưa pass**; live Ollama vẫn deferred.
 Xem [MCP contracts và decisions](mcp.md) và diagram page 17.
+
+### P3-02 — MCP HTTP adapter và mock transport contracts
+
+Baseline `e624188`: **1322 tests**. File mới `tests/contracts/test_mcp_transport.py`
+chạy shared port case trên fake và HTTP adapter; các case còn lại dùng HTTPX
+MockTransport hoặc bounded mock streams, không socket/network/server thật.
+
+| Scope/case | Automated evidence |
+| --- | --- |
+| MCP-01 | tools/list pagination; exact protocol/method/name headers; metadata/version/schema drift, duplicate tools/cursors, missing server info, unknown unapproved tools không expose; no downgrade/retry |
+| MCP-02 | Strict JSON/UTF-8/nonfinite/duplicate keys; correlation IDs; malformed/batch/input-required/text/resource outputs reject; raw request/response/cumulative catalog caps |
+| MCP-03 | Configured tenant, required reply tenant/snapshot/call proof; no caller identity/roles/scopes forwarded; gateway Viewer/unknown tenant deny với 0 HTTP; in-flight revocation blocks release |
+| MCP-04 | HTTP/RPC/tool/transport typed errors, no retries/redirects; one pagination deadline; late result timeout; SSE cancellation/deadline cleanup; idempotent client close |
+| SSE/framing/security | LF/CRLF/CR, split UTF-8/BOM/comments/logs; prompt final-stream close; notification cap; no server requests/legacy endpoint execution; cookies/compression/header injection rejected or ignored as documented |
+| Configuration | Endpoint/secret/binding/limit validation; unsupported x-mcp-header profile rejected; no default runtime wiring |
+
+Reproduce with `uv run pytest -q tests/contracts/test_mcp_transport.py`.
+Kết quả local: **1447 tests passed** (1322 baseline + **125** cases P3-02).
+Ruff lint/format và strict mypy (`68` source files) pass.
+`uv build` tạo wheel/sdist có đủ adapter/helper; discovery qua MockTransport chạy
+thành công từ wheel ngoài checkout với dependencies đã cài. Diagram có 18 pages:
+XML/unique IDs/edge refs/top-level bounds valid, pages 07–17 giữ nguyên; chưa chạy
+visual renderer. Các local Markdown links đã được kiểm tra tồn tại.
+The adapter profile requires project-specific version/scope metadata: see
+[contract and limitations](mcp-http.md). Mock evidence does not establish generic
+protocol compliance, OAuth, real server compatibility, backend identity or read-only
+DB permissions. MCP-05 credential/write-denial: **NOT RUN**. Business date/row/column
+quotas, real BNPL manifest mapping, large refs and full Phase 3/M04/G2 stay open.
 
 ## 3. Fixtures và oracle cần xây dựng
 

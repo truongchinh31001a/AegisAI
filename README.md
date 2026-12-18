@@ -25,6 +25,8 @@ free-form semantic answer verification remains planned. P2-07 reviews these fail
 boundaries and records the [offline acceptance matrix](docs/phase-two-acceptance.md).
 P3-01 adds [internal MCP contracts and a fake read-only gateway](docs/mcp.md), with
 explicit tool pins, scoped invocation checks and bounded, validated inline results.
+P3-02 adds an opt-in [MCP HTTP adapter](docs/mcp-http.md), verified with mock JSON/SSE
+transport. It does not connect the app to a live MCP or BNPL server.
 
 ## Problem
 
@@ -55,7 +57,7 @@ or connect to it in this task.
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
 | Advanced RAG | `aegis.rag` | P2-01–06 scoped retrieval/context, synthetic eval and exact excerpt checks; semantic/live/durable gates open |
-| MCP Gateway | `aegis.mcp` | P3-01 internal contracts + fake read-only gateway; real transport/BNPL/workspace integration planned |
+| MCP Gateway | `aegis.mcp`, `apps.adapters.mcp_http` | P3-01 gateway + P3-02 pinned HTTP adapter tested via mocks; live/BNPL/workspace gates open |
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
@@ -66,7 +68,8 @@ or connect to it in this task.
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
 P2-01–07 scoped retrieval/context, synthetic evaluation and exact-source publication
-checks have offline regression evidence. P3-01 adds fake-only tool contract evidence.
+checks have offline regression evidence. P3-01 adds fake-only tool contract evidence;
+P3-02 adds mock HTTP translation behind the same MCPClient port.
 Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -88,7 +91,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P3-01, the local suite has **1322 passing tests**; live
+retry response/usage validation. With P3-02, the local suite has **1447 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline MCP smoke
@@ -318,7 +321,7 @@ with read-only repository permissions and no service secrets.
 
 There is no streaming, automatic provider fallback,
 durable prompt storage/task binding, production embedding/hybrid/context pipeline,
-real MCP transport/server, sandbox,
+live-verified MCP transport/server, sandbox,
 production authentication/authorization, cache, router, evaluation framework, durable agent execution,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local
