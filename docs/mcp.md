@@ -153,3 +153,7 @@ G2 remain open. Live Ollama stays deferred by user choice.
 P3-04 extends delivery with [opt-in local data refs and point-of-use resolution](data-refs.md).
 The gateway issues refs only after validating a bounded complete reply; the original
 P3-01 smoke stays inline. Remote resource links/evidence refs remain unsupported.
+
+P3-05 records the [offline review matrix](phase-three-acceptance.md) and normalizes
+unexpected discovery-policy failures to safe typed errors and failure audits.
+Authentication, live server trust and read-only DB credentials are separate gates.

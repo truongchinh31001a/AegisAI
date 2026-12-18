@@ -30,7 +30,8 @@ class InMemoryReadOnlyPolicy:
             raise InvalidInputError()
         self._version = version
         self._lock = RLock()
-        self._grants = {(g.tenant_id, g.tool_alias): MCPGrant.model_validate(g) for g in grants}
+        validated_grants = tuple(MCPGrant.model_validate(g) for g in grants)
+        self._grants = {(g.tenant_id, g.tool_alias): g for g in validated_grants}
         if len(self._grants) != len(grants):
             raise InvalidInputError()
         self._revisions: dict[str, int] = {}

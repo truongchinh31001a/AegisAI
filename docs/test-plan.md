@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 18/12/2026. Baseline trước P3-04: `4399e92`; P1, P2-01–07 và P3-01–04 được test offline.
+Ngày: 18/12/2026. Baseline trước P3-05: `a2db6b4`; P1, P2-01–07 và P3-01–05 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -25,6 +25,7 @@ P3-01 thêm shared MCP contracts và fake read-only gateway; chưa có transport
 P3-02 thêm HTTP adapter với mock transport; chưa kết nối MCP server hoặc BNPL thật.
 P3-03 thêm versioned synthetic manifest và business tools với date/row/column quotas.
 P3-04 thêm scoped local data refs và resolve với quyền hiện tại; chưa có durable/remote store.
+P3-05 rà soát failure/regression và lập offline acceptance matrix, không đóng live/auth/credential gates.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -545,6 +546,40 @@ capabilities. No TTL/durable retention, backend DB proof, consumer sandbox/conte
 wiring, general numerical/semantic verification or task budget acceptance implied.
 MCP-05 real credentials/write-denial: **NOT RUN**; full M04/G2 remain open.
 See [contract and regrant semantics](data-refs.md) and diagram page 20.
+
+### P3-05 — Phase 3 failure review và offline acceptance matrix
+
+Baseline `a2db6b4`: **1580 tests**. 21 regression cases tái hiện failure trước sửa;
+đây là combinations của bốn boundary issues, không phải 21 production incidents.
+Sau đó thêm positive/configuration controls và full synthetic → HTTP mock → ref chain.
+Source fixture, oracle labels, query formula và dependency versions không đổi.
+
+| Scope/case | Evidence mới | Assertions |
+| --- | --- | --- |
+| MCP-01/config | `tests/unit/mcp/test_phase_three_regressions.py` | Validated HTTP config/grant mappings dùng normalized state, không AttributeError; duplicate grants không overwrite |
+| MCP-03/04 | Same unit file | Initial/final discovery policy failure => safe typed error, usage 0, failed audit; không lộ private exception hoặc trả partial catalog |
+| MCP-02 | Same unit file | Projected cell type/amount/currency/date/label/null checks; declared row keys; configured output rows/columns/groups; all nine valid cells still work |
+| MCP-06/accounting | Same unit file | Corrupt body bị reject; discard release committed reservation, không stale/negative total bytes |
+| MCP-01–04/06 chain | `tests/integration/test_phase_three_pipeline.py` | Actual engine over native HTTP MockTransport; invalid cell/missing/extra columns/row quota, disconnect, revoke/regrant, cancellation => no ref; all responses closed; no retry |
+| Use-time boundary | Same integration file | Valid large ref resolves, corrupt stored body fails, revoked read has 0 additional body reads; Viewer has 0 HTTP/business dispatch |
+
+```powershell
+uv run pytest -q tests/unit/mcp/test_phase_three_regressions.py tests/integration/test_phase_three_pipeline.py
+```
+
+Kết quả local: **1619 tests passed** (1580 baseline + **39** new cases: 29 unit,
+10 integration); focused review 39 pass. Ruff lint/format và strict mypy (`73`
+source files) pass. Schema hardening changes full descriptor hashes; old ref pins
+are not automatically re-approved. Stored fixture data/checksums remain unchanged.
+`uv build`/package contents và cả ba wheel-only smokes ngoài checkout đạt với
+dependencies đã cài. Fixture/oracle bytes khớp baseline; 21 diagram pages có
+XML/IDs/edges/bounds valid, pages 07–20 giữ nguyên, chưa chạy visual renderer.
+124 relative Markdown file links được kiểm tra tồn tại; không suy ra remote CI/coverage.
+
+MCP-05/live BNPL schema, authentication, backend authorization and actual read-only
+credentials/write-denial: **NOT RUN/NOT ACCEPTED**. Full M04/G2 còn mở; no generic
+wire conformance, general numerical/semantic verifier, durable store/audit or task
+budget acceptance implied. Xem [Phase 3 offline acceptance matrix](phase-three-acceptance.md).
 
 ## 3. Fixtures và oracle cần xây dựng
 

@@ -8,7 +8,7 @@
         <mxCell id="title" value="AegisAI / System architecture" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="P1 + P2 offline foundation; P3-01-04 gateway / mock HTTP / synthetic BNPL / scoped local data refs. Live BNPL, durable/auth and full G2 gates remain OPEN. Snapshots: 07-20." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="P1 + P2 offline foundation; P3-01-05 MCP / mock HTTP / synthetic BNPL / local refs and regression review. Live BNPL/auth/DB credentials and full M04/G2 stay OPEN. Snapshots: 07-21." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="72" width="1520" height="44" as="geometry" />
         </mxCell>
         <mxCell id="footer" value="DESIGN TARGET / Planned unless marked IMPLEMENTED | Source: Charter + Phase 0 v0.1 | 18 Dec 2026 | Local-first MVP" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;fontStyle=0;" vertex="1" parent="1">
@@ -47,7 +47,7 @@
         <mxCell id="verify" value="&lt;b&gt;M08 / Evaluation — PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;P2-05 synthetic retrieval oracles / runner&lt;br&gt;PLANNED: task / numerical verifier and repair&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#FFF2DF;strokeColor=#B78030;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="520" y="565" width="570" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="mcp" value="&lt;b&gt;M04 / MCP Gateway - PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Synthetic tools + current-policy local data refs&lt;br&gt;OPEN: live auth, real DB and durable storage&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#FFF2DF;strokeColor=#B78030;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="mcp" value="&lt;b&gt;M04 / MCP Gateway - PARTIAL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;P3-01-05 offline foundation reviewed&lt;br&gt;OPEN: live BNPL / auth / SELECT-only proof&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#FFF2DF;strokeColor=#B78030;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="60" y="745" width="420" height="100" as="geometry" />
         </mxCell>
         <mxCell id="sandbox" value="&lt;b&gt;M05 / Sandbox Executor port&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Approved data refs only; isolated Python&lt;br&gt;Resource limits; artifacts + cleanup&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#FDEDEC;strokeColor=#B55C60;strokeWidth=1.5;" vertex="1" parent="1">
@@ -670,7 +670,7 @@
         <mxCell id="delivery" value="DEVELOPMENT AND DELIVERY" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=16;fontSize=16;fontStyle=1;fontColor=#4169A1;fillColor=#EAF2FF;fillOpacity=35;strokeColor=#4169A1;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
           <mxGeometry x="40" y="660" width="1520" height="480" as="geometry" />
         </mxCell>
-        <mxCell id="ci" value="&lt;b&gt;Local checks / CI configuration&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / strict mypy: local PASS&lt;br&gt;P1 + P2 + P3-01-04: 1580 tests local PASS&lt;br&gt;+58 ref cases; G2 / live still OPEN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="ci" value="&lt;b&gt;Local checks / CI configuration&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Ruff lint + format / strict mypy: local PASS&lt;br&gt;P1 + P2 + P3-01-05: 1619 tests local PASS&lt;br&gt;+39 review cases; M04 / G2 / live OPEN&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
           <mxGeometry x="70" y="730" width="430" height="130" as="geometry" />
         </mxCell>
         <mxCell id="integration" value="&lt;b&gt;Real capability gates&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Service integration + Docker/WSL isolation&lt;br&gt;Two real adapters opt-in + cost cap&lt;br&gt;Crash/resume, approval and cancel tests&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;fillColor=#EAF2FF;strokeColor=#4169A1;strokeWidth=1.5;" vertex="1" parent="1">
@@ -1702,6 +1702,65 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="flow-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="verify" target="consume">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="aegis-21" name="21 Phase 3 review P3-05">
+    <mxGraphModel dx="1600" dy="1260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="AegisAI / Phase 3 offline failure review P3-05" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="OFFLINE ACCEPTANCE MATRIX / Baseline a2db6b4: 1580 tests. 21 new cases reproduced boundary failures before fixes; 39 review cases total. This is not full Phase 3/M04/G2 or live acceptance." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="40" y="72" width="1520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="scope" value="&lt;b&gt;Reviewed P3-01-04 foundation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Approved gateway / pins / current grants&lt;br&gt;Bounded native HTTP profile with mock transport&lt;br&gt;Versioned synthetic BNPL business tools&lt;br&gt;Scoped local refs and explicit use-time checks&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="155" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="review" value="&lt;b&gt;Focused regression review&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Validated constructor config and grant mappings&lt;br&gt;Typed/redacted discovery policy failure path&lt;br&gt;Projected cell/schema and output-cap hardening&lt;br&gt;Committed reservation release after corruption&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="585" y="155" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="evidence" value="&lt;b&gt;PASS OFFLINE / scoped evidence&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;1619 full-suite tests pass; +39 new cases&lt;br&gt;29 unit regressions/controls + 10 pipeline cases&lt;br&gt;Ruff lint/format and strict mypy pass locally&lt;br&gt;No coverage, benchmark or security certification&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="155" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="engine" value="&lt;b&gt;Actual synthetic business read&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Known synthetic credential/tenant scope in mock&lt;br&gt;400-row engine output, no runtime oracle input&lt;br&gt;Frozen public fixture / independent labels unchanged&lt;br&gt;No DB, SQL, live endpoint or external identity&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="transport" value="&lt;b&gt;Native HTTP translation / failure tests&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Bad cell/missing/extra columns/row quota rejected&lt;br&gt;Disconnect/revoke/regrant/cancel =&gt; no local ref&lt;br&gt;All responses close; one incurred business call&lt;br&gt;Viewer denial =&gt; zero HTTP/business dispatch&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="585" y="420" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="refs" value="&lt;b&gt;Local reference release / failure tests&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Valid large payload resolves with current access&lt;br&gt;Corrupt stored body fails verification&lt;br&gt;Later revoked read =&gt; zero additional body reads&lt;br&gt;Schema pin changes do not reapprove old refs&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#E5F5EC;strokeColor=#32835A;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="420" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="live" value="&lt;b&gt;NOT RUN / live BNPL schema&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Actual schema/timestamp/label/horizon mapping&lt;br&gt;Real model revisions, currency and missing fields&lt;br&gt;Authenticated endpoint and independent oracles&lt;br&gt;Synthetic fixture arithmetic is not live proof&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0EBFF;strokeColor=#7861AA;" vertex="1" parent="1">
+          <mxGeometry x="40" y="690" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;b&gt;NOT ACCEPTED / real authentication&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Identity/session/token validation authority&lt;br&gt;Server derives tenant from scoped credentials&lt;br&gt;Backend authorization and revocation evidence&lt;br&gt;Principal / echoed metadata is not authentication&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0EBFF;strokeColor=#7861AA;" vertex="1" parent="1">
+          <mxGeometry x="585" y="690" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;NOT RUN / read-only credentials&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Actual SELECT-only views and granted account&lt;br&gt;Rejected INSERT/UPDATE/DELETE/DDL/arbitrary SQL&lt;br&gt;Observed database effects in isolated integration&lt;br&gt;No writable fake tool does not prove DB grants&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#F0EBFF;strokeColor=#7861AA;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="690" width="430" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix" value="&lt;b&gt;OPEN GATES / full Phase 3, M04 and G2 remain NOT ACCEPTED&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;See docs/phase-three-acceptance.md for per-scope evidence and explicit NOT RUN / NOT IMPLEMENTED / NOT ACCEPTED states.&lt;br&gt;Durable refs/audit, artifact writes, task budgets, production API/worker/context/sandbox wiring, financial/semantic/model quality and live Ollama remain separate.&lt;br&gt;Pages 07-20 retain historical snapshots. Continue offline coding without implying permission to connect live BNPL or exercise real credentials.&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=14;fontFamily=Helvetica;fontSize=16;fontColor=#24354B;strokeWidth=1.5;fillColor=#FFF2DF;strokeColor=#B78030;" vertex="1" parent="1">
+          <mxGeometry x="40" y="970" width="1520" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="P3-05 OFFLINE REVIEW / 18 Dec 2026 | Local regression evidence only; actual BNPL/auth/SELECT-only integration gates remain OPEN" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#24354B;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1222" width="1520" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="scope" target="review">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="review" target="evidence">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="engine" target="transport">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#4169A1;strokeWidth=2;" edge="1" parent="1" source="transport" target="refs">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

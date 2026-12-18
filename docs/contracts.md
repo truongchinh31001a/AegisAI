@@ -202,3 +202,11 @@ to aegis.core.mcp. MCPToolResult supports exclusive inline/reference delivery;
 MCPReply and MCPClient stay unchanged. References bind original tool/call/query,
 tenant/snapshot/policy version, bytes and checksum. MCPOperation/audit gain resolve;
 current resolve/invoke/category scopes and original snapshot grant are required.
+
+P3-05 tightens BNPL projected cells and their pinned output schemas: each value
+uses its transaction constraint, published cells cannot be null, and the declared
+projection controls row keys. Output schemas also retain configured row/column/group
+caps. Descriptor hashes change, so old refs are not reinterpreted under new pins.
+This is [structural consistency](phase-three-acceptance.md), not authentication or
+general financial/query-truth verification. Fixture/schema version labels and data
+hashes remain unchanged.

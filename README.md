@@ -31,6 +31,9 @@ P3-03 adds [versioned synthetic BNPL manifests and read-only business tools](doc
 with explicit date/row/column limits and independent numerical oracles.
 P3-04 adds [bounded local data refs](docs/data-refs.md) for large validated results,
 with tenant/snapshot/checksum metadata and fresh authorization at resolution.
+P3-05 reviews Phase 3 failure boundaries and records the
+[offline acceptance matrix](docs/phase-three-acceptance.md); live BNPL/auth/credential
+gates remain open.
 
 ## Problem
 
@@ -76,6 +79,7 @@ checks have offline regression evidence. P3-01 adds fake-only tool contract evid
 P3-02 adds mock HTTP translation behind the same MCPClient port.
 P3-03 adds synthetic manifest/summary/flagged-list behavior behind that port.
 P3-04 adds opt-in reference delivery and current-permission resolution.
+P3-05 hardens projected output validation and failure/accounting boundaries.
 Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -97,7 +101,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P3-04, the local suite has **1580 passing tests**; live
+retry response/usage validation. With P3-05, the local suite has **1619 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Run the offline data-ref smoke

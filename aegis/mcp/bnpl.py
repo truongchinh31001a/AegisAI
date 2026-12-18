@@ -102,14 +102,49 @@ def _inline_schema(model: type[Contract]) -> dict[str, JsonValue]:
             return {key: expand(child) for key, child in value.items()}
         return value
 
+    expanded = expand(schema)
+    assert isinstance(expanded, dict)
+    schema = expanded
+    if model is BNPLFlaggedResult:
+        # A generic scalar dictionary loses each selected column's type and
+        # permits undeclared projections on the wire. Keep the trusted DTO's
+        # exact cell constraints in the pinned schema, without remote refs.
+        transaction = _inline_schema(BNPLTransaction)
+        fields = transaction["properties"]
+        assert isinstance(fields, dict)
+        cells: dict[str, JsonValue] = {}
+        for column in COLUMNS:
+            field = deepcopy(fields[column])
+            assert isinstance(field, dict)
+            field.pop("default", None)
+            alternatives = field.pop("anyOf", None)
+            if isinstance(alternatives, list):
+                nonnull = [item for item in alternatives if item != {"type": "null"}]
+                assert len(nonnull) == 1 and isinstance(nonnull[0], dict)
+                field.update(nonnull[0])
+            cells[column] = field
+        schema["properties"]["rows"]["items"] = {
+            "type": "object",
+            "properties": cells,
+            "additionalProperties": False,
+        }
+        schema["properties"]["columns"]["uniqueItems"] = True
+        schema["allOf"] = [
+            {
+                "if": {"properties": {"columns": {"contains": {"const": column}}}},
+                "then": {"properties": {"rows": {"items": {"required": [column]}}}},
+                "else": {"properties": {"rows": {"items": {"not": {"required": [column]}}}}},
+            }
+            for column in COLUMNS
+        ]
     descriptor = MCPToolDescriptor.model_validate(
         {
             "name": "schema",
             "version": "v1",
             "description": "Local DTO schema",
             "read_only": True,
-            "input_schema": expand(schema),
-            "output_schema": expand(schema),
+            "input_schema": schema,
+            "output_schema": schema,
         }
     )
     checked_schema(descriptor.input_schema, MCPLimits().max_schema_chars)
@@ -140,6 +175,22 @@ def bnpl_bindings(limits: BNPLLimits | None = None) -> tuple[MCPToolBinding, ...
             assert isinstance(limit, dict) and isinstance(columns, dict)
             limit["maximum"] = limits.max_rows
             columns.update({"maxItems": limits.max_columns, "uniqueItems": True})
+        output_schema = _inline_schema(outputs[name])
+        output_properties = output_schema["properties"]
+        assert isinstance(output_properties, dict)
+        if name == "list_flagged_transactions":
+            for field_name, keyword, cap in (
+                ("rows", "maxItems", limits.max_rows),
+                ("returned_rows", "maximum", limits.max_rows),
+                ("columns", "maxItems", limits.max_columns),
+            ):
+                field_schema = output_properties[field_name]
+                assert isinstance(field_schema, dict)
+                field_schema[keyword] = cap
+        elif name == "get_risk_summary":
+            groups_schema = output_properties["groups"]
+            assert isinstance(groups_schema, dict)
+            groups_schema["maxItems"] = limits.max_rows
         bindings.append(
             MCPToolBinding(
                 alias=f"bnpl.{name}",
@@ -155,7 +206,7 @@ def bnpl_bindings(limits: BNPLLimits | None = None) -> tuple[MCPToolBinding, ...
                         f"Limits: {canonical_json(limits.model_dump(mode='json'))}"
                     ),
                     input_schema=schema,
-                    output_schema=_inline_schema(outputs[name]),
+                    output_schema=output_schema,
                 ),
             )
         )

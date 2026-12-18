@@ -11,13 +11,14 @@ P3-01 starts Phase 3 with internal MCP contracts and a fake read-only gateway.
 P3-02 adds an opt-in HTTP transport adapter, verified exclusively through mocks.
 P3-03 adds synthetic versioned BNPL manifests and bounded read-only business tools.
 P3-04 adds opt-in local result refs with current authorization at resolution.
+P3-05 reviews failures/regressions and records the offline acceptance matrix.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
-| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–04 gateway/mock HTTP/synthetic BNPL/local refs; live/durable/auth/mapping/credential gates open |
+| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
@@ -273,5 +274,22 @@ The unchanged small smoke remains inline; a new 400-row / 113,406-byte synthetic
 recipe is checked in memory and through mock HTTP. Storage is ephemeral, without
 TTL/durable retention or production identity. No live BNPL connection, sandbox/
 context consumption or full M04/G2 acceptance. Live Ollama remains deferred.
-Proposed next isolated task: Phase 3 failure/regression review and offline
-acceptance matrix, keeping live schema/auth/read-only credential gates separate.
+The proposed failure/regression review is implemented as P3-05 below.
+
+## P3-05 offline review and next step
+
+The review adds 39 cases, fixes validated constructor state, safe discovery-policy
+failures and corrupted-store reservation release, and tightens projected cell types,
+declared row columns and configured output quotas. The actual synthetic engine is
+tested through native mock HTTP and local refs under malformed output, disconnect,
+revoke/regrant, cancellation and corrupted storage. Fixtures/oracles are unchanged.
+See [Phase 3 offline acceptance matrix](phase-three-acceptance.md).
+
+Current local evidence is 1,619 passing tests plus lint/format/strict mypy.
+The reviewed offline foundation is ready for continued coding; full Phase 3/M04/G2
+is not accepted. Live BNPL schema/mapping, identity/authentication, actual SELECT-only
+credentials/views and write-denial tests remain unreviewed/unrun. Live Ollama stays
+deferred. No live access or production authorization is implied by these results.
+
+Proposed next isolated task: Phase 4 sandbox contracts and a bounded fake executor
+with failure/cancellation tests before any real host/container code execution.

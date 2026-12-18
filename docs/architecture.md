@@ -38,6 +38,9 @@ contract path still uses MockTransport exclusively.
 P3-04 adds [optional local ref publication/resolution](data-refs.md) after validated
 tool output. Current tenant/snapshot policy is checked before body access and again
 at release; no remote ref, durable store or production consumer integration is added.
+P3-05 reviews these [offline acceptance boundaries](phase-three-acceptance.md),
+hardens projected cell schemas and error/accounting paths, and adds cross-module
+failure tests. It introduces no new transport, backend or production service.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -272,3 +275,7 @@ Page **20 Data refs P3-04** shows gateway-only publication, authoritative descri
 and bytes, bounded storage and explicit use-time policy/integrity validation.
 Pages 07–19 remain historical snapshots. References confer no permission, and
 materialized copies require fresh authorization at the next use boundary.
+
+Page **21 Phase 3 review P3-05** records the reviewed offline scope, bounded fixes,
+cross-module failure evidence and separate live BNPL/auth/read-only credential gates.
+Pages 07–20 remain historical snapshots; review PASS OFFLINE does not close M04/G2.

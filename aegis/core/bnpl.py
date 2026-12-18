@@ -4,7 +4,15 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, StrictBool, StrictInt, StrictStr, field_validator, model_validator
+from pydantic import (
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    TypeAdapter,
+    field_validator,
+    model_validator,
+)
 
 from aegis.core.contracts import SHA256, Contract, Identifier, NonNegativeInt
 from aegis.core.json import canonical_json
@@ -94,6 +102,15 @@ class BNPLTransaction(Contract):
         if self.prediction_time is not None and self.prediction_time < self.event_time:
             raise ValueError("Synthetic prediction time cannot precede its event")
         return self
+
+
+def _column_adapter(column: BNPLColumn) -> TypeAdapter[object]:
+    annotation = BNPLTransaction.model_fields[column].annotation
+    assert annotation is not None
+    return TypeAdapter[object](annotation)
+
+
+_COLUMN_VALIDATORS = {column: _column_adapter(column) for column in COLUMNS}
 
 
 class BNPLSnapshotSource(Contract):
@@ -350,6 +367,18 @@ class BNPLFlaggedResult(BNPLQueryResult):
             raise ValueError("Returned rows and unique projection must agree")
         if any(set(row) != set(self.columns) for row in self.rows):
             raise ValueError("Every row must contain exactly the requested columns")
+        for row in self.rows:
+            for column, value in row.items():
+                if value is None:
+                    raise ValueError("Unknown projected values require an unavailable result")
+                _COLUMN_VALIDATORS[column].validate_python(value)
+                if column in {"event_time", "prediction_time"}:
+                    if not isinstance(value, str):
+                        raise ValueError("Timestamp cells require canonical UTC strings")
+                    utc_instant(value)
+            event, prediction = row.get("event_time"), row.get("prediction_time")
+            if isinstance(event, str) and isinstance(prediction, str) and prediction < event:
+                raise ValueError("Projected prediction time cannot precede its event")
         if self.status == "unavailable":
             if (
                 not self.missing_fields

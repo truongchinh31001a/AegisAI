@@ -79,4 +79,6 @@ class InMemoryMCPDataStore:
             entry = self._entries.get(reference.ref_id)
             if entry is not None and entry[0] == reference:
                 del self._entries[reference.ref_id]
-                self._total_bytes -= len(entry[1])
+                # Release the committed reservation, even if corrupt stored bytes
+                # changed length before the resolver detected the corruption.
+                self._total_bytes -= entry[0].size_bytes

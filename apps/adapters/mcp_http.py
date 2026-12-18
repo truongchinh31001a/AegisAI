@@ -126,8 +126,8 @@ class StreamableHTTPMCPClient:
             binding = validate_contract(MCPToolBinding, original).model_copy(deep=True)
             check_binding(binding, self._limits.max_schema_chars)
             if (
-                binding.server_id != config.server_id
-                or binding.server_version != config.server_version
+                binding.server_id != self._config.server_id
+                or binding.server_version != self._config.server_version
                 or binding.descriptor.name in self._bindings
                 or binding.alias in aliases
                 or self._has_header_annotations(binding.descriptor.input_schema)

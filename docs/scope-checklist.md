@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 18/12/2026. Baseline trước P3-04: `4399e92`; P1, P2-01–07,
-P3-01–04 được test offline. Live provider acceptance còn chờ.
+Ngày đối chiếu: 18/12/2026. Baseline trước P3-05: `a2db6b4`; P1, P2-01–07,
+P3-01–05 được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -164,6 +164,9 @@ Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài li�
 
 Nguồn: Module 04, FR-04, §0.8; Phase 3. Ưu tiên P0/P1.
 
+- [x] P3-05: review failure/regression, 39 cases mới, output cell/projection/quota
+  hardening và offline acceptance matrix. Gate live BNPL, authentication và actual
+  read-only credentials/write-denial vẫn chưa nghiệm thu; xem [matrix](phase-three-acceptance.md).
 - [x] P3-04 synthetic: opt-in local data refs cho large results, immutable
   tenant/snapshot/pin/policy/checksum metadata, bounded bytes/entries và fresh
   authorization tại resolve. Forged/corrupt/revoked refs không trả body;
@@ -200,6 +203,8 @@ Các checkbox chưa tick là nghiệm thu đầy đủ/live; phần fake/mock �
 MCP-01–04 và missing-field subset MCP-06. MCP-05 credential/write-denial chưa chạy,
 MCP-06 local data refs có evidence synthetic; durable/remote refs và production
 consumption còn mở. Business quotas mới được xác minh trên synthetic data.
+P3-05 chỉ đóng phần review offline hiện có; không tick các nghiệm thu live ở trên
+và không thay thế independent DB/auth integration evidence.
 
 ## S05 — Sandbox Execution
 

@@ -1,5 +1,8 @@
 # Phase 2 offline regression review — P2-07
 
+This document retains the historical P2-07 snapshot. For current Phase 3 MCP,
+synthetic BNPL and local-ref evidence, see the [Phase 3 review](phase-three-acceptance.md).
+
 Review date: **18 December 2026**. Baseline: **1cc2889**, P2-01–06 with 1,149
 passing tests. P2-07 is a repository-local regression/acceptance review, not an
 additional product service or a claim of full Phase 2/M03/M08 acceptance.

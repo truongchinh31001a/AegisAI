@@ -144,3 +144,8 @@ credentials/write-denial, real schema/authentication, durable storage/audit,
 artifact writes, general numerical/semantic verification, task budgets and
 production API/worker/harness/sandbox use remain open. MCP-05/full M04/G2 stay
 unaccepted; live Ollama remains deferred.
+
+P3-05 [failure review](phase-three-acceptance.md) verifies the end-to-end mock
+failure chain and releases a discarded entry's registered byte reservation even
+when stored bytes are corrupt. Published data/checksums remain unchanged; hardened
+BNPL output schema pins are new approvals and cannot silently replace old ref pins.

@@ -197,6 +197,10 @@ class ReadOnlyMCPGateway:
             except ForbiddenError as denied:
                 self._record(principal, binding, "discover", "denied", error=denied)
                 continue
+            except Exception as cause:
+                policy_error = self._safe_error(cause, 0)
+                self._record(principal, binding, "discover", "failed", error=policy_error)
+                raise policy_error from None
             try:
                 self._record(principal, binding, "discover", "authorized")
                 async with asyncio.timeout(self._remaining(deadline)):
@@ -226,9 +230,16 @@ class ReadOnlyMCPGateway:
         for binding, authorization in stamps:
             try:
                 self._policy.check(authorization, binding, principal)
-            except AegisError as stale:
-                self._record(principal, binding, "discover", "denied", error=stale)
-                raise
+            except Exception as cause:
+                policy_error = self._safe_error(cause, 0)
+                self._record(
+                    principal,
+                    binding,
+                    "discover",
+                    "denied" if isinstance(policy_error, ForbiddenError) else "failed",
+                    error=policy_error,
+                )
+                raise policy_error from None
         return tuple(views)
 
     async def invoke(self, call: ToolCall, principal: Principal) -> MCPToolResult:

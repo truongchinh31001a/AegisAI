@@ -140,3 +140,9 @@ general numerical/semantic verification, durable audit, task budgets and
 API/worker/harness wiring stay open. MCP-05/full M04/G2 are not accepted.
 Live Ollama remains deferred; no live system was contacted. P3-04 implements the
 local ref subset above; durable/remote storage and production consumption stay open.
+
+P3-05 [failure review](phase-three-acceptance.md) adds per-column projected value
+checks, declared-column conditions and configured output caps to the pinned schema.
+These checks preserve all valid synthetic oracle outputs but change descriptor
+hashes; stored refs must still match the currently approved pin. They do not prove
+an arbitrary external server respected the original query or supplied true records.

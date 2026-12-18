@@ -154,3 +154,8 @@ P3-04 can spool large validated replies locally after HTTP translation. The new
 max_tool_result_chars config defaults to the prior 65,536 cap; opt-in roots can
 raise it up to 4,194,304, alongside the existing raw response cap. This does not
 implement remote MCP resource/ref fetch. See [local ref scope](data-refs.md).
+
+P3-05 [regression review](phase-three-acceptance.md) uses validated config state in
+construction and exercises native mock HTTP with malformed projected output,
+disconnect, grant changes and cancellation before local reference publication.
+No additional live compatibility/authentication claim is made.
