@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 18/12/2026. Baseline trước P2-07: `1cc2889`; P1 và P2-01–07 được test offline.
+Ngày: 18/12/2026. Baseline trước P3-01: `f6ad7f2`; P1, P2-01–07 và P3-01 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -21,6 +21,7 @@ P2-04 thêm local reranking, canonical context selection/materialization và fak
 P2-05 thêm 16-case synthetic dev ground truth, independent oracle validation và bounded retrieval runner.
 P2-06 thêm quote-only answer contracts, exact span/citation checks và post-generation publication checks.
 P2-07 rà soát regression/failure boundaries và chốt ma trận evidence offline, không đóng live/semantic gates.
+P3-01 thêm shared MCP contracts và fake read-only gateway; chưa có transport/BNPL thật.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -406,6 +407,41 @@ Larger/held-out/live Recall@5, semantic/numerical verifier, task-wide real budge
 identity/durable storage và MCP/API/worker integration vẫn mở. **G2 chưa pass.**
 Ma trận trạng thái và các lệnh tái lập: [Phase 2 offline acceptance](phase-two-acceptance.md).
 
+
+### P3-01 — MCP contracts và fake read-only gateway
+
+Baseline `f6ad7f2`: **1193 tests**. Evidence mới nằm trong
+`tests/unit/core/test_mcp_contracts.py`, `tests/contracts/test_mcp_gateway.py`,
+`tests/integration/test_mcp_smoke.py` và domain import guard mở rộng cho `aegis.mcp`.
+
+| Scope/case | Assertions đã triển khai offline |
+| --- | --- |
+| MCP-01 | Alias/server allowlist; full descriptor pins; missing/duplicate/drift/poisoned metadata reject trước invoke; extra writable tool không được expose |
+| MCP-02 | Strict DTOs; closed offline schemas, không remote/local refs hoặc dialect switch; args/output type/quota/extra-field checks; serialized payload caps |
+| MCP-03 | Viewer BNPL, tenant/snapshot/scope/version deny với 0 invoke; Analyst tenant A/B đọc đúng fixture; revoke/regrant across awaits chặn release; admin không bypass |
+| MCP-04 | Typed terminal failures, one discovery+invoke deadline, cancellation/audit, usage 0/1 dispatch; không retry hoặc deduplicate repeated explicit reads |
+| Audit/boundaries | Metadata không raw input/output/description; sink đầy chặn dispatch/release; cancel không bị nuốt; detached args/schema/fixtures/views; domain không import apps/transport |
+| Synthetic app | Analyst discovery 2 tools, Viewer 1 Knowledge; read thành công; Viewer/spoof deny với 0 dispatch; CLI chạy offline |
+
+Focused command:
+
+```powershell
+uv run pytest -q tests/unit/core/test_mcp_contracts.py tests/contracts/test_mcp_gateway.py tests/integration/test_mcp_smoke.py
+uv run python -m apps.mcp_smoke
+```
+
+Kết quả local: **1322 tests passed** (1193 baseline + **129** cases P3-01);
+129 focused cases pass. Ruff lint/format và strict mypy (`66` source files) pass.
+`uv build` tạo wheel/sdist; MCP modules và docs/tests có trong package tương ứng.
+CLI được chạy từ wheel ngoài checkout với dependencies đã cài và vẫn trả đúng smoke.
+Draw.io có 17 pages: XML/unique IDs/edge refs/top-level bounds được kiểm tra;
+pages 07–16 giữ nguyên nội dung. Chưa có renderer để xác nhận hiển thị trực quan.
+Đây là fake/in-process contract evidence, không phải MCP
+wire conformance, live BNPL hoặc full MCP-01–06 acceptance. Date/business query
+quotas, real disconnect/transport translation, runtime retry/idempotency, durable
+audit và scoped/checksummed data_ref còn mở. MCP-05 database credential/write-denial:
+**NOT RUN**. Phase 3/M04 và **G2 chưa pass**; live Ollama vẫn deferred.
+Xem [MCP contracts và decisions](mcp.md) và diagram page 17.
 
 ## 3. Fixtures và oracle cần xây dựng
 

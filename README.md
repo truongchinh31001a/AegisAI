@@ -23,6 +23,8 @@ versioned 16-case synthetic dev ground truth and bounded retrieval evaluation ru
 P2-06 adds typed exact-source excerpts and current-access checks before publication;
 free-form semantic answer verification remains planned. P2-07 reviews these failure
 boundaries and records the [offline acceptance matrix](docs/phase-two-acceptance.md).
+P3-01 adds [internal MCP contracts and a fake read-only gateway](docs/mcp.md), with
+explicit tool pins, scoped invocation checks and bounded, validated inline results.
 
 ## Problem
 
@@ -53,7 +55,7 @@ or connect to it in this task.
 | LLM Gateway | `aegis.llm`, `apps.adapters` | Partial: fake + Ollama (default) + optional OpenAI; bounded Ollama retry/usage; streaming/fallback planned |
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
 | Advanced RAG | `aegis.rag` | P2-01–06 scoped retrieval/context, synthetic eval and exact excerpt checks; semantic/live/durable gates open |
-| MCP Gateway | `aegis.mcp` | Planned |
+| MCP Gateway | `aegis.mcp` | P3-01 internal contracts + fake read-only gateway; real transport/BNPL/workspace integration planned |
 | Sandbox Execution | `aegis.sandbox` | Planned |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
@@ -64,7 +66,8 @@ or connect to it in this task.
 
 Version **0.1.0**: **P1-01–P1-07 foundation and unit review** implemented and tested offline;
 P2-01–07 scoped retrieval/context, synthetic evaluation and exact-source publication
-checks have offline regression evidence. Live provider acceptance and durable worker integration remain pending.
+checks have offline regression evidence. P3-01 adds fake-only tool contract evidence.
+Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
@@ -75,7 +78,8 @@ deterministic render tests; see [prompt usage and boundaries](docs/prompts.md).
 The harness smoke loop composes these foundations through core ports; see
 [harness scope and usage](docs/harness.md). RAG has offline ingestion and authorized hybrid retrieval;
 see [ingestion](docs/rag.md), [hybrid retrieval](docs/hybrid-retrieval.md) and
-[local reranking/context](docs/context.md). The other four modules and worker contain
+[local reranking/context](docs/context.md) and [MCP contracts/gateway](docs/mcp.md).
+The other three modules and worker contain
 package markers only. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
@@ -84,8 +88,18 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. The local suite has **1193 passing tests**; live
+retry response/usage validation. With P3-01, the local suite has **1322 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
+
+## Run the offline MCP smoke
+
+```powershell
+uv run python -m apps.mcp_smoke
+```
+
+The fake gateway discovers approved Knowledge/BNPL metadata tools, permits an
+Analyst read and blocks Viewer BNPL access and tenant spoofing with zero dispatch.
+It needs no model, network or database. See [contracts and limits](docs/mcp.md).
 
 ## Run the offline harness smoke task
 
@@ -303,7 +317,8 @@ with read-only repository permissions and no service secrets.
 ## Current limitations
 
 There is no streaming, automatic provider fallback,
-durable prompt storage/task binding, embedding/hybrid/context pipeline, MCP server, sandbox,
+durable prompt storage/task binding, production embedding/hybrid/context pipeline,
+real MCP transport/server, sandbox,
 production authentication/authorization, cache, router, evaluation framework, durable agent execution,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local

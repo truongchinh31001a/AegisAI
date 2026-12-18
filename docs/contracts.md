@@ -180,3 +180,9 @@ P2-07 tightens existing evaluation record invariants: report digest, unique matc
 variant case order, row kind/failure labels, summary metrics and nullable usage are
 checked together. This is [record consistency](phase-two-acceptance.md), not signed
 authenticity or authorization. No contract fields, fixture pins or dependencies changed.
+
+P3-01 adds [MCP ports and envelopes](mcp.md) in `aegis.core.mcp`: approved bindings,
+descriptor pins, catalogs/views, scoped invocations/replies, successful inline
+ToolResult extension, grants/authorization stamps, limits and safe audit events.
+They are internal contracts rather than MCP JSON-RPC schemas. Policy and pin/schema
+enforcement live in `aegis.mcp`; composition and synthetic fixtures live in `apps`.

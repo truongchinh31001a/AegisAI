@@ -7,13 +7,14 @@ Phase 2 has P2-01 ingestion, P2-02 authorized lexical retrieval/citations
 P2-03 embeddings/hybrid retrieval, P2-04 local reranking/bounded context
 P2-05 synthetic retrieval evaluation, P2-06 exact-source publication checks and
 P2-07 offline regression/acceptance review, using a local task breakdown below.
+P3-01 starts Phase 3 with internal MCP contracts and a fake read-only gateway.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
-| 3 | MCP and Tool Engineering | Typed and controlled tool integration | Planned |
+| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01 fake-only contracts/gateway; real transport, resource mapping and read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
@@ -204,6 +205,23 @@ checks. The implemented offline foundation is reviewed; full Phase 2/M03/M08 and
 G2 are not accepted. Live Ollama stays deferred, and semantic/live/held-out quality,
 financial task budgeting, real identity/storage and production integration remain open.
 
-Next isolated coding task: Phase 3 MCP shared contracts and a fake read-only gateway,
-with allowlist/pinning/schema/authorization/failure tests. This is not permission to
-connect to real BNPL resources or execute actions before their controls exist.
+The next isolated task identified by this review is implemented as P3-01 below.
+
+## P3-01 boundary and next step
+
+Core defines MCP client/gateway/policy/audit ports and typed discovery/invocation
+contracts. ReadOnlyMCPGateway uses application-approved aliases, full descriptor
+pins, local schema checks, explicit tenant/role/scope/snapshot grants, one deadline
+and metadata-only audit. In-flight revocation/regrant invalidates pending results.
+The app smoke uses two synthetic metadata tools and no external connection.
+See [MCP architecture, evidence and limitations](mcp.md).
+
+This closes the requested offline P3-01 coding task, not Phase 3/M04 or G2.
+No real MCP transport, BNPL mapping/credentials, data refs, artifact writes,
+automatic retries, durable audit, runtime idempotency or task budget integration
+is implemented. Live Ollama remains deferred.
+
+Proposed next isolated task: review and implement an opt-in MCP transport adapter
+behind MCPClient with protocol translation and mocked transport contract tests.
+Real BNPL integration must first establish schema/identity/snapshot semantics and
+SELECT-only resources; this roadmap does not authorize a live connection.

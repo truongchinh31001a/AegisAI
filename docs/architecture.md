@@ -28,6 +28,8 @@ fixture smoke from live/held-out quality evidence. P2-06 adds [exact-source exce
 verification/publication checks](answers.md), separate from semantic answer verification.
 P2-07 reviews the failure boundaries and [offline acceptance matrix](phase-two-acceptance.md);
 it adds no runtime service or production wiring.
+P3-01 adds [internal MCP ports and a fake read-only gateway](mcp.md), with explicit
+allowlist/pins/schema checks and per-call authorization; real MCP/BNPL remains planned.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -76,7 +78,12 @@ flowchart TD
     AnswerCLI --> Fake
     Fake -->|untrusted JSON in excerpt smoke| Excerpts
     Excerpts --> Release[Exact excerpts / canonical citations / fresh publication checks]
-    Harness -.-> MCP[aegis.mcp: planned]
+    Harness -. future runtime wiring .-> MCP[aegis.mcp: fake read-only gateway]
+    MCPCLI[apps.mcp_smoke: synthetic metadata only] --> MCP
+    MCP --> MCPPins[Application-approved bindings and descriptor pins]
+    MCP --> MCPPolicy[Tenant / role / scope / snapshot / current revision]
+    MCP --> MCPFake[Injected FakeMCPClient: scoped in-memory fixtures]
+    MCP --> MCPAudit[Bounded metadata-only audit; failure blocks release]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -103,7 +110,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/worker` | Background application composition and lifecycle | Package marker only |
 | `apps/adapters` | Concrete SDK/infrastructure translation | Native Ollama generation/embeddings and optional OpenAI generation; not wired to API |
 | `apps/llm.py` | Explicit provider composition and CLI | Ollama with bounded retry/usage; explicit fake or optional OpenAI; no cloud fallback |
-| `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model contracts/LLMProvider; RetryPolicy and GenerationAttempt |
+| `aegis/core` | Shared framework-independent settings, contracts, provider port and errors | P1-02 envelopes; model/retry contracts; P3-01 MCP client/gateway/policy/audit ports |
 | `aegis/llm` | Provider-independent validation, fake generation and retry/accounting | FakeLLMProvider, text/action validation and RetryingLLMProvider |
 | `aegis/prompts` | Prompt registry, versioning, render and schema validation | P1-05 in-memory foundation; task binding/storage remain planned |
 | `aegis/rag` | Ingestion/versioning; tenant/ACL/time-aware reads and citations | P2-01–06 scoped retrieval/context and exact excerpts; semantic/live/durable gates open |
@@ -112,7 +119,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/context_smoke.py` | Fake-only context/generation composition | Local rerank, whole-source selection, fresh materialization and revoked-bundle denial |
 | `apps/hybrid_smoke.py` | Synthetic hybrid composition | Explicit fake vectors; cache, exact citation and revocation; no network |
 | `apps/retrieval_smoke.py` | Synthetic retrieval/citation/revocation composition | Explicit read point; exact citation; no model/network/database call |
-| `aegis/mcp` | Controlled tool integration boundary | Planned |
+| `aegis/mcp` | Controlled tool integration boundary | P3-01 pinned fake read-only gateway, scoped policy/schema validation and bounded audit; real transport deferred |
+| `apps/mcp_smoke.py` | Explicit synthetic tool composition | Knowledge/BNPL metadata fixtures; Analyst success, Viewer/spoof denial with 0 dispatch |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
@@ -224,3 +232,8 @@ not semantic grounding, source truth or a successful financial task.
 Page **16 Phase 2 review P2-07** summarizes reviewed offline boundaries, corrected
 failure cases, actual local evidence and open gates. Pages 07–15 remain historical
 snapshots. Review PASS OFFLINE does not imply G2/full Phase 2 acceptance.
+
+Page **17 MCP contracts P3-01** shows the separate fake-only discovery/invoke path,
+application-owned pins and policy, post-await revocation checks, audit/deadline
+failures and open transport/BNPL gates. Pages 07–16 remain historical snapshots.
+Read-only fake implementations do not prove external database credential restrictions.

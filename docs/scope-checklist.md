@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 18/12/2026. Baseline trước P2-07: `1cc2889`; P1 và P2-01–07
-được test offline. Live provider acceptance còn chờ.
+Ngày đối chiếu: 18/12/2026. Baseline trước P3-01: `f6ad7f2`; P1, P2-01–07 và
+P3-01 fake gateway được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -164,6 +164,14 @@ Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài li�
 
 Nguồn: Module 04, FR-04, §0.8; Phase 3. Ưu tiên P0/P1.
 
+- [x] P3-01 offline: shared MCP ports/envelopes, application allowlist và full
+  descriptor/schema/version/description pins; thay đổi bị chặn trước invoke.
+- [x] P3-01 offline: input/output validation, serialized payload caps, deadline,
+  typed errors/cancellation; không tự retry hoặc replay side effects.
+- [x] P3-01 offline: tenant/role/scope/snapshot grants, Viewer BNPL denial với
+  invocation 0, revision fence khi revoke/regrant và metadata-only audit fail-closed.
+- [x] Hai fake metadata tools Knowledge/BNPL và smoke/test fixtures synthetic;
+  không xác nhận schema hoặc credentials BNPL thật. Xem [ranh giới P3-01](mcp.md).
 - [ ] Server allowlist, discovery và tool schema/version được pin.
 - [ ] Validate input/output, giới hạn date range/rows/columns, timeout và typed errors.
 - [ ] Authorize mỗi invocation; principal/tenant do server cấp, audit cả allow và deny.
@@ -177,6 +185,8 @@ Nguồn: Module 04, FR-04, §0.8; Phase 3. Ưu tiên P0/P1.
   như một read-only query.
 
 Bằng chứng: `MCP-*`, `E2E-02/04/05/08`; schema mapping và SELECT-only integration test.
+Các checkbox chưa tick là nghiệm thu đầy đủ/live; phần fake ở trên chỉ phủ subsets
+MCP-01–04. MCP-05 credential/write-denial chưa chạy, MCP-06 data refs còn mở.
 
 ## S05 — Sandbox Execution
 
@@ -301,7 +311,7 @@ Bằng chứng: `API-*`, toàn bộ `E2E-*`; trace và artifacts thật từ syn
 | G5 — Phase 6/7 | Eval framework, harness recovery/durability | Verifier, budget, crash/replay/cancel/approval tests đạt |
 | G6 — Phase 8 | Demo/benchmark/local deployment/UI | 12 AT scenarios đạt, thresholds chốt và báo cáo kết quả thực |
 
-P2-07 chỉ review foundation offline; **G2 còn mở** vì Phase 3/MCP/read-only integration
+P2-07 review và P3-01 fake gateway chỉ có evidence offline; **G2 còn mở** vì real MCP/read-only integration
 và các gate live/semantic/production chưa được nghiệm thu. Xem [acceptance matrix](phase-two-acceptance.md).
 
 Không đưa action dùng tài nguyên thật vào smoke harness trước khi có quyền, budget
