@@ -1,7 +1,7 @@
 # Checklist phạm vi MVP AegisAI
 
-Ngày đối chiếu: 18/12/2026. Baseline trước P3-02: `e624188`; P1, P2-01–07,
-P3-01 và P3-02 được test offline. Live provider acceptance còn chờ.
+Ngày đối chiếu: 18/12/2026. Baseline trước P3-03: `f386f30`; P1, P2-01–07,
+P3-01–03 được test offline. Live provider acceptance còn chờ.
 
 Mục tiêu là một **Agent Harness tái sử dụng**, được kiểm chứng bằng luồng phân tích
 rủi ro trên dữ liệu BNPL tổng hợp. Checklist này chuyển scope thành đầu việc và
@@ -164,6 +164,10 @@ Bằng chứng: `RAG-*`, `E2E-01/10/11`; context capture không chứa tài li�
 
 Nguồn: Module 04, FR-04, §0.8; Phase 3. Ưu tiên P0/P1.
 
+- [x] P3-03 synthetic: versioned manifest/snapshot/checksums, ba BNPL business
+  tools chỉ đọc, UTC date range/row/group/column limits, currency-separated minor
+  units, partial/unavailable và independent Q3/S1 oracles. Không map BNPL thật.
+  Xem [BNPL scope](bnpl.md); test in-memory và HTTP MockTransport.
 - [x] P3-02 offline: HTTP adapter sau MCPClient, pinned protocol/profile, bounded
   JSON/SSE/pagination, correlation/scope checks và cleanup; contract tests bằng
   MockTransport, chưa kết nối server/BNPL thật. Xem [transport scope](mcp-http.md).
@@ -189,7 +193,8 @@ Nguồn: Module 04, FR-04, §0.8; Phase 3. Ưu tiên P0/P1.
 
 Bằng chứng: `MCP-*`, `E2E-02/04/05/08`; schema mapping và SELECT-only integration test.
 Các checkbox chưa tick là nghiệm thu đầy đủ/live; phần fake/mock ở trên chỉ phủ subsets
-MCP-01–04. MCP-05 credential/write-denial chưa chạy, MCP-06 data refs còn mở.
+MCP-01–04 và missing-field subset MCP-06. MCP-05 credential/write-denial chưa chạy,
+MCP-06 large data refs còn mở; business quotas mới được xác minh trên synthetic data.
 
 ## S05 — Sandbox Execution
 

@@ -1,6 +1,6 @@
 # Bộ test theo scope AegisAI
 
-Ngày: 18/12/2026. Baseline trước P3-02: `e624188`; P1, P2-01–07 và P3-01–02 được test offline.
+Ngày: 18/12/2026. Baseline trước P3-03: `f386f30`; P1, P2-01–07 và P3-01–03 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
@@ -23,6 +23,7 @@ P2-06 thêm quote-only answer contracts, exact span/citation checks và post-gen
 P2-07 rà soát regression/failure boundaries và chốt ma trận evidence offline, không đóng live/semantic gates.
 P3-01 thêm shared MCP contracts và fake read-only gateway; chưa có transport/BNPL thật.
 P3-02 thêm HTTP adapter với mock transport; chưa kết nối MCP server hoặc BNPL thật.
+P3-03 thêm versioned synthetic manifest và business tools với date/row/column quotas.
 Các case ngoài evidence bên dưới vẫn là specification **chưa triển khai/chưa chạy**; không phải
 kết quả pass hay test bị skip. Không suy ra hành vi runtime từ việc có schema.
 
@@ -472,10 +473,48 @@ protocol compliance, OAuth, real server compatibility, backend identity or read-
 DB permissions. MCP-05 credential/write-denial: **NOT RUN**. Business date/row/column
 quotas, real BNPL manifest mapping, large refs and full Phase 3/M04/G2 stay open.
 
+### P3-03 — Versioned synthetic BNPL manifest và business tools
+
+Baseline `f386f30`: **1447 tests**. New evidence:
+`tests/unit/mcp/test_bnpl.py`, `tests/contracts/test_bnpl_tools.py` và
+`tests/integration/test_bnpl_smoke.py`. Core import guard bao phủ modules mới.
+
+| Scope/case | Automated evidence |
+| --- | --- |
+| MCP-01 | Pinned read-only descriptors; configured limits alter pins; same MCPClient contract, no writable/SQL tool |
+| MCP-02 | Valid canonical UTC calendar/[start,end)/92-day interval; 92 days+1s/order/coverage rejects; row/group/column quotas; projection exactly requested; explicit truncation |
+| MCP-03 | Tenant A/B partitioned before decode; independent server/gateway policy; Viewer/stale/scope/unknown tenant zero data access; revoke/regrant/cancel fences |
+| MCP-06 subset | Versioned checksummed manifest, duplicate IDs/snapshot keys and inconsistent scope/count/data reject; missing/null fields unavailable or reduced projection, no invented numeric output |
+| Numerical oracle | Fixed six-row AT-04 oracle: A/S1 3/USD600/2/USD400; B excluded; S2 model/currency change; same-day currencies separated; zero amounts known; labels not thresholded from scores |
+| Port/packaging | Actual business engine through in-memory and HTTP MockTransport; offline CLI uses pinned resource; no runtime oracle input |
+
+Focused command:
+
+```powershell
+uv run pytest -q tests/unit/mcp/test_bnpl.py tests/contracts/test_bnpl_tools.py tests/integration/test_bnpl_smoke.py
+uv run python -m apps.bnpl_smoke
+```
+
+Kết quả local: **1522 tests passed** (1447 baseline + **75** P3-03 cases),
+focused suite 75 pass. Ruff lint/format và strict mypy (`71` source files) pass.
+`uv build` tạo wheel/sdist có đủ modules và fixture đúng raw-byte pin; wheel-only
+CLI chạy ngoài checkout với dependencies đã cài, không nhận oracle file ở runtime.
+Git attributes giữ LF cho fixture trên Windows/Linux. Diagram có 19 pages:
+XML/IDs/edge refs/top-level bounds valid, pages 07–18 giữ nguyên; chưa chạy visual
+renderer. 101 relative Markdown file links được kiểm tra tồn tại.
+Row/column/schema rejects xảy ra trước client dispatch; calendar/duration relationships
+kiểm tra ở server trước đọc snapshot, coverage trước scan. Một invalid semantic call
+vẫn tính là port attempt. No task/financial verifier, real schema/auth/credentials,
+large data refs hoặc full Phase 3/M04/G2 acceptance. MCP-05 DB write-denial: **NOT RUN**.
+Xem [BNPL contracts và decisions](bnpl.md) và diagram page 19.
+
 ## 3. Fixtures và oracle cần xây dựng
 
-Fixture dưới đây là **thiết kế**, chưa phải file dataset đã tạo. Tất cả dữ liệu là
-synthetic. Oracle là kết quả đối chiếu độc lập với output LLM hoặc code LLM sinh.
+Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có
+`fixtures/bnpl/synthetic_v1.json` và independent `fixtures/bnpl/oracles_v1.json`;
+S1 giữ nguyên oracle sáu dòng dưới đây, S2 đổi model/currency, S3/S4 thêm missing/null.
+Duplicate IDs là negative tests, không phải accepted fixture. Tất cả dữ liệu synthetic;
+oracle đối chiếu độc lập với output LLM hoặc code LLM sinh.
 
 | Fixture đề xuất | Nội dung tối thiểu | Mục đích |
 | --- | --- | --- |

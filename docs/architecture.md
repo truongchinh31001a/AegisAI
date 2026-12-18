@@ -32,6 +32,9 @@ P3-01 adds [internal MCP ports and a fake read-only gateway](mcp.md), with expli
 allowlist/pins/schema checks and per-call authorization; real MCP/BNPL remains planned.
 P3-02 adds an opt-in [HTTP transport adapter](mcp-http.md) behind MCPClient, tested
 with mock JSON/SSE responses; live compatibility/auth and BNPL integration stay open.
+P3-03 adds [versioned synthetic BNPL manifests and business tools](bnpl.md) with
+server-side date/row/column limits. Domain policy remains authoritative; the HTTP
+contract path still uses MockTransport exclusively.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -88,6 +91,9 @@ flowchart TD
     MCP --> MCPAudit[Bounded metadata-only audit; failure blocks release]
     MCP -->|injected client in contract tests| MCPHTTP[apps.adapters.mcp_http: pinned HTTP translation]
     MCPHTTP -->|offline verification| MCPMock[HTTPX MockTransport: JSON / SSE fixtures]
+    BNPLSmoke[apps.bnpl_smoke: explicit synthetic composition] --> MCP
+    MCP -->|injected client| BNPLTools[SyntheticBNPLClient: manifest / summary / flagged list]
+    BNPLTools --> BnplSnapshots[Immutable tenant and snapshot data: checksums / coverage / minor units]
     Harness -.-> Sandbox[aegis.sandbox: planned]
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -125,6 +131,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/retrieval_smoke.py` | Synthetic retrieval/citation/revocation composition | Explicit read point; exact citation; no model/network/database call |
 | `aegis/mcp` | Controlled tool integration boundary | P3-01 pinned fake read-only gateway, scoped policy/schema validation and bounded audit; real transport deferred |
 | `apps/mcp_smoke.py` | Explicit synthetic tool composition | Knowledge/BNPL metadata fixtures; Analyst success, Viewer/spoof denial with 0 dispatch |
+| `aegis/core/bnpl.py`, `aegis/mcp/bnpl.py` | Versioned synthetic read-only business boundary | P3-03 manifests, exact summaries/projected rows, quotas and unavailable/partial status; real BNPL not mapped |
+| `apps/bnpl_smoke.py` | Explicit synthetic business composition | Packaged pinned fixture, Q3/S1 oracle and current tenant/snapshot grants; no network/database |
 | `aegis/sandbox` | Isolated execution boundary | Planned |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
@@ -246,3 +254,8 @@ Page **18 MCP transport P3-02** shows the unchanged domain port, explicit tenant
 endpoint/bindings, protocol/profile validation, bounded JSON/SSE and pagination,
 cleanup/error handling and mock gateway tests. Pages 07–17 are historical snapshots.
 No live server or database authorization acceptance is implied.
+
+Page **19 Synthetic BNPL P3-03** shows immutable scoped snapshots, versioned
+manifest, bounded business queries, exact currency-separated arithmetic and
+partial/unavailable semantics. Pages 07–18 remain historical snapshots; neither
+the in-memory path nor mock HTTP path establishes real read-only credentials.

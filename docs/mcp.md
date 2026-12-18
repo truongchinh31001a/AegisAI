@@ -145,5 +145,7 @@ bounded JSON/SSE and pagination, behind the same port. The P3-01 smoke above rem
 fake-only. Stdio, OAuth/token issuance, notification subscriptions,
 external server deployment, Knowledge-to-RAG integration, BNPL resource mapping,
 large refs, Workspace artifact writes/approvals/idempotency, durable audit and
-production API/worker/harness wiring remain unimplemented. Full Phase 3/M04 and
+production API/worker/harness wiring remain unimplemented. P3-03 adds separate
+[synthetic BNPL business tools](bnpl.md); the P3-01 metadata smoke is unchanged.
+Full Phase 3/M04 and
 G2 remain open. Live Ollama stays deferred by user choice.

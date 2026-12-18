@@ -144,3 +144,8 @@ SELECT-only credentials, actual row/date/column quotas, large authorized refs,
 Workspace writes, durable audit, task budgets and production wiring remain open.
 MCP-05 database credential/write-denial is **NOT RUN**. Full Phase 3/M04 and G2
 remain open; live Ollama remains deferred. A live endpoint was not contacted.
+
+P3-03 adds [synthetic BNPL tools and manifest](bnpl.md) with business quotas and
+independent numerical oracles. Their actual implementation is exercised through
+this adapter using MockTransport; real schema/authentication/credential gates above
+remain open. The P3-02 section describes the original adapter acceptance boundary.

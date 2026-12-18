@@ -9,13 +9,14 @@ P2-05 synthetic retrieval evaluation, P2-06 exact-source publication checks and
 P2-07 offline regression/acceptance review, using a local task breakdown below.
 P3-01 starts Phase 3 with internal MCP contracts and a fake read-only gateway.
 P3-02 adds an opt-in HTTP transport adapter, verified exclusively through mocks.
+P3-03 adds synthetic versioned BNPL manifests and bounded read-only business tools.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
 | 0 | Requirement Analysis and System Design | Requirements, boundaries and architecture decisions | Initial architecture documented; broader analysis not verified |
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
-| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01 gateway + P3-02 mock-verified HTTP adapter; live transport/auth, mapping and credential gates open |
+| 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL tools; live auth/mapping/credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | Planned |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
@@ -237,6 +238,23 @@ zero-HTTP denials and revocation before release. See [transport decisions](mcp-h
 
 There is no live MCP/BNPL connection, authentication acceptance, database credential
 proof, arbitrary business mapping or API/worker/harness wiring. Phase 3/M04/G2 stay
-open. Live Ollama remains deferred. Proposed next task: define a versioned synthetic
-BNPL manifest and read-only business tools, with explicit date/row/column quotas
-and independent numerical oracles, before reviewing any real schema integration.
+open. Live Ollama remains deferred. The proposed synthetic business-tool task is
+implemented as P3-03 below; this P3-02 boundary remains historical.
+
+## P3-03 boundary and next step
+
+Versioned synthetic sources/transactions/manifests are sealed into immutable scoped
+snapshots with canonical checksums and explicit coverage/amount/label semantics.
+SyntheticBNPLClient implements get_data_manifest, get_risk_summary and
+list_flagged_transactions behind the same MCPClient port. The gateway and server
+independently enforce current policy; date intervals, row/group counts and column
+projections are bounded. Currency groups never merge and integer minor units avoid
+float arithmetic. Missing inputs yield unavailable; cut lists are explicitly partial.
+See [contracts, fixture oracle and scope](bnpl.md).
+
+The public fixture and independent AT-04 oracles run in memory and through the
+HTTP adapter using MockTransport. This is not real schema mapping, DB read-only
+credential proof, financial task verification or full Phase 3/M04/G2 acceptance.
+Live Ollama remains deferred. Proposed next task: scoped/checksummed large-result
+references with fresh authorization at point of use, before sandbox/context wiring.
+Real BNPL integration still requires explicit schema, identity and credential review.

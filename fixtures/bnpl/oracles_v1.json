@@ -1,0 +1,66 @@
+{
+  "version": "bnpl-oracles-v1",
+  "source": "docs/test-plan.md AT-04 six-row oracle; independent fixed expected values",
+  "query": {
+    "start": "2026-07-01T00:00:00Z",
+    "end": "2026-10-01T00:00:00Z"
+  },
+  "A_S1": {
+    "matched_rows": 3,
+    "groups": [
+      {
+        "group": "USD",
+        "currency": "USD",
+        "transaction_count": 3,
+        "amount_minor": 60000,
+        "flagged_count": 2,
+        "flagged_amount_minor": 40000
+      }
+    ],
+    "flagged_ids": [
+      "tx-01",
+      "tx-03"
+    ]
+  },
+  "B_S1": {
+    "matched_rows": 1,
+    "groups": [
+      {
+        "group": "USD",
+        "currency": "USD",
+        "transaction_count": 1,
+        "amount_minor": 70000,
+        "flagged_count": 1,
+        "flagged_amount_minor": 70000
+      }
+    ],
+    "flagged_ids": [
+      "tx-06"
+    ]
+  },
+  "A_S2": {
+    "matched_rows": 3,
+    "groups": [
+      {
+        "group": "EUR",
+        "currency": "EUR",
+        "transaction_count": 1,
+        "amount_minor": 5000,
+        "flagged_count": 1,
+        "flagged_amount_minor": 5000
+      },
+      {
+        "group": "USD",
+        "currency": "USD",
+        "transaction_count": 2,
+        "amount_minor": 17500,
+        "flagged_count": 1,
+        "flagged_amount_minor": 2500
+      }
+    ],
+    "flagged_ids": [
+      "tx-07",
+      "tx-08"
+    ]
+  }
+}

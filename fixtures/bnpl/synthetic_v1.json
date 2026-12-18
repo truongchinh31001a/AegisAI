@@ -1,0 +1,247 @@
+{
+  "version": "bnpl-synthetic-v1",
+  "snapshots": [
+    {
+      "tenant_id": "A",
+      "snapshot_id": "S1",
+      "captured_at": "2026-10-02T00:00:00Z",
+      "coverage_start": "2026-06-01T00:00:00Z",
+      "coverage_end": "2026-10-02T00:00:00Z",
+      "available_columns": [
+        "transaction_id",
+        "event_time",
+        "amount_minor",
+        "currency",
+        "predicted_label",
+        "prediction_score",
+        "prediction_time",
+        "model_version",
+        "customer_pseudonym"
+      ],
+      "rows": [
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S1",
+          "transaction_id": "tx-01",
+          "event_time": "2026-07-01T00:00:00Z",
+          "amount_minor": 10000,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": "0.90",
+          "prediction_time": "2026-07-01T00:00:00Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-01"
+        },
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S1",
+          "transaction_id": "tx-02",
+          "event_time": "2026-08-15T12:00:00Z",
+          "amount_minor": 20000,
+          "currency": "USD",
+          "predicted_label": "clear",
+          "prediction_score": "0.99",
+          "prediction_time": "2026-08-15T12:00:00Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-02"
+        },
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S1",
+          "transaction_id": "tx-03",
+          "event_time": "2026-09-30T23:59:59Z",
+          "amount_minor": 30000,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": "0.20",
+          "prediction_time": "2026-09-30T23:59:59Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-03"
+        },
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S1",
+          "transaction_id": "tx-04",
+          "event_time": "2026-10-01T00:00:00Z",
+          "amount_minor": 100000,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": "0.50",
+          "prediction_time": "2026-10-01T00:00:00Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-04"
+        },
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S1",
+          "transaction_id": "tx-05",
+          "event_time": "2026-06-30T23:59:59Z",
+          "amount_minor": 99900,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": "0.50",
+          "prediction_time": "2026-06-30T23:59:59Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-05"
+        }
+      ]
+    },
+    {
+      "tenant_id": "B",
+      "snapshot_id": "S1",
+      "captured_at": "2026-10-02T00:00:00Z",
+      "coverage_start": "2026-06-01T00:00:00Z",
+      "coverage_end": "2026-10-02T00:00:00Z",
+      "available_columns": [
+        "transaction_id",
+        "event_time",
+        "amount_minor",
+        "currency",
+        "predicted_label",
+        "prediction_score",
+        "prediction_time",
+        "model_version",
+        "customer_pseudonym"
+      ],
+      "rows": [
+        {
+          "tenant_id": "B",
+          "snapshot_id": "S1",
+          "transaction_id": "tx-06",
+          "event_time": "2026-08-01T00:00:00Z",
+          "amount_minor": 70000,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": "0.50",
+          "prediction_time": "2026-08-01T00:00:00Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-06"
+        }
+      ]
+    },
+    {
+      "tenant_id": "A",
+      "snapshot_id": "S2",
+      "captured_at": "2026-10-02T00:00:00Z",
+      "coverage_start": "2026-06-01T00:00:00Z",
+      "coverage_end": "2026-10-02T00:00:00Z",
+      "available_columns": [
+        "transaction_id",
+        "event_time",
+        "amount_minor",
+        "currency",
+        "predicted_label",
+        "prediction_score",
+        "prediction_time",
+        "model_version",
+        "customer_pseudonym"
+      ],
+      "rows": [
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S2",
+          "transaction_id": "tx-01",
+          "event_time": "2026-07-01T00:00:00Z",
+          "amount_minor": 15000,
+          "currency": "USD",
+          "predicted_label": "clear",
+          "prediction_score": "0.50",
+          "prediction_time": "2026-07-01T00:00:00Z",
+          "model_version": "synthetic-m2",
+          "customer_pseudonym": "syn-c-tx-01"
+        },
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S2",
+          "transaction_id": "tx-07",
+          "event_time": "2026-08-20T00:00:00Z",
+          "amount_minor": 5000,
+          "currency": "EUR",
+          "predicted_label": "flagged",
+          "prediction_score": "0.50",
+          "prediction_time": "2026-08-20T00:00:00Z",
+          "model_version": "synthetic-m2",
+          "customer_pseudonym": "syn-c-tx-07"
+        },
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S2",
+          "transaction_id": "tx-08",
+          "event_time": "2026-09-20T00:00:00Z",
+          "amount_minor": 2500,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": "0.50",
+          "prediction_time": "2026-09-20T00:00:00Z",
+          "model_version": "synthetic-m2",
+          "customer_pseudonym": "syn-c-tx-08"
+        }
+      ]
+    },
+    {
+      "tenant_id": "A",
+      "snapshot_id": "S3",
+      "captured_at": "2026-10-02T00:00:00Z",
+      "coverage_start": "2026-06-01T00:00:00Z",
+      "coverage_end": "2026-10-02T00:00:00Z",
+      "available_columns": [
+        "transaction_id",
+        "event_time",
+        "currency",
+        "predicted_label",
+        "prediction_score",
+        "prediction_time",
+        "model_version",
+        "customer_pseudonym"
+      ],
+      "rows": [
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S3",
+          "transaction_id": "tx-09",
+          "event_time": "2026-08-01T00:00:00Z",
+          "amount_minor": null,
+          "currency": "USD",
+          "predicted_label": "flagged",
+          "prediction_score": null,
+          "prediction_time": "2026-08-01T00:00:00Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-09"
+        }
+      ]
+    },
+    {
+      "tenant_id": "A",
+      "snapshot_id": "S4",
+      "captured_at": "2026-10-02T00:00:00Z",
+      "coverage_start": "2026-06-01T00:00:00Z",
+      "coverage_end": "2026-10-02T00:00:00Z",
+      "available_columns": [
+        "transaction_id",
+        "event_time",
+        "amount_minor",
+        "currency",
+        "predicted_label",
+        "prediction_score",
+        "prediction_time",
+        "model_version",
+        "customer_pseudonym"
+      ],
+      "rows": [
+        {
+          "tenant_id": "A",
+          "snapshot_id": "S4",
+          "transaction_id": "tx-10",
+          "event_time": "2026-08-01T00:00:00Z",
+          "amount_minor": 1000,
+          "currency": "USD",
+          "predicted_label": null,
+          "prediction_score": null,
+          "prediction_time": "2026-08-01T00:00:00Z",
+          "model_version": "synthetic-m1",
+          "customer_pseudonym": "syn-c-tx-10"
+        }
+      ]
+    }
+  ]
+}

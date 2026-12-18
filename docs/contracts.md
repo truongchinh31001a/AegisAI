@@ -191,3 +191,8 @@ P3-02 leaves those domain ports unchanged. The [HTTP adapter](mcp-http.md) trans
 a pinned MCP revision and explicit version/scope metadata into the same catalog and
 reply envelopes. Server assertions are checked rather than filled from the request;
 they do not establish authentication or external read-only permissions.
+
+P3-03 adds [synthetic BNPL contracts](bnpl.md) in aegis.core.bnpl: immutable scoped
+snapshot/manifest, explicit source mapping and minor-unit records, limits and
+complete/partial/unavailable results. Core validates metadata/integrity/shape;
+aegis.mcp.bnpl performs authorized read calculations. Shared MCP ports are unchanged.
