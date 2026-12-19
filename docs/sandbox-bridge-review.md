@@ -6,6 +6,10 @@ dispatch remain disabled. There is no listener, live transport, production
 credential verifier, effect consumer, Docker connection or submitted-code runner.
 The previous runtime RPC v2 and runner frame v1 remain separate and unchanged.
 
+This is the historical P4-06 review. P4-07 adds a separate
+[durable fake consumer/backend reference](sandbox-effects.md); production effects
+and real backend fencing remain open. The wire and NO_DISPATCH review are unchanged.
+
 ```powershell
 uv run pytest -q tests/integration/test_sandbox_bridge_regressions.py
 uv run python -m apps.sandbox_bridge_design

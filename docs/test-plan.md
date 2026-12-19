@@ -760,6 +760,36 @@ restore acceptance. Không kết nối Docker hoặc thực thi submitted code. 
 18 isolation cases giữ nguyên NOT_RUN; Phase 4/FR-05/S05/G3, E2E-06/AT-06 vẫn
 NOT ACCEPTED. Không suy ra coverage/benchmark/remote CI hoặc live BNPL/Ollama pass.
 
+### P4-07 — Durable effect admission/outcomes và fake backend fencing
+
+Baseline `96d4f11`: 2299 tests. Thêm **88 cases**; full suite **2387 tests passed**,
+Ruff lint/format và strict mypy (100 source files) pass local. Xem
+[effect semantics](sandbox-effects.md) và [ADR 0007](adr/0007-durable-fake-effects.md).
+
+| Evidence | File | Phạm vi / giới hạn |
+| --- | --- | --- |
+| Admission/outcome contracts | `tests/contracts/test_sandbox_effect_contracts.py` | Synthetic-only/disabled; issued session/owner/effect/receipt binding, finite deadline, state/revision graph và terminal no-reopen; START giữ resource pin |
+| Single admission / lifecycle | `tests/integration/test_sandbox_effects.py` | Competing consumers, repeated calls/new consumer IDs bị chặn; CREATE/START chỉ ghi fake receipts; exact CREATE resource; admission/events atomic, không persist code/raw credential/token |
+| Crash-window / epoch | Same file | Close/reopen tại ADMITTED, DISPATCHING, fake receipt commit và outcome commit; pin/takeover/quarantine; old consumer và connection khác bị fence; recovery không gửi effect |
+| Revoke / timeout / cancel | Same file | Revoke tại admission/backend/outcome; policy/expiry/seal/storage loss; trước/sau fake apply; repeated cancel và pre-cancel; outcome thật của fake vẫn lưu nhưng publication mất quyền bị deny |
+| Outcome/recovery failures | Same file | Lost reply/disconnect; uncertain COMMIT tại 3 transaction boundaries, failed rollback/audit; fake receipt và retargeted journal replies bị kiểm; failure accounting không được đóng admission execution khác; cleanup cần current owner + original token; corruption/meta/FK denied before takeover |
+| Offline composition | Same file + `apps.sandbox_effects_smoke` | Lost fake CREATE reply → pinned reopen → APPLIED fact, ownership QUARANTINED, replay blocked; no real backend/daemon/code |
+
+```powershell
+uv run pytest -q tests/contracts/test_sandbox_effect_contracts.py tests/integration/test_sandbox_effects.py
+uv run python -m apps.sandbox_effects_smoke
+```
+
+Crash windows là mô hình local close/reopen, không phải process kill/power-loss.
+Fake backend dùng cùng SQLite transaction domain để kiểm fence + ghi synthetic
+mutation; không suy ra remote fencing hoặc distributed exactly-once. Recovery
+ABORTED chỉ đóng fake admission, không chứng minh resource thật vắng mặt.
+Không thêm wire dispatch endpoint, production auth, actual backend/runner/isolation,
+source-ref materialization hay real task budget. Profile và 18 isolation scenarios
+giữ nguyên NOT_RUN; full Phase 4/FR-05/S05/G3 và E2E-06/AT-06 vẫn NOT ACCEPTED.
+Live BNPL/schema/auth/SELECT-only credentials và Ollama gates không đổi; không có
+benchmark/coverage/remote CI claim.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

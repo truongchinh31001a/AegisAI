@@ -5,6 +5,8 @@ The P4-04 counts/evidence below remain a historical review; production authentic
 real effects and end-to-end durable runtime recovery are still not accepted.
 P4-06 adds [mock wire/consumer-boundary and storage recovery evidence](sandbox-bridge-review.md)
 in the companion matrix below; the P4-04/P4-05 counts remain historical.
+P4-07 adds a [durable synthetic effect reference](sandbox-effects.md) and matrix
+below. Real backend effects/fencing and runtime recovery are still not accepted.
 
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
@@ -106,3 +108,32 @@ The runtime RPC v2, runner codec, fixtures, profile and 18 NOT_RUN isolation sce
 are unchanged. No daemon connection or submitted-code execution was performed.
 Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED. Live BNPL/schema/auth/
 SELECT-only credentials and Ollama gates remain open.
+
+## P4-07 durable fake effect evidence
+
+Baseline `96d4f11`: 2,299 tests. **88 new cases; 2,387 full-suite tests pass**.
+Ruff lint/format and strict mypy (100 source files) pass locally. No benchmark,
+coverage, remote CI, actual process crash or production runtime claim is implied.
+
+| Scope | Local evidence / status | Remaining gate |
+| --- | --- | --- |
+| Durable admission | PASS OFFLINE: unique lifetime lease/effect admission and dispatch marker, bounded immutable history, concurrent/repeated consumers denied | Real distributed admission/operational retention NOT IMPLEMENTED |
+| Fake backend fence | PASS OFFLINE: current epoch/owner/revision/seal/admission and fresh auth checked in synthetic mutation transaction; separate connection takeover blocks stale consumer | Independent real backend fence/remote action protocol NOT IMPLEMENTED |
+| Synthetic CREATE/START | PASS OFFLINE: stored CREATE resource must match START; no code/inputs/raw tokens persisted, no automatic ownership confirmation | Runner/image/resource observation/materialization NOT IMPLEMENTED |
+| Outcome ambiguity | PASS OFFLINE: fake receipt and outcome acknowledgement separated, lost reply/commit ack/audit failure retain truthful evidence, forged acknowledgement denied | Actual remote outcome lookup, durable backend identity and crash recovery NOT RUN |
+| Revoke/cancel/timeout | PASS OFFLINE: pre/post mutation authority loss, repeated/pre-cancel and storage loss; no replay, late apply blocked, applied fact retained but unauthorized publication denied | Real in-flight fencing, signals/process cleanup and service deadline NOT RUN |
+| Scoped recovery | PASS OFFLINE: fresh owner cleanup plus original token; receipt→APPLIED, absent fake receipt→ABORTED atomically; no unseal/adoption | Lost-secret/vault/restore/orphan recovery NOT IMPLEMENTED |
+| Storage lifecycle | PASS OFFLINE: explicit new file, no legacy auto-migration, pinned reopen, all effect evidence validated within takeover, corruption/failed rollback poison fail closed | Actual power loss/fsync/process kill/distributed storage NOT RUN |
+
+New tests: [contracts](../tests/contracts/test_sandbox_effect_contracts.py) and
+[local integration](../tests/integration/test_sandbox_effects.py). The
+[offline smoke](../apps/sandbox_effects_smoke.py) recovers a lost fake reply after
+pinned reopen while ownership stays QUARANTINED.
+
+Backend effects here are synthetic receipt rows sharing SQLite's transaction domain.
+APPLIED is not a real resource/cleanup assertion, and ABORTED is not proof of real
+absence. No distributed exactly-once guarantee or Docker execution is accepted.
+P4-06 wire/review, runtime RPC/runner codec, profile and all 18 NOT_RUN scenarios
+stay unchanged. Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED.
+Production auth/listener, actual backend fencing/runner/isolation, live BNPL/schema/
+auth/SELECT-only credentials and live Ollama gates remain open.

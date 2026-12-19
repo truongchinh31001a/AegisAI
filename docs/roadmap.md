@@ -18,6 +18,7 @@ P4-03 adds restricted mock RPC transport and a bounded lifecycle supervisor.
 P4-04 reviews failure/recovery and launcher/runner framing with offline regressions.
 P4-05 designs authenticated bridge authority and persistent ownership/reconciliation with local reference tests.
 P4-06 reviews mock bridge wire/consumer boundary and lost-credential/storage failure recovery.
+P4-07 adds durable fake effect admission/outcomes and a fenced synthetic backend.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -25,7 +26,7 @@ P4-06 reviews mock bridge wire/consumer boundary and lost-credential/storage fai
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–06 offline foundation/review, auth/journal and mock bridge wire; real runtime/auth/effect-consumer/isolation/recovery gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–07 offline references, mock wire and durable fake effects; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -418,6 +419,27 @@ unchanged. Production auth/listener, durable consumer claim/backend fencing,
 vault/adoption, real storage crash/restore and end-to-end runtime restart remain
 unimplemented/unaccepted. Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 stay open.
 
-Next isolated work should design durable effect admission/outcome tracking and
-backend fencing behind a fake consumer, with crash/revoke/cancel regressions,
-before enabling a real backend. This is a proposed next task, not implemented work.
+The proposed durable fake-effect task is implemented as P4-07 below.
+
+## P4-07 durable effect admission/outcomes and fake backend fencing
+
+An explicit new-file SQLite extension persists unique lease/effect admission,
+DISPATCHING, bounded history and APPLIED/UNKNOWN/ABORTED outcomes. A bounded
+domain fake consumer rechecks current bridge authority; the backend checks the
+live fence/exact ownership/admission and fresh policy inside its synthetic mutation
+transaction. Backend receipt commit and consumer acknowledgement are separate,
+so lost replies retain evidence without replay. Cleanup-authorized recovery with
+the original lease/token records only a stored fake fact or closes admission;
+ownership remains sealed/quarantined after takeover. Wire and real execution stay
+disabled. See [semantics/recovery](sandbox-effects.md) and
+[ADR 0007](adr/0007-durable-fake-effects.md).
+
+Local evidence: 88 new cases, 2,387 full-suite tests; Ruff lint/format and strict
+mypy (100 source files) pass. Interruption windows use local close/reopen and
+injected faults, not process kill/power loss. No daemon or submitted code ran.
+Fake backend effects and fences share SQLite's transaction domain; no distributed
+exactly-once or real backend fencing acceptance is implied. The profile and 18
+NOT_RUN isolation scenarios remain unchanged. Production auth/listener, remote
+fenced effects/outcome lookup, vault/adoption/restore, real runner/isolation and
+supervisor restart remain open; full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 stay
+NOT ACCEPTED. Live BNPL/auth/SELECT-only credentials and Ollama gates are unchanged.

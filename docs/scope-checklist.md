@@ -233,6 +233,10 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
   review luôn NO_DISPATCH; status theo owner khi mất token không cấp quyền mutation.
 - [x] Regression cho post-commit revoke/takeover, sai receipt/audit/root/FK,
   lost reply và uncertain COMMIT/failed rollback; connection phải reopen/pin rõ ràng.
+- [x] P4-07: admission duy nhất cho lease/CREATE-or-START, durable dispatch marker,
+  outcome/history và fake backend kiểm fence/quyền hiện tại trong transaction.
+- [x] Crash-window/revoke/cancel/lost-ack regression; recovery chỉ đối chiếu synthetic
+  receipt và đóng admission, không replay effect hoặc bỏ seal/quarantine ownership.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
@@ -242,7 +246,10 @@ không phải chứng cứ OS cleanup/isolation hay durable recovery.
 Xem [P4-05 bridge design](sandbox-bridge.md). Real mTLS/JWT/IAM, effect dispatch,
 power-loss/distributed storage và durable runtime recovery vẫn chưa nghiệm thu.
 Xem [P4-06 wire/recovery review](sandbox-bridge-review.md); chưa có durable effect
-consumer/backend fencing, khôi phục secret hay adoption. 18 isolation cases vẫn NOT_RUN.
+consumer/backend fencing cho runtime thật, khôi phục secret hay adoption.
+Xem [P4-07 durable fake effects](sandbox-effects.md): chỉ có local SQLite + fake
+consumer/backend; không chứng minh remote fencing hay actual crash/isolation.
+18 isolation cases vẫn NOT_RUN.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.

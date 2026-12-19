@@ -298,3 +298,28 @@ class AuthenticatedBridgeDesign:
         self._policy.authorize_cleanup(identity, record)
         record = self._published(credential, identity, "launcher:cleanup", record, record)
         return bridge_receipt(record)
+
+    def check_effect_authority(self, credential: SecretStr, intent: BridgeIntent) -> None:
+        """Auth/policy half of a synthetic backend gate; journal must check live ownership."""
+        intent = validate_contract(BridgeIntent, intent)
+        identity = self._identity(credential, "launcher:run")
+        if (identity.service_id, identity.tenant_id) != (
+            intent.record.service_id,
+            intent.record.tenant_id,
+        ):
+            raise ForbiddenError()
+        self._policy.authorize_run(identity, intent.record.plan_checksum)
+        self._fresh(credential, identity, "launcher:run")
+        self._policy.authorize_run(identity, intent.record.plan_checksum)
+
+    def review_effect_cleanup(self, credential: SecretStr, lease: RuntimeLease) -> OwnershipRecord:
+        identity, record = self._owned(credential, lease, "launcher:cleanup")
+        return self._published(credential, identity, "launcher:cleanup", record, record)
+
+    def check_effect_cleanup(self, credential: SecretStr, record: OwnershipRecord) -> None:
+        """Auth/policy half only; no raw token recovery or remote cleanup permission."""
+        record = validate_contract(OwnershipRecord, record)
+        identity = self._identity(credential, "launcher:cleanup")
+        self._policy.authorize_cleanup(identity, record)
+        self._fresh(credential, identity, "launcher:cleanup")
+        self._policy.authorize_cleanup(identity, record)

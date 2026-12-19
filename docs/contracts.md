@@ -255,3 +255,11 @@ fresh authority; VALIDATED_NO_DISPATCH is not a consumer claim. Owner cleanup
 status can inspect by lease ID without a lost token, but cannot mutate/recover it.
 The app-only mock wire never returns full intents/records or accepts caller
 identity/observation. Runtime RPC v2 and ownership-record-v1 are unchanged.
+
+P4-07 adds [EffectAdmission, FakeEffectReceipt and synthetic journal/backend ports](sandbox-effects.md).
+Admissions bind a server-minted effect ID, consumer, exact issued ownership/session
+and one CREATE/START obligation. ADMITTED→DISPATCHING→APPLIED/UNKNOWN and scoped
+ABORTED recovery have bounded immutable history and no terminal replay. Outcomes
+must match persisted fake evidence. Execution remains disabled; synthetic APPLIED
+does not confirm actual resources, unseal ownership or grant dispatch permission.
+These internal snapshots contain ownership digests and are not public wire DTOs.

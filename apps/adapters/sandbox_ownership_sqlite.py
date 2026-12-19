@@ -309,8 +309,12 @@ class SQLiteOwnershipJournal:
             (record.lease_id, canonical_json(event.model_dump(exclude={"sequence"}))),
         )
 
+    def _check_claim_extensions(self) -> None:
+        """Optional local-reference tables must validate inside the takeover transaction."""
+
     def claim(self) -> JournalSession:
         with self._transaction() as con:
+            self._check_claim_extensions()
             meta = self._meta()
             if con.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise VerificationFailedError()

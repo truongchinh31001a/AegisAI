@@ -9,6 +9,8 @@ separate and is not advertised as an authenticated production endpoint.
 P4-06 adds a separate [mock wire/consumer-boundary and recovery review](sandbox-bridge-review.md).
 The P4-05 evidence below is historical; current publication and uncertain-storage
 behavior include the P4-06 checks.
+P4-07 adds [durable synthetic admissions/outcomes and fake backend fencing](sandbox-effects.md)
+in an explicit new-file journal extension; this does not enable real dispatch.
 
 ```powershell
 uv run python -m apps.sandbox_bridge_design
