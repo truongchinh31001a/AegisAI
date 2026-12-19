@@ -22,6 +22,7 @@ P4-07 adds durable fake effect admission/outcomes and a fenced synthetic backend
 P4-08 reviews fake-effect failure/recovery, terminal read-back and history coherence.
 P4-09 adds independent fake backend epoch/outcome authority and two-store reconciliation.
 P4-10 reviews independent backend publication, terminal contradictions and recovery.
+P4-11 adds optional pinned local interprocess bootstrap coordination for the fake backend.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -29,7 +30,7 @@ P4-10 reviews independent backend publication, terminal contradictions and recov
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–10 offline references/review and independent fake backend outcomes; real runtime/auth/backend/isolation/recovery gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -514,3 +515,28 @@ distributed atomicity. No daemon or submitted code ran. Schemas/wire/profile and
 auth, real backend/runner/isolation, actual crash/restore and supervisor integration
 remain open. Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED;
 live BNPL/auth/read-only credentials and Ollama gates remain unchanged.
+
+## P4-11 local interprocess fake-backend bootstrap coordinator
+
+An optional third pinned SQLite file holds one writer transaction across backend
+quiesce→ownership claim→backend activate. The app checks config/pair pins before
+mutation and retained lock/pins at step boundaries. Acquisition waits are bounded;
+there is no TTL theft, retry loop or fallback. Ambiguous acquisition/release retires
+the handle; failed release suppresses the response without rolling back A/B facts.
+The smoke provisions/reopens C; legacy callers without an explicit coordinator
+remain single-process only. Backend lookup needs neither A nor C and current run/
+cleanup authorization remains mandatory. See [design/recovery](sandbox-coordinator.md)
+and [ADR 0011](adr/0011-local-bootstrap-coordinator.md).
+
+Local evidence: **42 new cases; 2,589 full-suite tests pass**, Ruff lint/format and
+strict mypy (107 source files). Three spawned metadata-process cases verify held
+lock contention, normal/abrupt helper exit and paused cross-process bootstrap.
+The rest cover provisioning/pins/budgets/corruption, failure/cancellation/lost-lock
+boundaries, uncertain acquisition/release and source/auth independence. No Docker
+or submitted code ran. Only same-file/pins cooperating local processes are covered;
+network/multi-host/distributed leases, bypassing callers and hostile/coherent
+storage rollback remain outside acceptance. A/B/wire/profile and 18 NOT_RUN
+isolation scenarios are unchanged. Production auth, real backend/runner/isolation,
+actual crash/restore and full supervisor recovery remain open. Full Phase 4/FR-05/
+S05/G3 and E2E-06/AT-06 are NOT ACCEPTED; live BNPL/auth/read-only/Ollama gates
+are unchanged.

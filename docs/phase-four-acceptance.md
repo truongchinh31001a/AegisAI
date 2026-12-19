@@ -13,6 +13,8 @@ P4-09 adds a [separate fake backend authority](sandbox-independent-backend.md);
 only the local synthetic subset is accepted, with real and multi-process gates open.
 P4-10 adds [independent backend failure/recovery review](sandbox-independent-recovery.md);
 its companion matrix below does not change historical counts or live acceptance.
+P4-11 adds [optional local interprocess coordination](sandbox-coordinator.md);
+earlier single-process limitations remain historical/legacy-path evidence.
 
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
@@ -225,3 +227,28 @@ daemon connection or submitted code execution occurred. Real backend/auth,
 multi-process coordinator, crash/restore, runner/isolation/artifacts and full
 supervisor restart remain open; full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain
 NOT ACCEPTED. Live BNPL/auth/read-only credentials and Ollama gates are unchanged.
+
+## P4-11 local interprocess bootstrap coordinator
+
+Baseline `789b8b3`: 2,547 tests; **42 new cases**, **2,589 full-suite tests passed**.
+Ruff lint/format and strict mypy (107 source files) pass locally. Evidence:
+[new regressions](../tests/integration/test_sandbox_coordinator.py),
+[design/recovery matrix](sandbox-coordinator.md) and
+[ADR 0011](adr/0011-local-bootstrap-coordinator.md).
+
+| Reviewed boundary | Status / evidence | Limits |
+| --- | --- | --- |
+| Local interprocess serialization | PASS OFFLINE: child holds C/pauses bootstrap after quiesce; competing parent cannot advance B/A | All participants must use same retained local C/pins and coordinated path |
+| Provision/pins/bounded acquisition | PASS OFFLINE: explicit create/reopen, exact three pins/schema/settings, strict wait bound, no fallback | Application retains/distributes pins; no discovery or privileged bypass prevention |
+| Recovery at bootstrap boundaries | PASS OFFLINE: errors/cancellation/lost lock preserve reached A/B state and deny later steps | No atomic A/B/C/auth transaction or rollback inference |
+| Uncertain acquisition/release | PASS OFFLINE: no leaked lock; retire ambiguous handle; release loss suppresses composition even if B ACTIVE | Explicit pinned reopen and complete new bootstrap required |
+| Helper exit | PASS OFFLINE: normal/abrupt trusted metadata helper exit releases OS SQLite lock | Not sandbox/process-tree cleanup, power loss, fsync or real runtime recovery |
+| Authority/source independence | PASS OFFLINE: coordinator grants no run rights; B lookup works with A/C closed | Synthetic authentication; no production workload verifier |
+
+This accepts the cooperating **local interprocess** mutex only. The retained legacy
+path remains single-process. Distributed coordinator leases, multiple hosts/network
+filesystems, hostile file replacement/coherent rollback, production auth and real
+backend/runtime controls remain open. No daemon or submitted code execution; A/B
+schemas, wire/profile and 18 NOT_RUN scenarios are unchanged. Full Phase 4/FR-05/
+S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED. Live BNPL/auth/read-only credentials
+and Ollama gates remain open.

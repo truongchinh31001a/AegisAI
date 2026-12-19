@@ -48,6 +48,10 @@ class SQLiteIndependentEffectJournal(SQLiteFakeEffectJournal):
             "REFERENCES effect_admissions(effect_id), body TEXT NOT NULL, checksum TEXT NOT NULL)"
         )
 
+    @property
+    def backend_id(self) -> str:
+        return self._backend_id
+
     def _extension(self) -> None:
         super()._extension()
         row = self._connection.execute("SELECT backend_id FROM backend_pin WHERE id=1").fetchone()

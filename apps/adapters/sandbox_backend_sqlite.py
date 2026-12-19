@@ -152,6 +152,14 @@ class SQLiteIndependentFakeBackend:
     def close(self) -> None:
         self._connection.close()
 
+    @property
+    def backend_id(self) -> str:
+        return self._backend_id
+
+    @property
+    def journal_store_id(self) -> str:
+        return self._journal_id
+
     @contextmanager
     def _transaction(self) -> Iterator[sqlite3.Connection]:
         if self._poisoned:

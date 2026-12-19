@@ -55,6 +55,9 @@ using two pinned files with backend-first bootstrap and explicit divergence hand
 P4-10 reviews [independent backend failure/recovery](sandbox-independent-recovery.md):
 post-COMMIT read-back/fence/auth gates, pre-activation evidence validation, full
 owner/lease binding and terminal contradiction rejection without recreating authority.
+P4-11 adds [local interprocess bootstrap coordination](sandbox-coordinator.md) in
+apps, through an explicitly selected third pinned file C. A single C writer
+transaction spans B→A→B; independent backend operations never need C or A.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -153,6 +156,10 @@ flowchart TD
     BackendStore --> BackendRelease[P4-10: committed read-back / native fence / fresh authority]
     IndependentConsumer --> RecoveryDecision[P4-10: source lookup first / terminal contradictions denied]
     RecoveryDecision --> BackendPort
+    IndependentCLI --> Coordinator[P4-11 explicit file C: local interprocess writer mutex]
+    Coordinator --> Handover[Hold across quiesce B / claim A / activate B]
+    Handover --> BackendStore
+    Handover --> AdmissionStore
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -365,3 +372,10 @@ pending recovery decisions and 44 regression cases (2,547 full-suite tests). Pag
 07–30 remain historical snapshots; pages 01/06 carry current summaries. Backend
 checks use file B only; core/domain owns orchestration, apps owns SQLite. The
 single-process bootstrap mutex and real runtime/auth/isolation gates are unchanged.
+
+Page **32 Local coordinator P4-11** shows optional file C, pinned local writer-lock
+scope, failure/recovery and spawned metadata-process evidence. Pages 07–31 remain
+historical snapshots; pages 01/06 summarize the current state. The legacy path
+remains single-process; the explicit coordinated path serializes cooperating local
+processes using the same retained C. Distributed leases, cross-file atomicity and
+real runtime gates stay open. XML is checked structurally; no renderer was run.

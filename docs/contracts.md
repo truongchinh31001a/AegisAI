@@ -288,3 +288,11 @@ record, including direct backend close calls. Pending cleanup recovery remains
 authorized and bounded. Consumer lookup validates runtime/plan/token binding;
 acknowledgement validates immutable owner provenance. These are point-in-time
 consistency checks, not atomic authorization across stores or real runtime proof.
+
+P4-11 adds an [app-owned local bootstrap coordinator](sandbox-coordinator.md).
+It stores only coordinator/backend/journal pins under its own
+`synthetic-bootstrap-coordinator-v1` schema and holds one SQLite writer transaction
+across quiesce→claim→activate. It is not an effect/authorization port or public DTO;
+existing aegis contracts and A/B/wire schemas are unchanged. Application ID
+properties enable pre-mutation pin binding. Each process owns its handle; no TTL
+lease or distributed coordinator contract is introduced.

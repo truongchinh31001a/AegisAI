@@ -1,5 +1,9 @@
 # P4-10 independent fake backend failure/recovery review
 
+P4-11 adds an [optional local interprocess bootstrap coordinator](sandbox-coordinator.md).
+Counts and single-process limitations in this P4-10 review describe its historical
+baseline and the retained legacy path; real/distributed acceptance stays open.
+
 P4-10 reviews the [P4-09 two-store reference](sandbox-independent-backend.md).
 Backend B remains the independent fence/outcome authority; journal A retains
 admission/acknowledgement. No new wire operation, schema, capacity, dependency or

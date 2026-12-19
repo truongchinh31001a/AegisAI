@@ -1,5 +1,10 @@
 # P4-09 independent fake backend fencing and outcome lookup
 
+P4-11 supplies an [optional local interprocess coordinator](sandbox-coordinator.md)
+for the fake composition; the smoke now uses it. P4-09 counts below are historical.
+Omitting `coordinator=` retains the legacy single-process path. No distributed
+coordinator lease or real backend execution is added.
+
 P4-10 adds a [failure/recovery review](sandbox-independent-recovery.md) and
 [ADR 0010](adr/0010-independent-backend-recovery-review.md). Counts below remain
 P4-09 evidence. Current replies require post-COMMIT native read-back/fence and fresh
@@ -72,10 +77,11 @@ verify an external journal service or provide an execution capability.
    Stale activation tokens and lower journal fences are refused. A crash before
    activation leaves the backend SEALED and unable to apply.
 
-The local composition serializes this sequence within one process, including two
-threads using separate SQLite handles. **Cross-process coordinator serialization
-is not implemented.** Multiple independent processes require an external reviewed
-coordinator lease/lock. No atomic transaction spans these files. A journal-only
+The original composition serializes this sequence within one process, including two
+threads using separate SQLite handles. P4-11 adds an explicit coordinator for local
+processes sharing the same retained file C/pins. The path without that coordinator
+is still single-process only; distributed coordinator leases remain open.
+No atomic transaction spans these files. A journal-only
 mutation is not an implicit backend notification; all integrated takeover/seal
 paths must notify/quiesce the backend first. Already accepted backend work can
 finish while the journal is unavailable if it has not been fenced. This is why

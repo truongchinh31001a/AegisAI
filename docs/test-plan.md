@@ -889,6 +889,47 @@ production auth/crash-restore/runner/isolation và full supervisor integration v
 mở; Phase 4/FR-05/S05/G3, E2E-06/AT-06 chưa nghiệm thu. Live BNPL/auth/read-only
 credentials và Ollama gates không thay đổi.
 
+### P4-11 — Local interprocess fake-backend bootstrap coordination
+
+Baseline `789b8b3`: 2547 tests. Full suite **2589 tests passed**, Ruff lint/format
+và strict mypy (107 source files) pass local. Thêm **42 cases** trong
+`tests/integration/test_sandbox_coordinator.py`; các fixture/oracle P4-09/P4-10
+giữ nguyên. Xem [thiết kế/recovery](sandbox-coordinator.md) và
+[ADR 0011](adr/0011-local-bootstrap-coordinator.md).
+
+| Regression group | Expected decision / invariant |
+| --- | --- |
+| Explicit provision/reopen, three pins, invalid wait/ID, corrupt metadata/schema/settings | Refuse before B quiesce/A claim; no file auto-create/repair or weaker-lock fallback |
+| Same C writer lock held by spawned process | Parent contender fails within configured busy wait; B epoch/A fence unchanged |
+| Actual child bootstrap paused after B quiesce | Competing parent cannot enter bootstrap; resume child, then new complete parent bootstrap advances both fences in order |
+| Normal/abrupt trusted metadata helper exit | OS lock becomes available; new holder uses complete backend-first bootstrap, never old-token resume |
+| Failure/cancellation at quiesce/claim/activate | Release C; preserve committed B SEALED/A fence state according to the reached boundary |
+| Lost held transaction after each step | Deny later steps/composition publication; no rollback or absence inference |
+| Acquisition failure before/after actual BEGIN | No bootstrap mutation or leaked writer lock; uncertain acquired handle is retired |
+| Release failure before/after actual ROLLBACK | Suppress composition; B may already be ACTIVE; retired handle requires explicit pinned reopen and fresh bootstrap |
+| Release failure plus cancellation | Preserve cancellation, retire handle; next independent holder can proceed |
+| Reentrancy, close while held, inherited PID | Reject unsafe handle use; each process/thread opens its own connection |
+| Run authorization / source independence | C grants no run rights; backend lookup works with both C and A closed, still requires fresh backend auth |
+
+```powershell
+uv run pytest -q tests/integration/test_sandbox_coordinator.py
+uv run python -m apps.sandbox_independent_effects
+```
+
+Spawned helpers chỉ chạy code kiểm thử cố định cho metadata SQLite; không chạy
+submitted sandbox code, không kết nối Docker. Pipe handshakes có timeout; test
+không dựa vào sleep để chứng minh thứ tự. Helper abrupt exit không chứng minh
+runner/process-tree cleanup, power loss hoặc sandbox recovery. Kết quả local không
+đại diện OS/filesystem khác hoặc remote CI.
+
+Tất cả participants phải dùng cùng file C/pins và đường composition có coordinator;
+mix legacy/direct takeover hoặc dùng C khác nằm ngoài guarantee. Wait budget chỉ
+giới hạn lấy khóa; không có TTL, lease theft, async cancellation của blocked SQLite,
+automatic retry hoặc deadline toàn bootstrap. Distributed coordinator, multi-host/
+network filesystem, hostile file replacement/coherent rollback và production auth
+vẫn mở. A/B/wire/profile và 18 NOT_RUN isolation scenarios giữ nguyên; Phase 4/
+FR-05/S05/G3, E2E-06/AT-06 và các live BNPL/auth/read-only/Ollama gates chưa nghiệm thu.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

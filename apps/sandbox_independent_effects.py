@@ -13,7 +13,7 @@ from uuid import uuid4
 from pydantic import JsonValue, SecretStr
 
 from aegis.core.contracts import validate_contract
-from aegis.core.errors import ProviderUnavailableError, VerificationFailedError
+from aegis.core.errors import InvalidInputError, ProviderUnavailableError, VerificationFailedError
 from aegis.core.json import canonical_json
 from aegis.core.sandbox_backend import (
     BackendFence,
@@ -39,11 +39,12 @@ from apps.adapters.sandbox_bridge_mock import (
     MockBridgeCredential,
     MockOwnershipObserver,
 )
+from apps.adapters.sandbox_coordinator_sqlite import SQLiteBootstrapCoordinator
 from apps.adapters.sandbox_independent_journal import SQLiteIndependentEffectJournal
 from apps.sandbox_runtime_smoke import mock_design
 from apps.sandbox_smoke import demo_policy, demo_principal, demo_spec
 
-_BOOTSTRAP_LOCK = Lock()  # Local composition only; not a cross-process coordinator lease.
+_BOOTSTRAP_LOCK = Lock()  # Legacy local-only path; explicit coordinator spans processes.
 
 
 @dataclass(frozen=True)
@@ -62,10 +63,26 @@ def compose_independent_effects(
     observer: OwnershipObserver,
     clock: Callable[[], datetime],
     config: FakeEffectConsumerConfig,
+    coordinator: SQLiteBootstrapCoordinator | None = None,
 ) -> IndependentComposition:
     config = validate_contract(FakeEffectConsumerConfig, config)
-    with _BOOTSTRAP_LOCK:
+    if coordinator is not None:
+        if not isinstance(coordinator, SQLiteBootstrapCoordinator) or not isinstance(
+            backend, SQLiteIndependentFakeBackend
+        ):
+            raise InvalidInputError()
+        coordinator.bind(backend.backend_id, journal.store_id)
+        if backend.journal_store_id != journal.store_id or journal.backend_id != backend.backend_id:
+            raise VerificationFailedError()
+
+    def check() -> None:
+        if coordinator is not None:
+            coordinator.check()
+
+    with _BOOTSTRAP_LOCK if coordinator is None else coordinator.hold():
+        check()
         sealed = backend.quiesce()  # If this fails, ownership takeover MUST NOT begin.
+        check()
         bridge = AuthenticatedBridgeDesign(
             journal=journal,
             authenticator=authenticator,
@@ -73,7 +90,9 @@ def compose_independent_effects(
             observer=observer,
             clock=clock,
         )
+        check()
         fence = backend.activate(sealed, bridge.session)
+        check()
         consumer = IndependentFakeEffectConsumer(
             bridge=bridge, journal=journal, backend=backend, fence=fence, config=config
         )
@@ -129,6 +148,11 @@ async def run_smoke() -> dict[str, JsonValue]:
         )
         journal = SQLiteIndependentEffectJournal(journal_path, backend_id=backend_id, create=True)
         journal_id = journal.store_id
+        coordinator_path = Path(folder) / "coordinator.sqlite3"
+        coordinator = SQLiteBootstrapCoordinator(
+            coordinator_path, backend_id=backend_id, journal_store_id=journal_id, create=True
+        )
+        coordinator_id = coordinator.coordinator_id
         backend: SQLiteIndependentFakeBackend = _LostReplyBackend(
             backend_path,
             backend_id=backend_id,
@@ -147,6 +171,7 @@ async def run_smoke() -> dict[str, JsonValue]:
                 observer=observer,
                 clock=lambda: now,
                 config=config,
+                coordinator=coordinator,
             )
             lease = RuntimeLease(
                 runtime_instance_id=uuid4().hex,
@@ -166,6 +191,7 @@ async def run_smoke() -> dict[str, JsonValue]:
         finally:
             journal.close()
             backend.close()
+            coordinator.close()
         journal = SQLiteIndependentEffectJournal(
             journal_path, backend_id=backend_id, expected_store_id=journal_id
         )
@@ -177,6 +203,12 @@ async def run_smoke() -> dict[str, JsonValue]:
             policy=policy,
             clock=lambda: now,
         )
+        coordinator = SQLiteBootstrapCoordinator(
+            coordinator_path,
+            backend_id=backend_id,
+            journal_store_id=journal_id,
+            expected_coordinator_id=coordinator_id,
+        )
         try:
             second = compose_independent_effects(
                 journal=journal,
@@ -186,12 +218,14 @@ async def run_smoke() -> dict[str, JsonValue]:
                 observer=observer,
                 clock=lambda: now,
                 config=config,
+                coordinator=coordinator,
             )
             result = second.consumer.recover(credential, lease, "CREATE")
             ownership = second.bridge.recovery_status(credential, lease.lease_id)
         finally:
             journal.close()
             backend.close()
+            coordinator.close()
     return {
         "mode": "offline-independent-fake-backend",
         "execution": "disabled",
@@ -199,6 +233,7 @@ async def run_smoke() -> dict[str, JsonValue]:
         "recovered_outcome": result.journal.state,
         "ownership": ownership.state,
         "backend_epoch_advanced": second.fence.epoch > first.fence.epoch,
+        "bootstrap_coordination": "sqlite-local-interprocess",
         "production_auth": "NOT_IMPLEMENTED",
         "real_backend_fencing": "NOT_IMPLEMENTED",
         "daemon_connected": False,

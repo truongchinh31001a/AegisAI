@@ -249,6 +249,10 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
   current native fence/fresh authority và kiểm tra evidence trước activation.
 - [x] Terminal contradiction không tạo lại authority hoặc đóng pending backend;
   full owner/lease binding; 44 regression cases và pending-state recovery matrix offline.
+- [x] P4-11: optional local interprocess coordinator bằng file C SQLite riêng/pinned;
+  giữ writer transaction qua quiesce→claim→activate, wait hữu hạn, không TTL/steal/fallback.
+- [x] 42 regression cases: pin/storage/acquire/release/cancel/lost-lock recovery và
+  spawned metadata processes; helper exit không được tính là sandbox crash acceptance.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
@@ -268,6 +272,8 @@ Xem [P4-09 independent fake backend](sandbox-independent-backend.md); chưa có 
 backend, multi-process coordinator lease hoặc atomic transaction giữa hai stores.
 Xem [P4-10 recovery review](sandbox-independent-recovery.md); các kiểm tra local
 không thay thế production auth, actual crash/restore hoặc real runtime fencing.
+Xem [P4-11 local coordinator](sandbox-coordinator.md). Chỉ các process cùng dùng
+file C/pins mới được serialize; distributed coordinator/lease và real runtime vẫn mở.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.

@@ -65,7 +65,7 @@ or connect to it in this task.
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
 | Advanced RAG | `aegis.rag` | P2-01–06 scoped retrieval/context, synthetic eval and exact excerpt checks; semantic/live/durable gates open |
 | MCP Gateway | `aegis.mcp`, `apps.adapters.mcp_http` | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL, P3-04 local scoped refs; live/durable/workspace gates open |
-| Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–10 offline references/review, separate fake backend fencing/outcomes; real runtime/auth/backend/isolation gates open |
+| Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–11 offline references/review, independent fake backend and optional local interprocess bootstrap coordinator; real runtime/auth/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
 | Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
@@ -121,8 +121,8 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P4-10, the local suite has **2547 passing tests**; live
-acceptance and the remaining scope are recorded separately in the test plan.
+retry response/usage validation. With P4-11, the local suite has **2589 passing tests**;
+live acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Review independent backend fencing and outcomes
 
@@ -132,8 +132,9 @@ uv run python -m apps.sandbox_independent_effects
 
 This uses separate pinned journal/backend files and demonstrates lost-reply recovery
 with lookup while the journal is closed. Bootstrap quiesces the fake backend before
-ownership takeover. Execution stays disabled; real backend and multi-process
-coordinator gates remain open. See [P4-09 semantics and limits](docs/sandbox-independent-backend.md).
+ownership takeover. P4-11 supplies a pinned local SQLite coordinator across that
+sequence and uses it in this smoke. Execution stays disabled; real backend and
+distributed coordinator gates remain open. See [P4-09 semantics and limits](docs/sandbox-independent-backend.md).
 
 P4-10 adds [44 failure/recovery regressions](docs/sandbox-independent-recovery.md).
 Backend replies require committed read-back, a current native fence and fresh
@@ -141,6 +142,12 @@ authorization; activation validates persisted evidence. Terminal journal facts
 cannot recreate or overwrite contradictory backend authority. Lookup and
 acknowledgement bind the complete owner/lease context. These are offline metadata
 checks; the original 18 isolation scenarios remain NOT_RUN.
+
+P4-11 adds [local interprocess bootstrap coordination](docs/sandbox-coordinator.md):
+42 new regression cases include actual competing metadata processes and abrupt
+helper exit. Every participant must share the same retained coordinator file/pins.
+There is no TTL lease, automatic retry or cross-store atomic commit; omitting the
+explicit coordinator retains the legacy single-process composition.
 
 ## Review durable synthetic effects
 
