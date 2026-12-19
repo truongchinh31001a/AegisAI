@@ -62,8 +62,12 @@ class SQLiteOwnershipJournal:
             raise InvalidInputError()
         if expected_store_id is not None:
             validate_contract(JournalSession, {"store_id": expected_store_id, "fence": 1})
-        requested = validate_contract(OwnershipStoreConfig, config or OwnershipStoreConfig())
+        requested = validate_contract(
+            OwnershipStoreConfig, OwnershipStoreConfig() if config is None else config
+        )
         self._config = requested
+        self._poisoned = False
+        self._ready = False
         try:
             resolved = path.resolve()
             if create:
@@ -117,6 +121,9 @@ class SQLiteOwnershipJournal:
                 > persisted.max_events
             ):
                 raise VerificationFailedError()
+            if self._connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                raise VerificationFailedError()
+            self._ready = True
         except (sqlite3.Error, OSError):
             if hasattr(self, "_connection"):
                 self._connection.close()
@@ -129,27 +136,43 @@ class SQLiteOwnershipJournal:
     def close(self) -> None:
         self._connection.close()
 
-    def _rollback(self) -> None:
+    def _rollback(self) -> bool:
         try:
             if self._connection.in_transaction:
                 self._connection.execute("ROLLBACK")
+            return not self._connection.in_transaction
         except sqlite3.Error:
-            pass  # preserve safe typed failure even if the connection is already lost
+            return False
+
+    def _retire(self) -> None:
+        self._poisoned = True
+        try:
+            self._connection.close()
+        except sqlite3.Error:
+            pass
 
     @contextmanager
     def _transaction(self) -> Iterator[sqlite3.Connection]:
+        if self._poisoned:
+            raise ProviderUnavailableError()
+        phase = "BEGIN"
         try:
             self._connection.execute("BEGIN IMMEDIATE")
+            phase = "BODY"
             yield self._connection
+            phase = "COMMIT"
             self._connection.execute("COMMIT")
         except sqlite3.IntegrityError:
-            self._rollback()
+            if not self._rollback() or phase == "COMMIT":
+                self._retire()
             raise VerificationFailedError() from None
         except sqlite3.Error:
-            self._rollback()
+            if not self._rollback() or phase == "COMMIT":
+                self._retire()
             raise ProviderUnavailableError() from None
         except BaseException:
-            self._rollback()
+            if not self._rollback() or phase == "COMMIT":
+                self._retire()
             raise
 
     def _meta(self) -> sqlite3.Row:
@@ -167,11 +190,19 @@ class SQLiteOwnershipJournal:
             )
         except InvalidInputError:
             raise VerificationFailedError() from None
+        if self._ready and (
+            row["store_id"] != self.store_id
+            or row["max_records"] != self._config.max_records
+            or row["max_events"] != self._config.max_events
+        ):
+            raise VerificationFailedError()
         return row
 
     def _session(self, session: JournalSession) -> None:
         session = validate_contract(JournalSession, session)
         meta = self._meta()
+        if self._connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            raise VerificationFailedError()
         if session.store_id != meta["store_id"] or session.fence != meta["fence"]:
             raise ForbiddenError()
 
@@ -218,7 +249,42 @@ class SQLiteOwnershipJournal:
             raise VerificationFailedError()
         if record.store_id != self.store_id:
             raise VerificationFailedError()
+        if record.writer_fence > self._meta()["fence"]:
+            raise VerificationFailedError()
+        self._audit(record)
         return record
+
+    def _audit(self, record: OwnershipRecord) -> tuple[OwnershipEvent, ...]:
+        rows = self._connection.execute(
+            "SELECT sequence,body FROM events WHERE lease_id=? ORDER BY sequence LIMIT ?",
+            (record.lease_id, self._config.max_events + 1),
+        ).fetchall()
+        if len(rows) != record.revision or len(rows) > self._config.max_events:
+            raise VerificationFailedError()
+        events: list[OwnershipEvent] = []
+        try:
+            for revision, row in enumerate(rows, 1):
+                if not isinstance(row["body"], str) or len(row["body"].encode()) > 4096:
+                    raise VerificationFailedError()
+                data = parse_json(row["body"])
+                if not isinstance(data, dict) or set(data) != set(OwnershipEvent.model_fields) - {
+                    "sequence"
+                }:
+                    raise VerificationFailedError()
+                event = OwnershipEvent.model_validate({**data, "sequence": row["sequence"]})
+                if (
+                    event.lease_id != record.lease_id
+                    or event.revision != revision
+                    or event.writer_fence > record.writer_fence
+                    or (events and event.writer_fence < events[-1].writer_fence)
+                ):
+                    raise VerificationFailedError()
+                events.append(event)
+        except (ValueError, TypeError, RecursionError):
+            raise VerificationFailedError() from None
+        if events[-1].state != record.state or events[-1].writer_fence != record.writer_fence:
+            raise VerificationFailedError()
+        return tuple(events)
 
     def _body(self, record: OwnershipRecord) -> tuple[str, str]:
         body = canonical_json(record.model_dump(mode="json"))
@@ -246,18 +312,23 @@ class SQLiteOwnershipJournal:
     def claim(self) -> JournalSession:
         with self._transaction() as con:
             meta = self._meta()
+            if con.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                raise VerificationFailedError()
             if (
                 con.execute("SELECT count(*) FROM ownership").fetchone()[0]
                 > self._config.max_records
             ):
                 raise VerificationFailedError()
+            if meta["fence"] >= 9_223_372_036_854_775_807:
+                raise BudgetExceededError()
             fence = meta["fence"] + 1
-            rows = con.execute(
-                "SELECT * FROM ownership WHERE state != 'CLEANED' ORDER BY lease_id"
-            ).fetchall()
-            self._room(len(rows))
-            for row in rows:
-                before = self._decode(row)
+            records = [
+                self._decode(row)
+                for row in con.execute("SELECT * FROM ownership ORDER BY lease_id").fetchall()
+            ]
+            unresolved = [record for record in records if record.state != "CLEANED"]
+            self._room(len(unresolved))
+            for before in unresolved:
                 after = OwnershipRecord.model_validate(
                     before.model_dump()
                     | {
@@ -376,20 +447,8 @@ class SQLiteOwnershipJournal:
         with self._transaction() as con:
             self._session(session)
             rows = con.execute(
-                "SELECT e.sequence,e.body FROM events e JOIN ownership o "
-                "ON o.lease_id=e.lease_id WHERE o.tenant_id=? AND o.service_id=? "
-                "ORDER BY e.sequence",
+                "SELECT * FROM ownership WHERE tenant_id=? AND service_id=?",
                 (tenant_id, service_id),
             ).fetchall()
-            try:
-                events: list[OwnershipEvent] = []
-                for row in rows:
-                    data = parse_json(row["body"])
-                    if not isinstance(data, dict):
-                        raise VerificationFailedError()
-                    events.append(
-                        OwnershipEvent.model_validate({**data, "sequence": row["sequence"]})
-                    )
-                return tuple(events)
-            except (ValueError, TypeError, RecursionError):
-                raise VerificationFailedError() from None
+            events = [event for row in rows for event in self._audit(self._decode(row))]
+            return tuple(sorted(events, key=lambda event: event.sequence))

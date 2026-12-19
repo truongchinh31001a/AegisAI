@@ -17,6 +17,7 @@ P4-02 adds a design-only launcher/profile and versioned isolation test environme
 P4-03 adds restricted mock RPC transport and a bounded lifecycle supervisor.
 P4-04 reviews failure/recovery and launcher/runner framing with offline regressions.
 P4-05 designs authenticated bridge authority and persistent ownership/reconciliation with local reference tests.
+P4-06 reviews mock bridge wire/consumer boundary and lost-credential/storage failure recovery.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -24,7 +25,7 @@ P4-05 designs authenticated bridge authority and persistent ownership/reconcilia
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–05 offline foundation/review and auth/journal design reference; real runtime/auth/isolation/recovery gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–06 offline foundation/review, auth/journal and mock bridge wire; real runtime/auth/effect-consumer/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -396,5 +397,27 @@ effect consumer, daemon connection, runner or submitted code execution was added
 The prior mock runtime remains separate; all 18 isolation scenarios stay NOT_RUN.
 Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED.
 
-Next isolated work should review the authenticated bridge wire/effect-consumer
-boundary and lost-credential/storage failure recovery before enabling a real backend.
+The proposed wire/recovery review is implemented as P4-06 below.
+
+## P4-06 bridge wire/effect-consumer boundary and recovery review
+
+Strict mock-only HTTP requests return redacted disabled receipts. Internal intent
+review rechecks current identity/policy/session/revision without consuming or
+dispatching. Publication verifies exact journal receipt/read-back and fresh authority.
+Current owner cleanup credentials can inspect status after token loss, without
+recovering secrets or obtaining mutation authority. Lost replies never retry effects.
+Uncertain commit/failed rollback retires the local SQLite connection; explicit
+pinned reopen/takeover validates audit/root/FK coherence and quarantines obligations.
+See [wire/recovery decisions](sandbox-bridge-review.md) and
+[ADR 0006](adr/0006-bridge-wire-recovery-review.md).
+
+Local evidence: 80 new regressions, 2,299 full-suite tests; lint/format/strict mypy
+pass. Twelve cases reproduced on P4-05 baseline, two further storage inconsistencies
+before their fixes. The runtime RPC/profile and 18 NOT_RUN isolation scenarios are
+unchanged. Production auth/listener, durable consumer claim/backend fencing,
+vault/adoption, real storage crash/restore and end-to-end runtime restart remain
+unimplemented/unaccepted. Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 stay open.
+
+Next isolated work should design durable effect admission/outcome tracking and
+backend fencing behind a fake consumer, with crash/revoke/cancel regressions,
+before enabling a real backend. This is a proposed next task, not implemented work.

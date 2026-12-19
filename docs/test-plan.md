@@ -733,6 +733,33 @@ isolation và full supervisor/launcher restart: **NOT IMPLEMENTED/NOT ACCEPTED**
 Full Phase 4/FR-05/S05/G3 và E2E-06/AT-06 vẫn mở; live BNPL/auth/SELECT-only credentials
 và live Ollama gate không thay đổi. Không có remote CI/coverage/benchmark claim.
 
+### P4-06 — Bridge wire/consumer boundary và lost-credential/storage recovery
+
+Baseline `ea41ecc`: 2219 tests. Thêm **80 regression cases**, full suite **2299 tests
+passed**; Ruff lint/format và strict mypy (96 source files) pass local. 12 ca đã fail
+trên baseline P4-05; thêm hai ca orphan/root đã tái hiện trước các bản sửa tương ứng.
+Xem [wire/recovery decisions](sandbox-bridge-review.md) và
+[ADR 0006](adr/0006-bridge-wire-recovery-review.md).
+
+| Evidence | File | Phạm vi / giới hạn |
+| --- | --- | --- |
+| Publication / consumer seam | `tests/integration/test_sandbox_bridge_regressions.py` | Exact proposed/committed/read-back state; post-commit revoke/policy/takeover; saved create/start intent stale/fabricated denied; repeated review is NO_DISPATCH, no consumer claim/event |
+| Lost credential / token | Same file | Deny lost service credential before storage; rotated current owner cleanup credential can inspect redacted status without raw token; foreign/expired/version/scope denied; no mutation/secret reconstruction |
+| Mock bridge wire | Same file | Receipt-only lifecycle; strict envelope/correlation/version/route/encoding; malformed/deep/duplicate JSON; injected client identity/proof/Docker fields denied; missing/duplicate credential; bounded request/reply, timeout/cancel, no live transport/defaults or retry |
+| Ambiguous reply/storage | Same file | Lost reply after commit, tiny response budget, fixed safe exceptions; real SQLite lock + injected SQLITE_FULL/event/commit/rollback faults; poisoned connection requires pinned reopen/quarantine, no effect replay |
+| Store coherence | Same file | Terminal rows validated during takeover; missing/misbound audit, orphaned FK/root-pin changes, fence exhaustion denied; receipts cannot enable dispatch/recover credentials |
+
+```powershell
+uv run pytest -q tests/integration/test_sandbox_bridge_regressions.py
+```
+
+Evidence chỉ từ HTTP mock, synthetic auth/observer và temporary SQLite metadata.
+Injected SQLITE_FULL không phải test làm đầy host disk. Không có listener, durable
+consumer/backend effects, production auth, vault/adoption hay real storage crash/
+restore acceptance. Không kết nối Docker hoặc thực thi submitted code. Profile và
+18 isolation cases giữ nguyên NOT_RUN; Phase 4/FR-05/S05/G3, E2E-06/AT-06 vẫn
+NOT ACCEPTED. Không suy ra coverage/benchmark/remote CI hoặc live BNPL/Ollama pass.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

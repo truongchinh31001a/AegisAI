@@ -41,6 +41,11 @@ at release; no remote ref, durable store or production consumer integration is a
 P3-05 reviews these [offline acceptance boundaries](phase-three-acceptance.md),
 hardens projected cell schemas and error/accounting paths, and adds cross-module
 failure tests. It introduces no new transport, backend or production service.
+P4-01–05 add sandbox fake/design/mock supervision, inert runner framing and a
+separate authenticated intent/local journal reference. P4-06 adds
+[mock receipt-only bridge wire and recovery review](sandbox-bridge-review.md),
+current internal no-dispatch review and explicit pinned storage recovery.
+Real effects, production authentication and all runtime isolation gates stay open.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -119,6 +124,9 @@ flowchart TD
     RuntimeMock --> RunnerCodec
     BridgeDemo[apps.sandbox_bridge_design: offline metadata reference] --> BridgeDesign[aegis.sandbox: authenticated disabled intent planner]
     BridgeDesign --> BridgeAuth[Mandatory auth / exact plan policy / trusted observer ports]
+    BridgeWire[apps MockBridgeWireClient/Server: MockTransport only] --> BridgeDesign
+    BridgeWire --> BridgeReceipt[Redacted receipt: execution/dispatch disabled]
+    IntentReview[Internal fresh intent review: NO_DISPATCH] --> BridgeDesign
     BridgeDesign --> JournalPort[Core ownership journal port]
     JournalPort --> JournalSQLite[apps SQLite reference: CAS / events / fenced sessions]
     Supervisor -->|fresh input checks in synthetic integration| Resolve
@@ -169,6 +177,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/adapters/_sandbox_wire.py`, runtime/mock adapters | P4-04 restricted wire v2 | Exact request/operation correlation and runtime generation; framed stage, same-server execution replay guard; no v1 fallback or real runner |
 | `aegis/core/sandbox_bridge.py`, `aegis/sandbox/bridge*.py` | P4-05 auth/ownership design contracts and state machine | Mandatory synthetic-auth/current-policy/observer ports; committed disabled intents; no effect dispatcher |
 | `apps/adapters/sandbox_ownership_sqlite.py`, `sandbox_bridge_mock.py`, `apps/sandbox_bridge_design.py` | P4-05 local journal and mock authority reference | Explicit metadata file, pinned store ID, transactional CAS/events and restart quarantine; no production TLS/JWT, daemon or power-loss acceptance |
+| `apps/adapters/sandbox_bridge_wire.py`, `aegis/sandbox/bridge.py` | P4-06 mock wire, internal no-dispatch review and owner diagnostic | Receipt-only wire; fresh publication checks; no retry after ambiguous result; poisoned storage requires explicit pinned reopen; no durable consumer/backend fence |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
@@ -304,3 +313,9 @@ materialized copies require fresh authorization at the next use boundary.
 Page **21 Phase 3 review P3-05** records the reviewed offline scope, bounded fixes,
 cross-module failure evidence and separate live BNPL/auth/read-only credential gates.
 Pages 07–20 remain historical snapshots; review PASS OFFLINE does not close M04/G2.
+
+Page **27 Bridge wire and recovery P4-06** shows the redacted mock protocol,
+internal NO_DISPATCH review, owner-only lost-token diagnostics and uncertain
+storage recovery. Pages 07–26 remain historical snapshots. Pages 01/06 carry the
+current summary/test evidence. The XML structure/IDs/edges/bounds were checked;
+no diagram renderer or actual isolation runtime was run.

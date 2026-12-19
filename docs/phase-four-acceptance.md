@@ -3,6 +3,8 @@
 P4-05 adds a separate [authenticated bridge/local journal design reference](sandbox-bridge.md).
 The P4-04 counts/evidence below remain a historical review; production authentication,
 real effects and end-to-end durable runtime recovery are still not accepted.
+P4-06 adds [mock wire/consumer-boundary and storage recovery evidence](sandbox-bridge-review.md)
+in the companion matrix below; the P4-04/P4-05 counts remain historical.
 
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
@@ -82,3 +84,25 @@ This accepts only the design/reference subset. It does not close the real verifi
 service identity, durable backend/remote-effect, lost-secret/adoption, power-loss,
 or simultaneous supervisor/launcher restart gates listed above. Existing mock RPC
 and the 18 NOT_RUN isolation scenarios are unchanged.
+
+## P4-06 offline wire/recovery evidence
+
+Baseline `ea41ecc`: 2,219 tests. 80 new cases; **2,299 full-suite tests pass**,
+with Ruff lint/format and strict mypy (96 source files). Twelve regression cases
+failed on baseline; two further storage incoherence cases failed before their
+respective fixes. No benchmark, coverage or remote CI claim is implied.
+
+| Scope | Local evidence / status | Remaining gate |
+| --- | --- | --- |
+| Bridge wire | PASS OFFLINE: correlated strict mock JSON, per-call credential, receipt-only response, safe typed errors, size/deadline/cancellation and no retries | Production verifier/listener/interoperability NOT IMPLEMENTED |
+| Intent publication/review | PASS OFFLINE: exact receipt/read-back, post-commit auth/policy/fence checks, stale/fabricated intent denial, repeatable VALIDATED_NO_DISPATCH | Atomic durable consumer admission and backend fencing NOT IMPLEMENTED |
+| Lost service credential / token | PASS OFFLINE: missing service authority denies before storage; rotated current owner cleanup credential can read status without token; no token reconstruction or mutation | Vault/credential provisioning/adoption NOT IMPLEMENTED |
+| Lost commit/reply outcome | PASS OFFLINE: committed pending obligation remains, no automatic create/start resend, status reads do not consume/replay | Durable remote outcome protocol and actual effects NOT RUN |
+| Local storage failure | PASS OFFLINE: lock contention, injected SQLITE_FULL, audit rollback, uncertain commit ack and failed rollback poison connection until pinned reopen | Actual disk exhaustion, fsync/power-loss/process crash and restore NOT RUN |
+| Store/audit integrity | PASS OFFLINE: all-row takeover including CLEANED, indexed/body/pin/audit/FK coherence, fence exhaustion fail closed | Tamper-proof audit, external pin/vault/backup management NOT IMPLEMENTED |
+
+Tests: [P4-06 regressions](../tests/integration/test_sandbox_bridge_regressions.py).
+The runtime RPC v2, runner codec, fixtures, profile and 18 NOT_RUN isolation scenarios
+are unchanged. No daemon connection or submitted-code execution was performed.
+Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED. Live BNPL/schema/auth/
+SELECT-only credentials and Ollama gates remain open.

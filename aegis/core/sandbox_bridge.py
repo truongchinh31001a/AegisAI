@@ -105,6 +105,67 @@ class BridgeIntent(Contract):
         return self
 
 
+class BridgeReceipt(Contract):
+    """Wire-safe ownership metadata, no raw lease/token/digest/credential fields."""
+
+    execution: Literal["disabled"] = "disabled"
+    dispatch: Literal["disabled"] = "disabled"
+    credential_recovery: Literal["not-provided"] = "not-provided"
+    store_id: RuntimeID
+    lease_id: RuntimeID
+    runtime_instance_id: RuntimeID
+    plan_checksum: SHA256
+    state: OwnershipState
+    revision: Annotated[int, Field(strict=True, ge=1)]
+    writer_fence: Annotated[int, Field(strict=True, ge=1)]
+    commands_sealed: StrictBool
+    cleanup_verified: StrictBool
+
+    @model_validator(mode="after")
+    def consistent_state(self) -> Self:
+        if (self.state == "CLEANED") != self.cleanup_verified or (
+            self.state in {"SEALED", "QUARANTINED", "CLEANED"}
+        ) != self.commands_sealed:
+            raise ValueError("Receipt must agree with ownership state")
+        return self
+
+
+class BridgeLookup(Contract):
+    lease_id: RuntimeID
+
+
+class BridgeIntentReview(Contract):
+    """Internal consumer-boundary recheck only; never a dispatch authorization."""
+
+    decision: Literal["VALIDATED_NO_DISPATCH"] = "VALIDATED_NO_DISPATCH"
+    effect: Literal["CREATE", "START"]
+    receipt: BridgeReceipt
+
+    @model_validator(mode="after")
+    def pending_effect(self) -> Self:
+        if self.receipt.state != ("CREATE_PENDING" if self.effect == "CREATE" else "START_PENDING"):
+            raise ValueError("Review must match the pending effect")
+        return self
+
+
+def bridge_receipt(record: OwnershipRecord) -> BridgeReceipt:
+    return BridgeReceipt.model_validate(
+        record.model_dump(
+            include={
+                "store_id",
+                "lease_id",
+                "runtime_instance_id",
+                "plan_checksum",
+                "state",
+                "revision",
+                "writer_fence",
+                "commands_sealed",
+                "cleanup_verified",
+            }
+        )
+    )
+
+
 class OwnershipObservation(Contract):
     """Trusted observer port output in tests, never a user-submitted cleanup assertion."""
 

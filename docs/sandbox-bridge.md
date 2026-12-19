@@ -6,6 +6,10 @@ not provide an operational launcher service, real TLS/JWT verifier, Docker bridg
 effect dispatcher, runner or submitted-code execution. The P4-03/04 mock RPC remains
 separate and is not advertised as an authenticated production endpoint.
 
+P4-06 adds a separate [mock wire/consumer-boundary and recovery review](sandbox-bridge-review.md).
+The P4-05 evidence below is historical; current publication and uncertain-storage
+behavior include the P4-06 checks.
+
 ```powershell
 uv run python -m apps.sandbox_bridge_design
 uv run pytest -q tests/contracts/test_sandbox_bridge_contracts.py tests/unit/test_sandbox_bridge_design.py tests/integration/test_sandbox_ownership_journal.py
@@ -111,7 +115,9 @@ No ack from a caller is accepted as observation. The observer is injected by the
 application, defaults to UNKNOWN, and cannot be selected by request data. Invalid,
 stale, foreign or unavailable proof remains unresolved/quarantined. Revocation
 during observation cannot publish a clean/confirmed state. If persistence fails,
-no intent is returned and no state is claimed committed by the reference.
+no intent is returned. A failed COMMIT acknowledgement may still mean metadata
+committed: P4-06 retires the connection and requires explicit pinned reopen/status
+inspection rather than assuming rollback or replaying an effect.
 
 Intents carry the exact committed record/session/lease binding and always say
 `execution=disabled`. They are not long-lived execution capabilities. A future
@@ -147,8 +153,9 @@ process-kill crash recovery and distributed/production storage are **NOT RUN**.
 The synchronous adapter is a reference; production async service I/O is not wired.
 
 Only metadata is stored: no code, approved input bodies, service credentials or raw
-ownership token. The holder must still present its original lease/token for this
-reference API. Losing that secret requires a separately authorized recovery/vault
+ownership token. The holder must still present its original lease/token for mutation
+through this reference API. P4-06 adds owner-only redacted status without that token.
+Losing the secret requires a separately authorized recovery/vault
 design; this implementation does not reconstruct it, adopt resources or grant a
 new worker cross-owner authority. Backups, file ACLs, encryption/key management,
 external store-ID pinning and authenticated recovery controls are not implemented.

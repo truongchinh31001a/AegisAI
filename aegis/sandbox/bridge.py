@@ -20,7 +20,10 @@ from aegis.core.sandbox_bridge import (
     BridgeAuthenticator,
     BridgeIdentity,
     BridgeIntent,
+    BridgeIntentReview,
+    BridgeLookup,
     BridgePolicy,
+    BridgeReceipt,
     BridgeScope,
     JournalSession,
     OwnershipJournal,
@@ -28,6 +31,7 @@ from aegis.core.sandbox_bridge import (
     OwnershipObserver,
     OwnershipRecord,
     OwnershipState,
+    bridge_receipt,
     identity_is_current,
 )
 from aegis.core.sandbox_launcher import SandboxLaunchPlan
@@ -135,10 +139,39 @@ class AuthenticatedBridgeDesign:
                 "cleanup_verified": state == "CLEANED",
             },
         )
-        return validate_contract(
+        committed = self._journal.replace(self.session, before.revision, after, identity.service_id)
+        return self._published(credential, identity, scope, after, committed)
+
+    def _published(
+        self,
+        credential: SecretStr,
+        identity: BridgeIdentity,
+        scope: BridgeScope,
+        expected: OwnershipRecord,
+        committed: object,
+    ) -> OwnershipRecord:
+        actual = validate_contract(OwnershipRecord, committed)
+        if actual != expected or expected.store_id != self.session.store_id:
+            raise VerificationFailedError()
+        self._fresh(credential, identity, scope)
+        if scope == "launcher:run":
+            self._policy.authorize_run(identity, expected.plan_checksum)
+        else:
+            self._policy.authorize_cleanup(identity, expected)
+        loaded = validate_contract(
             OwnershipRecord,
-            self._journal.replace(self.session, before.revision, after, identity.service_id),
+            self._journal.load(
+                self.session, identity.tenant_id, identity.service_id, expected.lease_id
+            ),
         )
+        if loaded != expected:
+            raise VerificationFailedError()
+        self._fresh(credential, identity, scope)
+        if scope == "launcher:run":
+            self._policy.authorize_run(identity, expected.plan_checksum)
+        else:
+            self._policy.authorize_cleanup(identity, expected)
+        return actual
 
     def prepare_create(
         self, credential: SecretStr, plan: SandboxLaunchPlan, lease: RuntimeLease
@@ -168,9 +201,8 @@ class AuthenticatedBridgeDesign:
                 "writer_fence": self.session.fence,
             },
         )
-        record = validate_contract(
-            OwnershipRecord, self._journal.reserve(self.session, record, identity.service_id)
-        )
+        committed = self._journal.reserve(self.session, record, identity.service_id)
+        record = self._published(credential, identity, "launcher:run", record, committed)
         return BridgeIntent(effect="CREATE", session=self.session, record=record, lease=lease)
 
     def prepare_start(
@@ -232,7 +264,7 @@ class AuthenticatedBridgeDesign:
     def reconcile(self, credential: SecretStr, lease: RuntimeLease) -> OwnershipRecord:
         identity, record = self._owned(credential, lease, "launcher:cleanup")
         if record.state == "CLEANED":
-            return record
+            return self._published(credential, identity, "launcher:cleanup", record, record)
         sealed = self._write(credential, identity, record, "SEALED", "launcher:cleanup")
         observed = self._observation(sealed)
         clean = (
@@ -244,3 +276,25 @@ class AuthenticatedBridgeDesign:
         return self._write(
             credential, identity, sealed, "CLEANED" if clean else "QUARANTINED", "launcher:cleanup"
         )
+
+    def review_intent(self, credential: SecretStr, intent: BridgeIntent) -> BridgeIntentReview:
+        intent = validate_contract(BridgeIntent, intent)
+        identity, current = self._owned(credential, intent.lease, "launcher:run")
+        if intent.session != self.session or current != intent.record:
+            raise VerificationFailedError()
+        current = self._published(credential, identity, "launcher:run", current, current)
+        return BridgeIntentReview(effect=intent.effect, receipt=bridge_receipt(current))
+
+    def recovery_status(self, credential: SecretStr, lease_id: str) -> BridgeReceipt:
+        """Owner-scoped read without a lost ownership token; cannot rotate/adopt it."""
+        identity = self._identity(credential, "launcher:cleanup")
+        lease_id = validate_contract(BridgeLookup, {"lease_id": lease_id}).lease_id
+        record = validate_contract(
+            OwnershipRecord,
+            self._journal.load(self.session, identity.tenant_id, identity.service_id, lease_id),
+        )
+        if record.lease_id != lease_id:
+            raise VerificationFailedError()
+        self._policy.authorize_cleanup(identity, record)
+        record = self._published(credential, identity, "launcher:cleanup", record, record)
+        return bridge_receipt(record)

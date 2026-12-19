@@ -247,3 +247,11 @@ current exact-plan/owner permissions. Intent execution stays disabled. Domain
 state transitions bind journal/store/fence/revision/lease/provenance; SQLite and
 credential/observer fixtures remain application implementations. Real authentication,
 effect dispatch and durable runtime recovery are not supplied by these contracts.
+
+P4-06 adds [BridgeReceipt, BridgeLookup and BridgeIntentReview](sandbox-bridge-review.md).
+Receipts whitelist non-secret metadata with execution/dispatch disabled and no
+credential recovery. Internal review requires exact current record/session and
+fresh authority; VALIDATED_NO_DISPATCH is not a consumer claim. Owner cleanup
+status can inspect by lease ID without a lost token, but cannot mutate/recover it.
+The app-only mock wire never returns full intents/records or accepts caller
+identity/observation. Runtime RPC v2 and ownership-record-v1 are unchanged.

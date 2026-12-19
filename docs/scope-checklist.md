@@ -229,6 +229,10 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
   SQLite metadata reference; reopen/CAS/fencing/rollback/reconciliation có offline tests.
 - [x] Tách run/owner-cleanup; deny scope/tenant/service/expiry/policy; exact plan grants,
   không nhận identity hoặc cleanup proof từ caller làm authority.
+- [x] P4-06: strict mock bridge wire chỉ trả receipt không có secret; fresh intent
+  review luôn NO_DISPATCH; status theo owner khi mất token không cấp quyền mutation.
+- [x] Regression cho post-commit revoke/takeover, sai receipt/audit/root/FK,
+  lost reply và uncertain COMMIT/failed rollback; connection phải reopen/pin rõ ràng.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
@@ -237,6 +241,8 @@ Xem [P4-03 mock lifecycle](sandbox-runtime.md); receipt/counters đều syntheti
 không phải chứng cứ OS cleanup/isolation hay durable recovery.
 Xem [P4-05 bridge design](sandbox-bridge.md). Real mTLS/JWT/IAM, effect dispatch,
 power-loss/distributed storage và durable runtime recovery vẫn chưa nghiệm thu.
+Xem [P4-06 wire/recovery review](sandbox-bridge-review.md); chưa có durable effect
+consumer/backend fencing, khôi phục secret hay adoption. 18 isolation cases vẫn NOT_RUN.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.
