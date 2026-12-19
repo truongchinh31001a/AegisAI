@@ -221,6 +221,10 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
 - [x] P4-03: runtime lifecycle port, supervisor và restricted HTTP mock transport/server;
   create/start một lần, deadline, cancellation-safe cleanup, lease fence/quarantine và
   kiểm quyền MCP trước dùng/trước publication có offline tests.
+- [x] P4-04: failure/recovery và wire review, 11 reproduced gaps được sửa; mock RPC v2,
+  instance fence, same-server execution replay guard và serialize-only runner codec.
+- [x] [Phase 4 offline matrix](phase-four-acceptance.md) ghi rõ NOT_RUN/NOT_IMPLEMENTED/
+  NOT_ACCEPTED; không đóng gate isolation hay durable restart recovery.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.

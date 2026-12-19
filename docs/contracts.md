@@ -232,3 +232,10 @@ mock readiness/inspection/input/sample/collection/ownership, task-time budget,
 supervisor config and terminal result. Cleanup requires sealed creation plus absent/
 no-descendant assertions, not an acknowledgement. These are mock-only receipts and
 cannot attest real isolation. The existing design plan and P4-01 result stay unchanged.
+
+P4-04 adds [RunnerFrame and inert framing](sandbox-wire.md) in core/domain, with no
+interpreter, I/O or infrastructure dependency. RuntimeLease/Readiness/Inspection now
+require a launcher instance ID; generation loss cannot default to clean absence.
+Mock RPC v2 requires request/operation correlation and framed stage data. These are
+intentional internal wire changes, not backwards compatibility or authentication.
+See [review evidence and recovery limits](phase-four-acceptance.md).

@@ -47,7 +47,7 @@ def _reply[T: Contract](kind: type[T], value: object) -> T:
 
 @dataclass
 class _Record:
-    lease: RuntimeLease
+    lease: RuntimeLease | None = None
     state: Literal["ACTIVE", "CLEANED", "QUARANTINED"] = "ACTIVE"
 
 
@@ -127,6 +127,11 @@ class SandboxSupervisor:
             raise VerificationFailedError()
         return handle
 
+    def _lease(self, run: _Run) -> RuntimeLease:
+        if run.record.lease is None:
+            raise VerificationFailedError()
+        return run.record.lease
+
     async def _inputs(self, run: _Run) -> tuple[MCPResolvedData, ...]:
         data: list[MCPResolvedData] = []
         for ref in run.plan.input_refs:
@@ -179,12 +184,7 @@ class SandboxSupervisor:
             or len(self._records) >= self._config.max_records
         ):
             raise BudgetExceededError()
-        lease = RuntimeLease(
-            lease_id=uuid4().hex, ownership_token=uuid4().hex, plan_checksum=plan.checksum
-        )
-        if any(r.lease.lease_id == lease.lease_id for r in self._records.values()):
-            raise InvalidInputError()
-        record = _Record(lease)
+        record = _Record()
         self._records[key] = record
         run = _Run(spec, principal, plan, record)
         deadline = started + spec.limits.timeout_seconds
@@ -282,10 +282,22 @@ class SandboxSupervisor:
         self._fence(run)
         if ready.profile_checksum != run.plan.profile_checksum:
             raise VerificationFailedError()
+        lease = RuntimeLease(
+            runtime_instance_id=ready.runtime_instance_id,
+            lease_id=uuid4().hex,
+            ownership_token=uuid4().hex,
+            plan_checksum=run.plan.checksum,
+        )
+        if any(
+            r.lease is not None and r.lease.lease_id == lease.lease_id
+            for r in self._records.values()
+        ):
+            raise VerificationFailedError()
+        run.record.lease = lease
         await self._inputs(run)  # deny source access before creating a resource
         self._phase(run, "CREATE")
         run.attempted_create = True  # before await: disconnect/cancel can be ambiguous
-        run.handle = self._handle(run, await self._transport.create(run.record.lease, run.plan))
+        run.handle = self._handle(run, await self._transport.create(lease, run.plan))
         self._phase(run, "INSPECT")
         inspection = _reply(RuntimeInspection, await self._transport.inspect(run.handle))
         self._fence(run)
@@ -294,6 +306,7 @@ class SandboxSupervisor:
             inspection.state != "CREATED"
             or inspection.profile_checksum != ready.profile_checksum
             or inspection.image_digest != ready.image_digest
+            or inspection.runtime_instance_id != ready.runtime_instance_id
         ):
             raise VerificationFailedError()
         inputs = await self._inputs(run)
@@ -371,7 +384,7 @@ class SandboxSupervisor:
         run.artifacts = artifacts
 
     async def _owned(self, run: _Run) -> RuntimeOwnership:
-        owner = _reply(RuntimeOwnership, await self._transport.reconcile(run.record.lease))
+        owner = _reply(RuntimeOwnership, await self._transport.reconcile(self._lease(run)))
         if owner.lease != run.record.lease:
             raise VerificationFailedError()
         if owner.handle is not None:

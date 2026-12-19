@@ -2,6 +2,8 @@
 
 P4-03 implements the [restricted transport/supervisor subset through mocks](sandbox-runtime.md).
 This page retains the P4-02 design; its real-runtime requirements remain open.
+P4-04 reviews [wire and inert framing](sandbox-wire.md); actual stdin/process delivery
+and real isolation remain unimplemented/unrun.
 
 This delivers a **design-only planner, Docker configuration preview and versioned
 test-environment bundle**. It does not deliver a real SandboxExecutor, container

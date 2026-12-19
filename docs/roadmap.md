@@ -15,6 +15,7 @@ P3-05 reviews failures/regressions and records the offline acceptance matrix.
 P4-01 starts Phase 4 with shared sandbox contracts and a bounded scripted fake.
 P4-02 adds a design-only launcher/profile and versioned isolation test environment.
 P4-03 adds restricted mock RPC transport and a bounded lifecycle supervisor.
+P4-04 reviews failure/recovery and launcher/runner framing with offline regressions.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -22,7 +23,7 @@ P4-03 adds restricted mock RPC transport and a bounded lifecycle supervisor.
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01 fake + P4-02 design + P4-03 mock transport/supervisor; real runtime/isolation/security gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–04 offline fake/design/mock foundation and wire/recovery review; real runtime/isolation/security gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -353,5 +354,26 @@ daemon transport/server, image/runner, safe filesystem artifact extraction, dura
 ownership/reconciliation or production API/worker budget integration is accepted.
 FR-05/S05/G3, E2E-06/AT-06 and live BNPL/auth/read-only/Ollama gates remain open.
 
-Proposed next isolated task: review failure/recovery coverage and the restricted
-launcher wire/runner protocol before separately implementing a real runtime bridge.
+The proposed failure/recovery and wire review is implemented as P4-04 below.
+
+## P4-04 failure/recovery and launcher/runner wire review
+
+Eleven regressions reproduced gaps in lost-ledger cleanup, new-supervisor replay,
+post-seal stage, declared code metadata, HTTP encoding/routing and signal validation.
+Runtime generation binding now quarantines old ownership after launcher replacement;
+the same mock server blocks tenant/execution replay under a new lease. RPC v2 has
+strict correlation and UTF-8/identity metadata. An inert bounded frame codec checks
+INPUT/SAMPLE/ARTIFACTS bytes/hash/plan/kind/sequence; no runner or process reader exists.
+See [wire specification](sandbox-wire.md), [ADR 0004](adr/0004-sandbox-wire-recovery-review.md)
+and [Phase 4 offline acceptance matrix](phase-four-acceptance.md).
+
+Local evidence: 81 new cases, 2,110 full-suite tests; lint/format/strict mypy pass.
+The existing 18 isolation scenarios/profile/oracles are unchanged and stay NOT_RUN.
+The offline foundation is reviewed for continued development; full Phase 4/FR-05/
+S05/G3 and E2E-06/AT-06 are NOT ACCEPTED. No daemon, image build/pull, submitted
+host/container execution or actual recovery/cleanup/isolation probes were run.
+Durable ownership/generation, authenticated recovery/adoption, simultaneous restart,
+real runner/bridge, filesystem artifacts and production policy/budgets remain open.
+
+Proposed next isolated task: design the authenticated real launcher bridge and
+durable ownership/reconciliation requirements before enabling any live runtime.

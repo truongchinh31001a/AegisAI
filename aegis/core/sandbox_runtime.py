@@ -34,6 +34,7 @@ RUNTIME_CONTROLS: tuple[RuntimeControl, ...] = (
 
 
 class RuntimeLease(Contract):
+    runtime_instance_id: RuntimeID
     lease_id: RuntimeID
     ownership_token: RuntimeID = Field(repr=False)
     plan_checksum: SHA256
@@ -46,6 +47,7 @@ class RuntimeHandle(Contract):
 
 class RuntimeReadiness(Contract):
     evidence: Literal["synthetic-mock"] = "synthetic-mock"
+    runtime_instance_id: RuntimeID
     profile_checksum: SHA256
     image_digest: SHA256
     controls: tuple[RuntimeControl, ...]

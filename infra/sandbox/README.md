@@ -17,3 +17,7 @@ The CI configuration runs offline tests only. Real SBX/E2E isolation gates stay 
 P4-03 adds [restricted HTTP mock lifecycle/supervisor tests](../../docs/sandbox-runtime.md)
 to the offline suite. The bundle remains disabled/NOT_RUN and its image remains unset;
 no runtime bridge, Dockerfile or daemon has been added.
+
+P4-04 adds the [offline failure/recovery matrix](../../docs/phase-four-acceptance.md)
+and [inert wire/frame codec](../../docs/sandbox-wire.md). Both JSON declarations stay
+unchanged/NOT_RUN; no executable isolation suite or durable recovery is implied.

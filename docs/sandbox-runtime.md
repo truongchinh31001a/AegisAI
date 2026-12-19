@@ -1,5 +1,9 @@
 # P4-03 restricted runtime transport and mock supervisor
 
+P4-04 adds the [wire/frame review](sandbox-wire.md) and
+[offline failure/recovery matrix](phase-four-acceptance.md). Current mock peers use
+RPC v2 with required runtime generation and framed stage data; v1 is not accepted.
+
 P4-03 implements a launcher transport port, a bounded supervisor and an in-memory
 launcher simulator over HTTPX MockTransport. **No Docker daemon, image, process,
 container or submitted code is run.** This is a restricted launcher RPC protocol,
@@ -24,7 +28,7 @@ imports no HTTP, Docker, FastAPI or application implementation.
 
 [`SandboxSupervisor`](../aegis/sandbox/supervisor.py) calls the injected port.
 [`MockLauncherRuntimeClient`](../apps/adapters/sandbox_runtime.py) implements
-`aegis-runtime-mock-v1`: POST JSON to fixed `/v1/runtime/{operation}` RPC endpoints.
+`aegis-runtime-mock-v2`: POST JSON to fixed `/v1/runtime/{operation}` RPC endpoints.
 Construction requires exactly an explicit `httpx.MockTransport`, a digest-qualified
 synthetic image and matching profile/image metadata. There is no configurable URL,
 real transport default, Docker socket, environment discovery or execution flag.
@@ -63,7 +67,7 @@ flowchart LR
 | remove | Owned non-running resource only; acknowledgement is not cleanup proof |
 | reconcile | Seal lease against late create; authoritative mock state/ownership/descendant assertions |
 
-Responses use an exact protocol/result envelope and strict models; redirects,
+Responses use an exact protocol/request-ID/operation/result envelope and strict models; redirects,
 wrong content type, duplicate JSON keys, non-finite values, foreign scope and
 oversized replies fail closed. Streams close on success/error/cancellation. Requests
 and responses default to at most 6 MiB and 4 MiB (hard ceiling 8 MiB each); each RPC
@@ -125,8 +129,9 @@ confirmed, cancellation still propagates and the ownership record remains quaran
 
 ## Ownership, ambiguity and quarantine
 
-Reserve a local record before create. A random lease ID/token binds the entire plan
-checksum; opaque resource IDs are never accepted independently. Mark create as
+Reserve a local record before create. After preflight, a random lease ID/token binds
+the entire plan checksum and required launcher instance; opaque resource IDs are
+never accepted independently. Mark create as
 attempted **before** awaiting its response. A disconnect/cancel before the response
 can still leave a resource; cleanup reconciles by lease rather than retrying create
 or guessing a container ID. Foreign/mismatched handles cannot select a cleanup target.
@@ -162,7 +167,7 @@ late-create fences, ack-only cleanup/orphans, no replay/capacity exhaustion, quo
 source/grant revocation and publication after cleanup. See [test plan](test-plan.md).
 
 Real launcher authentication, Docker Engine adapter/server, built image/runner,
-runner stdin framing, actual inspect/cgroup sampling, host/container isolation,
+actual runner stream/framing attachment, inspect/cgroup sampling, host/container isolation,
 process-tree killing, safe filesystem artifact extraction, durable ownership/audit/
 quarantine recovery and task budget integration remain unimplemented/unreviewed.
 The [18-case isolation inventory](../infra/sandbox/isolation-environment.v1.json)

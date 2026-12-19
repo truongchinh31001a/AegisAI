@@ -10,7 +10,7 @@ from aegis.core.sandbox_runtime import RuntimeTaskBudget
 from aegis.sandbox.supervisor import SandboxSupervisor
 from apps.adapters.sandbox_docker import DockerSandboxDesign, MockSandboxImage
 from apps.adapters.sandbox_mock import MockLifecycleScript, MockSandboxLauncher
-from apps.adapters.sandbox_runtime import MockLauncherRuntimeClient
+from apps.adapters.sandbox_runtime import PROTOCOL, MockLauncherRuntimeClient
 from apps.sandbox_design import load_profile_design
 from apps.sandbox_smoke import demo_policy, demo_principal, demo_spec
 
@@ -38,6 +38,8 @@ async def run_smoke() -> dict[str, JsonValue]:
         "mode": "synthetic-mock-lifecycle",
         "status": result.status,
         "backend": result.backend,
+        "launcher_protocol": PROTOCOL,
+        "runner_protocol": "aegis-runner-frame-v1",
         "cleanup_confirmed": result.cleanup_confirmed,
         "create_calls": server.calls["create"],
         "start_calls": server.calls["start"],

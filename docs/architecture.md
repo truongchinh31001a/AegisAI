@@ -115,6 +115,8 @@ flowchart TD
     Supervisor --> RuntimePort[Core restricted SandboxRuntimeTransport]
     RuntimePort --> RuntimeClient[apps MockLauncherRuntimeClient: HTTPX MockTransport only]
     RuntimeClient --> RuntimeMock[In-memory launcher: no Docker or code execution]
+    RuntimeClient --> RunnerCodec[aegis.sandbox: bounded inert runner frame codec]
+    RuntimeMock --> RunnerCodec
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -156,10 +158,11 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/bnpl_smoke.py` | Explicit synthetic business composition | Packaged pinned fixture, Q3/S1 oracle and current tenant/snapshot grants; no network/database |
 | `aegis/mcp/data_refs.py`, gateway resolver | Validated local result delivery | P3-04 bounded immutable ref registry, use-time authorization and checksum/schema checks; no remote URLs |
 | `apps/data_ref_smoke.py` | Explicit large synthetic result composition | 400 rows through a local ref, authorized materialization and revoked-read denial; no model/network |
-| `aegis/core/sandbox*.py`, `aegis/sandbox` | Sandbox ports and bounded offline orchestration | P4-01 fake; P4-02 planner/profile; P4-03 ownership supervisor, deadlines and quarantine through mocks; actual runtime/isolation planned |
+| `aegis/core/sandbox*.py`, `aegis/sandbox` | Sandbox ports and bounded offline orchestration | P4-01 fake; P4-02 design; P4-03 mock supervisor; P4-04 generation-fenced recovery/wire review and inert runner codec; actual runtime/isolation planned |
 | `apps/sandbox_smoke.py` | Explicit fake sandbox composition | Inert code, fixture result, in-memory text artifacts; no host/container runtime |
 | `apps/sandbox_design.py`, `apps/adapters/sandbox_docker.py` | P4-02 design bundle and Docker preview | Disabled, no client/daemon/start path; image unset, mock image metadata only |
 | `apps/adapters/sandbox_runtime.py`, `sandbox_mock.py`, `apps/sandbox_runtime_smoke.py` | P4-03 restricted RPC adapter and synthetic server/composition | MockTransport mandatory, no live endpoint/default/daemon; mock lifecycle and source-ref pipeline tests |
+| `apps/adapters/_sandbox_wire.py`, runtime/mock adapters | P4-04 restricted wire v2 | Exact request/operation correlation and runtime generation; framed stage, same-server execution replay guard; no v1 fallback or real runner |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |

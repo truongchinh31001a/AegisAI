@@ -674,6 +674,34 @@ real signals/orphan/cleanup probes, filesystem extraction/mount/symlink isolatio
 durable ownership/audit/quarantine reconciliation, task cost/call-budget integration.
 Live BNPL/auth/SELECT-only credentials và live Ollama gate không thay đổi.
 
+### P4-04 — Failure/recovery review và launcher wire/runner protocol
+
+Baseline `78788d4`: 2029 tests. Thêm **81** regression/control cases, **11** cases
+đã fail trên baseline trước khi sửa. Full suite **2110 tests passed**, Ruff lint/
+format và strict mypy pass local. Xem [Phase 4 offline matrix](phase-four-acceptance.md),
+[wire/frame protocol](sandbox-wire.md) và [ADR 0004](adr/0004-sandbox-wire-recovery-review.md).
+
+| Evidence | File | Phạm vi / giới hạn |
+| --- | --- | --- |
+| Failure/recovery regressions | `tests/integration/test_sandbox_runtime_regressions.py` | Lost launcher ledger => quarantine; generation change từng phase; new supervisor không replay execution hoặc cleanup owner khác; sealed late stage; code hash/size/quota; HTTP encoding/routing/signal failures; framed-stage không chứa control credentials |
+| Launcher RPC v2 | `tests/contracts/test_sandbox_launcher_wire_v2.py` | Request/operation correlation, wrong/missing IDs, protocol downgrade, malformed/deep/duplicate JSON, required instance ID, unhashable signal => safe error; không phải live wire/auth acceptance |
+| Runner frame v1 | `tests/contracts/test_sandbox_runner_wire.py` | Magic/version/length/SHA/UTF-8/canonical JSON; truncate/trailing/concatenation/oversize; base64; exact plan/kind/sequence/input-ref bytes; inert code; không có runner/process/file I/O |
+| Existing P4-03 cohort | Previous three lifecycle files | 147 cases vẫn pass với v2 fixtures/instance fields; no fallback/defaults; cleanup/cancellation/permission/budget invariants giữ nguyên |
+
+```powershell
+uv run pytest -q tests/contracts/test_sandbox_runner_wire.py tests/contracts/test_sandbox_launcher_wire_v2.py tests/integration/test_sandbox_runtime_regressions.py
+```
+
+Mock ledger giữ tenant/execution identity và generation; restart mất ledger không
+được trả clean absence cho lease cũ. Đây là conservative quarantine và same-server
+replay control, **không phải durable recovery/resume/adoption**. RPC v1 không tương
+thích với v2; runner body chỉ là serialize-only input/sample/artifact fixtures.
+Real launcher/runner/stream reader, authenticated bridge, durable ownership/audit,
+same-time restart, cgroups/network/host/secret/filesystem/symlink/process cleanup probes
+vẫn **NOT IMPLEMENTED/NOT RUN**. 18 isolation scenarios giữ nguyên NOT_RUN;
+FR-05/S05/G3/Phase 4 và E2E-06/AT-06 **NOT ACCEPTED**. No benchmark/coverage/remote CI
+claim. Live BNPL/auth/read-only credentials và Ollama gates không thay đổi.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

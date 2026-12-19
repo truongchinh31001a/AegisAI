@@ -1,0 +1,69 @@
+# Phase 4 offline review P4-04
+
+Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
+and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
+Ruff lint/format and strict mypy pass. No benchmark, coverage, remote CI, live runtime
+or security certification is inferred from these results.
+
+**Only the reviewed offline foundation is accepted for continued development.**
+Full Phase 4, FR-05/S05/G3 and E2E-06/AT-06 are **NOT ACCEPTED**. The original 18-case
+isolation-environment inventory/profile is unchanged and every runtime case is
+**NOT_RUN**. No Docker command, image build/pull, daemon connection, host/container
+code execution or actual process cleanup was performed.
+
+## Reviewed evidence
+
+| Scope | Local evidence / status | Limits and remaining gates |
+| --- | --- | --- |
+| P4-01 fake envelopes/quota decisions | PASS OFFLINE: existing contracts/fake failure/timeout/cancel tests | Inert code and simulated resources, no OS execution |
+| P4-02 profile/planner/environment | PASS OFFLINE: unchanged disabled image/profile and 18 scenario inventory | No built image/runner, observed Engine/kernel/cgroups or actual sandbox |
+| P4-03 supervisor/RPC lifecycle | PASS OFFLINE: prior 147 cases continue passing | Synthetic ownership/readiness/statistics/cleanup receipts, not kernel attestations |
+| P4-04 lost launcher ledger | PASS OFFLINE: required instance ID; old-generation reconcile UNKNOWN => quarantine | Real durable generation/registry and orphan discovery remain NOT IMPLEMENTED |
+| P4-04 supervisor restart/replay | PASS OFFLINE: same-server tenant/execution registry rejects new-lease replay; old ownership untouched | Simultaneous server + supervisor restart/resume is NOT IMPLEMENTED/NOT ACCEPTED |
+| Sealed late operations | PASS OFFLINE: create/stage/start/poll/collect cannot mutate or publish after seal | Actual remote in-flight fencing and durable tombstones NOT RUN |
+| Launcher wire v2 | PASS OFFLINE: strict correlation/version/operation, UTF-8/identity encoding, malformed/duplicate/deep JSON and wrong HTTP metadata rejected | Restricted mock protocol only; real authenticated service/interoperability NOT RUN |
+| Runner frame v1 | PASS OFFLINE: bounded input/sample/artifact codec, exact size/hash/plan/sequence, corruption/truncation/oversize/armor controls | No interpreter, process stream reader, EOF supervisor, runner image or filesystem artifacts |
+| Point-of-use refs/policy | PASS OFFLINE: existing P3 synthetic gateway materialization/revocation and cancellation tests remain passing | Production identity/auth, atomic cross-resource authorization and durable task context remain open |
+| Cleanup/quarantine/capacity | PASS OFFLINE: no false clean after restart, single-attempt ownership, bounded cleanup and slot retention | No actual SIGTERM/KILL, orphan monitor, container removal, durable recovery or management API |
+
+New tests:
+
+- `tests/integration/test_sandbox_runtime_regressions.py`: baseline-reproducing gaps,
+  generation changes at eight phases, supervisor replay, live foreign ownership and
+  framed stage/control-plane separation.
+- `tests/contracts/test_sandbox_launcher_wire_v2.py`: strict correlation and safe
+  invalid requests, downgrade/default rejection and unhashable signal input.
+- `tests/contracts/test_sandbox_runner_wire.py`: inert serialization, input/ref
+  integrity, framing/armor byte caps, malformed payloads and output sequence binding.
+
+Eleven red baseline cases reproduced: false clean after launcher ledger loss,
+completed-execution replay, post-seal stage, actual code checksum/size/quota mismatch
+(three cases), compressed and wrong-charset replies (two), unsafe signal argument,
+and ignored query/encoding metadata (two). The implementation did not change fixture
+oracles, profile budgets or isolation statuses to make tests pass. Required generation
+fields and v2 correlation/framed stage intentionally replace the mock v1 wire, with
+no silent negotiation/defaults or compatibility claim.
+
+See [wire/frame specification](sandbox-wire.md), [supervisor semantics](sandbox-runtime.md)
+and [ADR 0004](adr/0004-sandbox-wire-recovery-review.md).
+
+## Recovery decisions and open acceptance
+
+| Condition | Current fail-closed behavior | What is not implemented |
+| --- | --- | --- |
+| Same supervisor loses create/start reply | Reconcile its scoped lease; no replay; require settled absence/no descendants | Real transport and durable request outcome tracking |
+| Caller cancel/repeated cancel | Await bounded cleanup then propagate cancellation; quarantine uncertain resources | OS termination, crash-proof cleanup worker |
+| Launcher instance changes/loses ledger | Reject old-handle mutation; old lease UNKNOWN, retain quarantine | Transfer/restore authority, durable epoch registration or orphan adoption |
+| Supervisor replaced, server retains ledger | Reject same tenant/execution under a new lease, leave original resource owned | Resume/adopt/unquarantine/cleanup by a new worker identity |
+| Both sides restart | No durability/resume guarantee; never claim accepted recovery | Persistent ownership + atomic create/seal + authenticated reconciliation |
+| Frame/wire mismatch | Safe typed failure, no stage/start/publication; owned cleanup still required | Trust in malicious runner/host or generic wire compatibility |
+
+Before real acceptance, a separate task must supply a restricted authenticated
+launcher bridge and reviewed image/runner, then prove effective non-root/rootfs/
+capabilities/seccomp/namespaces/network/secret/host/socket isolation and real CPU/
+RAM/PID/output/artifact/time caps. Observe controls externally; exercise loop/fork,
+symlink, kill grace, cancellation/cleanup, disconnect and restart with pinned
+hardware/VM/kernel/Engine/runtime/image/profile/fixtures. Missing prerequisites or
+evidence remain NOT RUN, never PASS. Production authorization/audit, approval,
+artifact-download checks, task budget integration and durable recovery remain open.
+Live BNPL/schema/auth/SELECT-only credential gates and live Ollama remain unchanged.

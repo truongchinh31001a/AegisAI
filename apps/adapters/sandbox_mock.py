@@ -3,7 +3,6 @@
 from collections import Counter, deque
 from collections.abc import Sequence
 from dataclasses import dataclass
-from hashlib import sha256
 from typing import Annotated, Literal
 from uuid import uuid4
 
@@ -13,14 +12,14 @@ from pydantic import Field, StrictBool
 from aegis.core.contracts import Contract, validate_contract
 from aegis.core.errors import AegisError, ForbiddenError, InvalidInputError
 from aegis.core.json import canonical_json, parse_json
-from aegis.core.sandbox import ExecutionArtifact, ExecutionSpec
+from aegis.core.sandbox import ExecutionArtifact
 from aegis.core.sandbox_launcher import SandboxLaunchPlan
+from aegis.core.sandbox_runner import RunnerFrame
 from aegis.core.sandbox_runtime import (
     RUNTIME_CONTROLS,
     RuntimeAck,
     RuntimeCollection,
     RuntimeHandle,
-    RuntimeInput,
     RuntimeInspection,
     RuntimeLease,
     RuntimeOwnership,
@@ -28,8 +27,9 @@ from aegis.core.sandbox_runtime import (
     RuntimeReadiness,
     RuntimeSample,
 )
+from aegis.sandbox.runner_wire import decode_frame, encode_frame, unarmor_frame
+from apps.adapters._sandbox_wire import PROTOCOL, RuntimeRPCRequest, json_metadata
 from apps.adapters.sandbox_docker import DockerSandboxDesign, MockSandboxImage, render_docker_create
-from apps.adapters.sandbox_runtime import PROTOCOL
 
 
 class MockLifecycleScript(Contract):
@@ -83,6 +83,8 @@ class MockSandboxLauncher:
             raise InvalidInputError()
         self._resources: dict[str, _Resource] = {}
         self._sealed: dict[str, RuntimeLease] = {}
+        self._executions: dict[tuple[str, str], RuntimeLease] = {}
+        self.instance_id = uuid4().hex
         self.calls: Counter[str] = Counter()
         self.events: deque[tuple[str, str | None]] = deque(maxlen=256)
 
@@ -93,6 +95,7 @@ class MockSandboxLauncher:
     def _ready(self, plan: SandboxLaunchPlan) -> RuntimeReadiness:
         render_docker_create(plan, self.design, self.image)
         return RuntimeReadiness(
+            runtime_instance_id=self.instance_id,
             profile_checksum=plan.profile_checksum,
             image_digest=self.image.image_ref.rsplit(":", 1)[1],
             controls=RUNTIME_CONTROLS,
@@ -101,7 +104,12 @@ class MockSandboxLauncher:
     def _resource(self, value: object) -> _Resource:
         handle = validate_contract(RuntimeHandle, value)
         resource = self._resources.get(handle.lease.lease_id)
-        if resource is None or resource.handle != handle or resource.removed:
+        if (
+            handle.lease.runtime_instance_id != self.instance_id
+            or resource is None
+            or resource.handle != handle
+            or resource.removed
+        ):
             raise ForbiddenError()
         return resource
 
@@ -113,7 +121,7 @@ class MockSandboxLauncher:
             "preflight": {"plan"},
             "create": {"plan", "lease"},
             "inspect": {"handle"},
-            "stage": {"handle", "input"},
+            "stage": {"handle", "runner_frame"},
             "start": {"handle"},
             "poll": {"handle"},
             "collect": {"handle"},
@@ -121,28 +129,37 @@ class MockSandboxLauncher:
             "remove": {"handle"},
             "reconcile": {"lease"},
         }
-        if request.method != "POST" or operation not in allowed or len(request.content) > 8_388_608:
+        if (
+            request.method != "POST"
+            or operation not in allowed
+            or len(request.content) > 8_388_608
+            or request.url.query
+            or request.url.fragment
+            or not json_metadata(
+                request.headers.get("content-type", ""), request.headers.get("content-encoding", "")
+            )
+        ):
             return httpx.Response(400)
         try:
-            wire = parse_json(request.content.decode("utf-8"))
-            if (
-                not isinstance(wire, dict)
-                or set(wire) != {"protocol", "payload"}
-                or wire["protocol"] != PROTOCOL
-                or not isinstance(wire["payload"], dict)
-                or set(wire["payload"]) != allowed[operation]
-            ):
+            wire = validate_contract(RuntimeRPCRequest, parse_json(request.content.decode("utf-8")))
+            if wire.operation != operation or set(wire.payload) != allowed[operation]:
                 raise InvalidInputError()
-            payload = wire["payload"]
+            payload: dict[str, object] = dict(wire.payload)
             self.calls[operation] += 1
             self.events.append((operation, None))  # never retain code, bodies or tokens
             result = self._dispatch(operation, payload)
             return httpx.Response(
-                200, json={"protocol": PROTOCOL, "result": result.model_dump(mode="json")}
+                200,
+                json={
+                    "protocol": PROTOCOL,
+                    "request_id": wire.request_id,
+                    "operation": operation,
+                    "result": result.model_dump(mode="json"),
+                },
             )
         except ForbiddenError:
             return httpx.Response(403)
-        except (AegisError, ValueError, UnicodeError):
+        except (AegisError, ValueError, UnicodeError, RecursionError):
             return httpx.Response(400)
 
     def _dispatch(self, op: str, payload: dict[str, object]) -> Contract:
@@ -152,19 +169,26 @@ class MockSandboxLauncher:
             if op == "preflight":
                 return ready
             lease = validate_contract(RuntimeLease, payload["lease"])
+            if lease.runtime_instance_id != self.instance_id:
+                raise ForbiddenError()
+            execution_key = (plan.scope.tenant_id, plan.scope.execution_id)
             if (
                 lease.plan_checksum != plan.checksum
                 or lease.lease_id in self._resources
                 or lease.lease_id in self._sealed
                 or len(self._resources) >= 128
                 or not self._script
+                or execution_key in self._executions
             ):
                 raise InvalidInputError()
             handle = RuntimeHandle(resource_id=uuid4().hex, lease=lease)
+            self._executions[execution_key] = lease
             self._resources[lease.lease_id] = _Resource(plan, handle, self._script.popleft())
             return handle
         if op == "reconcile":
             lease = validate_contract(RuntimeLease, payload["lease"])
+            if lease.runtime_instance_id != self.instance_id:
+                return RuntimeOwnership(lease=lease, state="UNKNOWN")
             resource = self._resources.get(lease.lease_id)
             sealed = self._sealed.get(lease.lease_id)
             if (resource is not None and resource.handle.lease != lease) or (
@@ -191,6 +215,8 @@ class MockSandboxLauncher:
             )
         resource = self._resource(payload["handle"])
         handle = resource.handle
+        if op in {"stage", "start", "poll", "collect"} and handle.lease.lease_id in self._sealed:
+            raise InvalidInputError()
         if op == "inspect":
             return RuntimeInspection(
                 **self._ready(resource.plan).model_dump(), handle=handle, state=resource.state
@@ -198,27 +224,9 @@ class MockSandboxLauncher:
         if op == "stage":
             if resource.state != "CREATED" or resource.staged:
                 raise InvalidInputError()
-            incoming = validate_contract(RuntimeInput, payload["input"])
-            spec = ExecutionSpec(
-                **resource.plan.scope.model_dump(), code=incoming.code, limits=resource.plan.limits
+            decode_frame(
+                unarmor_frame(payload["runner_frame"]), plan=resource.plan, kind="INPUT", sequence=0
             )
-            refs = resource.plan.input_refs
-            request = {
-                "spec": spec.model_dump(mode="json"),
-                "input_refs": [r.model_dump(mode="json") for r in refs],
-            }
-            if sha256(
-                canonical_json(request).encode("utf-8")
-            ).hexdigest() != resource.plan.request_checksum or len(incoming.inputs) != len(refs):
-                raise InvalidInputError()
-            for expected, data in zip(refs, incoming.inputs, strict=True):
-                raw = canonical_json(data.data).encode("utf-8")
-                if (
-                    data.reference != expected
-                    or len(raw) != expected.size_bytes
-                    or sha256(raw).hexdigest() != expected.checksum
-                ):
-                    raise InvalidInputError()
             resource.staged = True  # body/code deliberately not saved or interpreted
         elif op == "start":
             if (
@@ -229,20 +237,41 @@ class MockSandboxLauncher:
                 raise InvalidInputError()
             resource.state = "RUNNING"
         elif op == "poll":
-            if resource.state != "RUNNING":
+            if resource.state != "RUNNING" or resource.polls >= 1024:
                 raise InvalidInputError()
             step = resource.script.samples[min(resource.polls, len(resource.script.samples) - 1)]
-            resource.polls += 1
+            sequence = resource.polls + 1
+            frame = RunnerFrame(
+                kind="SAMPLE", plan_checksum=resource.plan.checksum, sequence=sequence, sample=step
+            )
+            decoded = decode_frame(
+                encode_frame(frame), plan=resource.plan, kind="SAMPLE", sequence=sequence
+            )
+            assert decoded.sample is not None
+            resource.polls = sequence
             if step.state == "EXITED":
                 resource.state = "STOPPED"
-            return RuntimePoll(**step.model_dump(), sequence=resource.polls, handle=handle)
+            return RuntimePoll(**decoded.sample.model_dump(), sequence=sequence, handle=handle)
         elif op == "collect":
             if resource.state != "STOPPED":
                 raise InvalidInputError()
-            return RuntimeCollection(handle=handle, artifacts=resource.script.artifacts)
+            frame = RunnerFrame(
+                kind="ARTIFACTS",
+                plan_checksum=resource.plan.checksum,
+                sequence=resource.polls + 1,
+                artifacts=resource.script.artifacts,
+            )
+            decoded = decode_frame(
+                encode_frame(frame),
+                plan=resource.plan,
+                kind="ARTIFACTS",
+                sequence=resource.polls + 1,
+            )
+            assert decoded.artifacts is not None
+            return RuntimeCollection(handle=handle, artifacts=decoded.artifacts)
         elif op == "signal":
             signal = payload["signal"]
-            if signal not in {"TERM", "KILL"}:
+            if not isinstance(signal, str) or signal not in {"TERM", "KILL"}:
                 raise InvalidInputError()
             if not (
                 resource.script.ignore_term if signal == "TERM" else resource.script.ignore_kill

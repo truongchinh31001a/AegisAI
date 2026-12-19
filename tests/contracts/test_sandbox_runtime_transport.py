@@ -14,6 +14,7 @@ from aegis.core.errors import (
     ProviderUnavailableError,
     VerificationFailedError,
 )
+from aegis.core.json import parse_json
 from aegis.core.sandbox_runtime import (
     RUNTIME_CONTROLS,
     RuntimeHandle,
@@ -36,7 +37,12 @@ from apps.sandbox_runtime_smoke import SYNTHETIC_IMAGE, mock_design
 
 
 def lease() -> RuntimeLease:
-    return RuntimeLease(lease_id="a" * 32, ownership_token="b" * 32, plan_checksum="c" * 64)
+    return RuntimeLease(
+        runtime_instance_id="e" * 32,
+        lease_id="a" * 32,
+        ownership_token="b" * 32,
+        plan_checksum="c" * 64,
+    )
 
 
 def handle() -> RuntimeHandle:
@@ -112,6 +118,10 @@ async def test_reply_is_strict_scoped_bounded_and_always_closed(kind: str) -> No
 
     def reply(req: httpx.Request) -> httpx.Response:
         requests.append(req)
+        incoming = parse_json(req.content.decode("utf-8"))
+        wire.update(request_id=incoming["request_id"], operation="reconcile")
+        if kind not in {"json", "duplicate", "oversize"}:
+            stream.payload = httpx.Response(200, json=wire).content
         return httpx.Response(
             302 if kind == "redirect" else 200,
             stream=stream,
@@ -226,6 +236,7 @@ def test_outer_budget_is_explicit_and_finite(seconds: object) -> None:
 @pytest.mark.parametrize("kind", ["missing", "duplicate", "real-evidence"])
 def test_readiness_cannot_omit_controls_or_claim_real_observations(kind: str) -> None:
     data = {
+        "runtime_instance_id": "e" * 32,
         "profile_checksum": "a" * 64,
         "image_digest": "b" * 64,
         "controls": list(RUNTIME_CONTROLS),
