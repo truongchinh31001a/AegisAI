@@ -4,6 +4,9 @@ This review hardens the P4-07 **local synthetic effect reference**. No real back
 Docker connection, submitted code, listener or new wire operation is introduced.
 Admission/outcome schemas, capacities, execution-disabled flags and the 18 NOT_RUN
 isolation scenarios are unchanged. See [P4-07 semantics](sandbox-effects.md).
+P4-09 adds [a separate backend fence/outcome authority](sandbox-independent-backend.md)
+for the fake subset. Counts and co-located implementation statements below describe
+the historical P4-08 review; real backend and multi-process gates remain open.
 
 ```powershell
 uv run pytest -q tests/integration/test_sandbox_effect_recovery.py

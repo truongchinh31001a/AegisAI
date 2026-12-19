@@ -241,6 +241,10 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
   và deadline tại publication; ownership history/CREATE→START dependency checks.
 - [x] START interruption matrix, lost begin/read/recovery COMMIT acknowledgement,
   read-back revoke/cancel/takeover và partial-restore regression; gate thật vẫn mở.
+- [x] P4-09: fake backend file riêng tự giữ epoch, attempts, tombstones và outcomes;
+  lookup xác thực hoạt động khi ownership journal đóng/hỏng; không fallback sang cache.
+- [x] Backend-first quiesce→ownership claim→activate, single-process bootstrap tuần tự;
+  stale/replay/new-service/commit-loss/revoke/cancel regressions; UNKNOWN không thành ABORTED.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
@@ -256,6 +260,8 @@ consumer/backend; không chứng minh remote fencing hay actual crash/isolation.
 18 isolation cases vẫn NOT_RUN.
 Xem [P4-08 offline review](sandbox-effects-review.md); không đóng gate real backend,
 actual crash/restore, secret recovery hoặc isolation.
+Xem [P4-09 independent fake backend](sandbox-independent-backend.md); chưa có real
+backend, multi-process coordinator lease hoặc atomic transaction giữa hai stores.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.

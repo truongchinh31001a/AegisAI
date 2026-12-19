@@ -65,7 +65,7 @@ or connect to it in this task.
 | Prompt Engineering and Management | `aegis.prompts` | P1-05 registry/render/schema foundation; durable task pinning and model evaluation planned |
 | Advanced RAG | `aegis.rag` | P2-01–06 scoped retrieval/context, synthetic eval and exact excerpt checks; semantic/live/durable gates open |
 | MCP Gateway | `aegis.mcp`, `apps.adapters.mcp_http` | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL, P3-04 local scoped refs; live/durable/workspace gates open |
-| Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–08 offline references/review, durable fake outcomes and synthetic backend fencing; real runtime/auth/backend/isolation gates open |
+| Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–09 offline references/review, separate fake backend fencing/outcomes; real runtime/auth/backend/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | Planned |
 | Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
@@ -97,6 +97,8 @@ P4-07 adds durable single-effect admission/outcomes and a fenced SQLite fake bac
 recovery reads stored synthetic facts and never replays effects or unseals ownership.
 P4-08 reviews cancellation, terminal read-back and ownership/CREATE/START history
 coherence, with additional local crash/recovery regressions.
+P4-09 separates backend epoch/attempt/outcome authority into its own SQLite file;
+authenticated lookup works while the ownership journal is unavailable.
 Live provider acceptance and durable worker integration remain pending.
 Implemented: validated settings, a FastAPI application factory, `/health`,
 shared contracts, typed errors, automated tests, development tooling and a
@@ -119,8 +121,19 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P4-08, the local suite has **2425 passing tests**; live
+retry response/usage validation. With P4-09, the local suite has **2503 passing tests**; live
 acceptance and the remaining scope are recorded separately in the test plan.
+
+## Review independent backend fencing and outcomes
+
+```powershell
+uv run python -m apps.sandbox_independent_effects
+```
+
+This uses separate pinned journal/backend files and demonstrates lost-reply recovery
+with lookup while the journal is closed. Bootstrap quiesces the fake backend before
+ownership takeover. Execution stays disabled; real backend and multi-process
+coordinator gates remain open. See [P4-09 semantics and limits](docs/sandbox-independent-backend.md).
 
 ## Review durable synthetic effects
 

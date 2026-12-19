@@ -269,3 +269,12 @@ The consumer compares exact persisted completion/recovery results, rechecks pend
 cancellation/deadline at publication and validates issued snapshots against ownership
 history. Existing fake-effect/ownership schemas, wire operations and capacities
 are unchanged; no real backend or authentication capability is added.
+
+P4-09 adds [independent BackendFence/Record/Observation and ports](sandbox-independent-backend.md).
+Backend epoch and ownership writer fence have separate meanings/pins. REGISTERED/
+IN_FLIGHT are unresolved; UNKNOWN is not absence; APPLIED/ABORTED bind immutable
+backend evidence and original effect identity. IndependentEffectResult matches the
+fresh backend fact with the journal acknowledgement. The normalized binding is
+an identity projection, not current ADMITTED state. Existing EffectAdmission and
+wire schemas stay unchanged. Internal records contain digests and are not public
+wire DTOs; no contract enables real execution or authenticates an untrusted caller.

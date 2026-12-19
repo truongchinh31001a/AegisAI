@@ -819,6 +819,37 @@ isolation cases giữ nguyên NOT_RUN; Phase 4/FR-05/S05/G3, E2E-06/AT-06 và li
 BNPL/auth/SELECT-only credentials/Ollama gates vẫn mở. Không có benchmark/coverage/
 remote CI claim.
 
+### P4-09 — Independent fake backend fencing/outcome lookup
+
+Baseline `fcbf508`: 2425 tests. Thêm **78 cases**, full suite **2503 tests passed**;
+Ruff lint/format và strict mypy (106 source files) pass local. Xem
+[semantics/limits](sandbox-independent-backend.md) và [ADR 0009](adr/0009-independent-fake-backend.md).
+
+| Evidence | File | Phạm vi / giới hạn |
+| --- | --- | --- |
+| Independent authority contracts | `tests/contracts/test_sandbox_backend_contracts.py` | Backend epoch khác journal fence, literal synthetic/disabled, bounded record/state/history, scoped observations; UNKNOWN không có absence proof; no terminal replay |
+| Separate stores / current lookup | `tests/integration/test_sandbox_independent_backend.py` | Hai SQLite files, journal đóng/hỏng và backend-only reopen vẫn lookup được; backend lỗi không fallback cache; current service/tenant/scope/token/expiry; run-only và rotated cleanup-only |
+| Backend fencing / bootstrap | Same file | Backend-first quiesce/claim/activate, interruption tại ba boundaries; stale ticket/token/lower journal fence denied; failed backend quiescence không claim journal; single-process two-coordinator serialization |
+| Durable attempts / no replay | Same file | CREATE/START matching resource/epoch; five interruption windows; repeated calls/new IDs/replacement service không lặp tenant/execution/effect; tenant khác vẫn tách riêng; no implicit adoption |
+| Lost outcome / divergence | Same file | Register/apply/ack reply lost; six backend COMMIT-ack fault windows, poison+pinned reopen; local ABORTED cache trái backend APPLIED bị deny; no absence inference, no automatic repair/replay |
+| Revoke/cancel/deadline / caps | Same file | IN_FLIGHT quiesce/revoke/cancel hoạt động không cần journal; final auth-time guard; capacity/epoch exhaustion không invent absence/takeover; corrupt/missing/foreign authority refused |
+
+```powershell
+uv run pytest -q tests/contracts/test_sandbox_backend_contracts.py tests/integration/test_sandbox_independent_backend.py
+uv run python -m apps.sandbox_independent_effects
+```
+
+Ba lỗi đã tái hiện trong triển khai P4-09 trước sửa: service ID trong dedupe key
+cho phép replay, và hai guard deadline sau synchronous authority read. Đây là
+test cho feature mới, không phải claim có backend độc lập trên baseline P4-08.
+Concurrent bootstrap test chỉ dùng threads/metadata trong cùng process; chưa có
+multi-process coordinator lease. Backend không biết journal-only mutation chưa
+được thông báo; bootstrap/seal phải theo protocol backend-first. Hai files không
+có atomic commit và không chứng minh distributed exactly-once, actual crash/restore,
+production auth, real backend controls hay isolation. Không kết nối daemon hoặc
+chạy submitted code. Profile và 18 isolation cases giữ nguyên NOT_RUN; Phase 4/
+FR-05/S05/G3, E2E-06/AT-06 và live BNPL/auth/SELECT-only/Ollama gates vẫn mở.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

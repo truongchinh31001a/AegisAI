@@ -56,6 +56,8 @@ class SQLiteFakeEffectJournal(SQLiteOwnershipJournal):
     This does not implement a distributed fence or an actual launcher backend.
     """
 
+    _extension_version = "sandbox-fake-effects-v1"
+
     def __init__(
         self,
         path: Path,
@@ -68,21 +70,24 @@ class SQLiteFakeEffectJournal(SQLiteOwnershipJournal):
         try:
             with self._transaction() as con:
                 if create:
-                    for statement in _SCHEMA:
-                        con.execute(statement)
-                    con.execute(
-                        "INSERT INTO effect_meta VALUES(1,?,?,?)",
-                        ("sandbox-fake-effects-v1", self.store_id, self._config.max_records * 2),
-                    )
+                    self._create_effect_schema(con)
                 self._check_claim_extensions()
         except BaseException:
             self.close()
             raise
 
+    def _create_effect_schema(self, con: sqlite3.Connection) -> None:
+        for statement in _SCHEMA:
+            con.execute(statement)
+        con.execute(
+            "INSERT INTO effect_meta VALUES(1,?,?,?)",
+            (self._extension_version, self.store_id, self._config.max_records * 2),
+        )
+
     def _extension(self) -> None:
         row = self._connection.execute("SELECT * FROM effect_meta WHERE id=1").fetchone()
         if row is None or (row["version"], row["store_id"], row["max_effects"]) != (
-            "sandbox-fake-effects-v1",
+            self._extension_version,
             self.store_id,
             self._config.max_records * 2,
         ):

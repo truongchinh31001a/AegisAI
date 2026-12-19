@@ -9,6 +9,8 @@ P4-07 adds a [durable synthetic effect reference](sandbox-effects.md) and matrix
 below. Real backend effects/fencing and runtime recovery are still not accepted.
 P4-08 adds a [failure/recovery review](sandbox-effects-review.md) of that local
 reference. Historical counts below remain tied to their respective tasks.
+P4-09 adds a [separate fake backend authority](sandbox-independent-backend.md);
+only the local synthetic subset is accepted, with real and multi-process gates open.
 
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
@@ -163,3 +165,34 @@ remain unchanged. No daemon or submitted code was executed. Full Phase 4/FR-05/
 S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED; production auth/backend fences,
 vault/adoption/restore, live BNPL/schema/auth/SELECT-only credentials and live
 Ollama gates remain open.
+
+## P4-09 independent fake backend reference
+
+Baseline `fcbf508`: 2,425 tests. **78 new cases; 2,503 full-suite tests pass**,
+with Ruff lint/format and strict mypy (106 source files). Three new-feature gaps
+were reproduced before fixes; no benchmark, coverage, remote CI or actual runtime
+result is inferred. Prior evidence counts above remain historical.
+
+| Scope | Local evidence / status | Remaining gate |
+| --- | --- | --- |
+| Independent fence/outcomes | PASS OFFLINE: file B owns epochs/attempts/outcomes; no ownership journal access; lookup survives file A failure and backend-only reopen | Independently deployed real backend/identity/controls NOT IMPLEMENTED |
+| Backend-first handover | PASS OFFLINE: quiesce before ownership claim, exact activation, stale/lower fence denial, local bootstrap serialization | Multi-process coordinator lease and cross-store atomicity NOT IMPLEMENTED |
+| Single effect / provenance | PASS OFFLINE: lifetime tenant/execution/effect and lease keys, accepted IN_FLIGHT marker, same-epoch CREATE/START, new-service replay denied | Real backend request/runner/resource provenance and adoption NOT IMPLEMENTED |
+| Scoped current lookup | PASS OFFLINE: fresh workload mock auth/policy, owner/token binding, run/cleanup scopes and rotated cleanup identity | Real mTLS/JWT/IAM/key lifecycle NOT IMPLEMENTED |
+| Reconciliation | PASS OFFLINE: UNKNOWN is not absence; backend close/tombstone required for ABORTED; exact acknowledgement/read-back and fresh backend lookup; no cache fallback/replay | Authenticated restore, lost journal reconstruction and real orphan/cleanup NOT IMPLEMENTED |
+| Failure/capacity | PASS OFFLINE: five interruption windows, lost replies/six commit-ack windows, corrupt/foreign/missing stores, IN_FLIGHT cancel/revoke/quiesce and caps | Power loss/process crash/fsync/disk quota/hostile storage NOT RUN |
+
+Tests: [contracts](../tests/contracts/test_sandbox_backend_contracts.py) and
+[two-store integration](../tests/integration/test_sandbox_independent_backend.py).
+The [new smoke](../apps/sandbox_independent_effects.py) reads APPLIED with the
+journal closed and reconciles after pinned reopen while ownership remains QUARANTINED.
+The P4-07/08 co-located reference is retained separately, without silent migration.
+
+Two files on one host do not establish deployed backend fencing or distributed
+exactly-once. An unnotified journal-only change cannot automatically fence B;
+integrated handover/seal must use the backend-first protocol. Concurrent processes
+still need an external reviewed coordinator. No daemon or submitted code ran.
+Profile/isolation inventory bytes and all 18 NOT_RUN statuses stay unchanged;
+full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED. Real backend/auth/
+runner/isolation/artifacts, actual crash/restore, supervisor integration, live BNPL/
+schema/auth/SELECT-only credentials and live Ollama gates remain open.

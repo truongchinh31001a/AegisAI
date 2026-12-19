@@ -9,6 +9,8 @@ unchanged: no dispatch/consume/adopt/recovery mutation endpoint was added.
 P4-08 adds a [failure/recovery review](sandbox-effects-review.md): exact durable
 terminal read-back, pending-cancel/deadline publication guards and historical
 ownership/CREATE/START coherence. P4-07 evidence counts below remain historical.
+P4-09 adds a separate [independent fake backend reference](sandbox-independent-backend.md)
+with a new journal extension; it does not silently migrate this co-located reference.
 
 ```powershell
 uv run python -m apps.sandbox_effects_smoke
