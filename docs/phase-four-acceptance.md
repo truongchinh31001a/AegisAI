@@ -1,5 +1,9 @@
 # Phase 4 offline review P4-04
 
+P4-05 adds a separate [authenticated bridge/local journal design reference](sandbox-bridge.md).
+The P4-04 counts/evidence below remain a historical review; production authentication,
+real effects and end-to-end durable runtime recovery are still not accepted.
+
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
 Ruff lint/format and strict mypy pass. No benchmark, coverage, remote CI, live runtime
@@ -67,3 +71,14 @@ hardware/VM/kernel/Engine/runtime/image/profile/fixtures. Missing prerequisites 
 evidence remain NOT RUN, never PASS. Production authorization/audit, approval,
 artifact-download checks, task budget integration and durable recovery remain open.
 Live BNPL/schema/auth/SELECT-only credential gates and live Ollama remain unchanged.
+
+## P4-05 design/reference evidence
+
+109 new offline cases; 2,219 local full-suite tests pass with lint/format/mypy.
+Mandatory auth/policy/observer ports and disabled intents are tested using synthetic
+credential identities/observations. SQLite metadata survives normal close/reopen;
+CAS/session fences and atomic event/record rollback are exercised on actual local files.
+This accepts only the design/reference subset. It does not close the real verified
+service identity, durable backend/remote-effect, lost-secret/adoption, power-loss,
+or simultaneous supervisor/launcher restart gates listed above. Existing mock RPC
+and the 18 NOT_RUN isolation scenarios are unchanged.

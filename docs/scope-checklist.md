@@ -225,12 +225,18 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
   instance fence, same-server execution replay guard và serialize-only runner codec.
 - [x] [Phase 4 offline matrix](phase-four-acceptance.md) ghi rõ NOT_RUN/NOT_IMPLEMENTED/
   NOT_ACCEPTED; không đóng gate isolation hay durable restart recovery.
+- [x] P4-05: bridge auth/policy/observer/journal ports, execution-disabled intents và
+  SQLite metadata reference; reopen/CAS/fencing/rollback/reconciliation có offline tests.
+- [x] Tách run/owner-cleanup; deny scope/tenant/service/expiry/policy; exact plan grants,
+  không nhận identity hoặc cleanup proof từ caller làm authority.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
 Xem [P4-02 launcher và môi trường test](sandbox-launcher.md); chưa chạy isolation probes.
 Xem [P4-03 mock lifecycle](sandbox-runtime.md); receipt/counters đều synthetic,
 không phải chứng cứ OS cleanup/isolation hay durable recovery.
+Xem [P4-05 bridge design](sandbox-bridge.md). Real mTLS/JWT/IAM, effect dispatch,
+power-loss/distributed storage và durable runtime recovery vẫn chưa nghiệm thu.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.

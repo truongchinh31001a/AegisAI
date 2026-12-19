@@ -117,6 +117,10 @@ flowchart TD
     RuntimeClient --> RuntimeMock[In-memory launcher: no Docker or code execution]
     RuntimeClient --> RunnerCodec[aegis.sandbox: bounded inert runner frame codec]
     RuntimeMock --> RunnerCodec
+    BridgeDemo[apps.sandbox_bridge_design: offline metadata reference] --> BridgeDesign[aegis.sandbox: authenticated disabled intent planner]
+    BridgeDesign --> BridgeAuth[Mandatory auth / exact plan policy / trusted observer ports]
+    BridgeDesign --> JournalPort[Core ownership journal port]
+    JournalPort --> JournalSQLite[apps SQLite reference: CAS / events / fenced sessions]
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -163,6 +167,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/sandbox_design.py`, `apps/adapters/sandbox_docker.py` | P4-02 design bundle and Docker preview | Disabled, no client/daemon/start path; image unset, mock image metadata only |
 | `apps/adapters/sandbox_runtime.py`, `sandbox_mock.py`, `apps/sandbox_runtime_smoke.py` | P4-03 restricted RPC adapter and synthetic server/composition | MockTransport mandatory, no live endpoint/default/daemon; mock lifecycle and source-ref pipeline tests |
 | `apps/adapters/_sandbox_wire.py`, runtime/mock adapters | P4-04 restricted wire v2 | Exact request/operation correlation and runtime generation; framed stage, same-server execution replay guard; no v1 fallback or real runner |
+| `aegis/core/sandbox_bridge.py`, `aegis/sandbox/bridge*.py` | P4-05 auth/ownership design contracts and state machine | Mandatory synthetic-auth/current-policy/observer ports; committed disabled intents; no effect dispatcher |
+| `apps/adapters/sandbox_ownership_sqlite.py`, `sandbox_bridge_mock.py`, `apps/sandbox_bridge_design.py` | P4-05 local journal and mock authority reference | Explicit metadata file, pinned store ID, transactional CAS/events and restart quarantine; no production TLS/JWT, daemon or power-loss acceptance |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |

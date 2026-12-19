@@ -21,3 +21,7 @@ no runtime bridge, Dockerfile or daemon has been added.
 P4-04 adds the [offline failure/recovery matrix](../../docs/phase-four-acceptance.md)
 and [inert wire/frame codec](../../docs/sandbox-wire.md). Both JSON declarations stay
 unchanged/NOT_RUN; no executable isolation suite or durable recovery is implied.
+
+P4-05 provides [authenticated bridge and local ownership design](../../docs/sandbox-bridge.md)
+with a temporary SQLite metadata smoke. No daemon service, public listener, TLS/JWT
+configuration, effect dispatcher, Dockerfile or live credentials are provided here.

@@ -239,3 +239,11 @@ require a launcher instance ID; generation loss cannot default to clean absence.
 Mock RPC v2 requires request/operation correlation and framed stage data. These are
 intentional internal wire changes, not backwards compatibility or authentication.
 See [review evidence and recovery limits](phase-four-acceptance.md).
+
+P4-05 adds [bridge identity/intent/ownership/journal/observer contracts](sandbox-bridge.md)
+in `aegis.core.sandbox_bridge`. Internal identity metadata is not authentication;
+the reference requires an explicit synthetic credential-to-service auth port and
+current exact-plan/owner permissions. Intent execution stays disabled. Domain
+state transitions bind journal/store/fence/revision/lease/provenance; SQLite and
+credential/observer fixtures remain application implementations. Real authentication,
+effect dispatch and durable runtime recovery are not supplied by these contracts.

@@ -3,6 +3,8 @@
 P4-04 adds the [wire/frame review](sandbox-wire.md) and
 [offline failure/recovery matrix](phase-four-acceptance.md). Current mock peers use
 RPC v2 with required runtime generation and framed stage data; v1 is not accepted.
+P4-05 separately supplies an [authenticated bridge and local metadata journal design](sandbox-bridge.md).
+It is not wired to this mock RPC and does not authenticate a production endpoint.
 
 P4-03 implements a launcher transport port, a bounded supervisor and an in-memory
 launcher simulator over HTTPX MockTransport. **No Docker daemon, image, process,

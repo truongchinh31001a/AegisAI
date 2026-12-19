@@ -702,6 +702,37 @@ vẫn **NOT IMPLEMENTED/NOT RUN**. 18 isolation scenarios giữ nguyên NOT_RUN;
 FR-05/S05/G3/Phase 4 và E2E-06/AT-06 **NOT ACCEPTED**. No benchmark/coverage/remote CI
 claim. Live BNPL/auth/read-only credentials và Ollama gates không thay đổi.
 
+### P4-05 — Authenticated bridge và persistent ownership/reconciliation design
+
+Baseline `1c52fdf`: 2110 tests. Thêm **109** cases offline; full suite **2219 tests
+passed**, Ruff lint/format và strict mypy pass local. Xem [design](sandbox-bridge.md)
+và [ADR 0005](adr/0005-authenticated-bridge-ownership-design.md).
+
+| Evidence | File | Phạm vi / giới hạn |
+| --- | --- | --- |
+| Identity/intent/ownership contracts | `tests/contracts/test_sandbox_bridge_contracts.py` | Required store/session/lease/provenance binding, synthetic-only identity/observer evidence, disabled intents, state/revision/resource immutability, finite caps |
+| Auth/state/reference policy | `tests/unit/test_sandbox_bridge_design.py` | Deny missing/expired/future/foreign identity/scope/version; separate run and cleanup; exact pins; credential rotation; authority revoked during callback; foreign/stale/unknown proof => no clean; no credential/token/code persisted |
+| Local journal/recovery metadata | `tests/integration/test_sandbox_ownership_journal.py` | Actual SQLite close/reopen, all pending takeover windows quarantined, old writer fenced, stale CAS denied, atomic record/event rollback, missing/corrupt/wrong store or mode refused, no silent cap expansion/eviction/reset; temporary design smoke |
+
+```powershell
+uv run pytest -q tests/contracts/test_sandbox_bridge_contracts.py tests/unit/test_sandbox_bridge_design.py tests/integration/test_sandbox_ownership_journal.py
+uv run python -m apps.sandbox_bridge_design
+```
+
+Service identity đến từ auth port mandatory và synthetic opaque-token registry,
+không phải real mTLS/JWT/IAM. Intent được commit rồi mới trả, nhưng luôn execution
+disabled; chưa có dispatch consumer/backend. SQLite reference chỉ ghi metadata ở
+file explicit và pinned store ID; reopen/rollback/CAS không chứng minh power-loss,
+distributed consistency hoặc real remote effect recovery. Cleanup proof chỉ từ
+trusted mock observer, không phải OS/cgroup/resource-removal observations.
+
+Production verified identity/listener, backend fencing/effects, durable orphan/
+lost-secret recovery, authenticated adoption/unquarantine, real signals/filesystem/
+isolation và full supervisor/launcher restart: **NOT IMPLEMENTED/NOT ACCEPTED**.
+18 isolation scenarios giữ nguyên **NOT_RUN**, zero submitted code/daemon execution.
+Full Phase 4/FR-05/S05/G3 và E2E-06/AT-06 vẫn mở; live BNPL/auth/SELECT-only credentials
+và live Ollama gate không thay đổi. Không có remote CI/coverage/benchmark claim.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

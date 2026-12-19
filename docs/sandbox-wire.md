@@ -4,6 +4,8 @@ This specifies and tests mock launcher messages and a **serialize-only** runner
 codec. It provides no runner, stdin/stdout process reader, Docker bridge, daemon
 connection, shell, code interpreter or filesystem extraction. All code remains
 opaque text. See [failure/recovery acceptance matrix](phase-four-acceptance.md).
+P4-05 adds an independent [auth/ownership design reference](sandbox-bridge.md);
+the mock v2 wire below stays unchanged and gains no implicit production authentication.
 
 ## Launcher RPC v2
 
