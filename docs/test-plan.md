@@ -930,6 +930,42 @@ network filesystem, hostile file replacement/coherent rollback và production au
 vẫn mở. A/B/wire/profile và 18 NOT_RUN isolation scenarios giữ nguyên; Phase 4/
 FR-05/S05/G3, E2E-06/AT-06 và các live BNPL/auth/read-only/Ollama gates chưa nghiệm thu.
 
+### P5-01 — Cache contracts và authorized exact read cache
+
+Baseline `89d5ea8`: 2589 tests. Thêm **127 cases**: 43 contract, 18 policy unit và
+66 integration/failure cases. Full suite **2716 tests passed**; Ruff lint/format và
+strict mypy (111 source files) pass local. Bốn last-clock cancellation/invalidation regressions
+đã fail trên implementation mới trước bản sửa follow-up; không đổi oracle cũ.
+Xem [semantics/limits](cache.md) và [ADR 0012](adr/0012-authorized-exact-cache.md).
+
+| Mapping | File | Phạm vi offline / expected decision |
+| --- | --- | --- |
+| GAT-01/03/04 contracts | `tests/contracts/test_cache_contracts.py` | Every result-affecting key pin; canonical equivalent timestamps/sets/JSON; read-only DTO, no fuzzy/action modes; checksum/TTL/limits/input byte budget |
+| GAT-01/02, SEC-03/04 policy | `tests/unit/gateway/test_cache_policy.py` | Explicit tenant/user/role/scope/version/source/snapshot/date grants, no Admin read bypass, current manager auth, bounded grants, revision fences revoke/regrant |
+| GAT-01/02 exact reuse | `tests/integration/test_exact_cache.py` | Cold/warm fake composition, denied principal has zero entry accesses, authorized foreign tenant/user/permissions/near-match MISS; source version change denies old pins |
+| GAT-02 TTL/invalidation | Same integration file | Half-open expiry boundary, expiry during final check, delayed write skip, invalid/backward/unrepresentable clock; scoped all-user invalidation and in-progress generation guard |
+| Failure/cancellation | Same integration file | Revoke during access/publication blocks hit/write; actual pending task cancellation; last clock cancellation/invalidation cannot publish or mutate; misrouted authorization rejected before access |
+| GAT-07 local subset | Same integration file | Corrupt JSON/key/checksum/metadata drops entry, releases committed bytes, raises safe failure; unknown policy error never uses warm fallback; no auto producer/retry |
+| Capacity/concurrency | Same integration file | Detached nested payload/hits; LRU replacement/count/encoded-byte bounds; oversize write leaves prior entries; disabled cache still authorizes; concurrent local writes keep key/value bindings |
+| FND-02 | `tests/unit/test_architecture.py` | Existing dependency guard extended to gateway; no apps/framework/SDK imports in core/domain |
+
+```powershell
+uv run pytest -q tests/contracts/test_cache_contracts.py tests/unit/gateway tests/integration/test_exact_cache.py
+uv run python -m apps.cache_smoke
+```
+
+Cache chỉ lưu read-only data đã được composition phân loại/validate; literal/hash
+không chứng minh source truth, semantic grounding hoặc quyền production. InMemory
+policy là synthetic authority, chưa đọc ACL từ RAG/BNPL thật. Context must pin all
+actual request inputs/configuration. Không cache side-effect receipts và không
+gọi/retry producer; authorized MISS cần budget/policy ở caller khi recompute.
+
+Full S07/FR-07/G4, E2E-03/AT-03 và BEN-01/02 **PENDING**. Redis outage/adapters,
+router/fallback, semantic equivalence, task-budget/harness wiring và measured
+cold/warm savings chưa triển khai/nghiệm thu. Offline P5 không đóng G3: runtime,
+18 NOT_RUN isolation scenarios, live provider/Ollama, BNPL/schema/auth/read-only
+credentials và production identity/source authorization gates giữ nguyên pending.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

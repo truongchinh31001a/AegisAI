@@ -309,6 +309,16 @@ toàn bộ tập test xác định. Giữ guardrails khi chạy ablations.
 
 Nguồn: Module 07, FR-07, RQ1; Phase 5. Ưu tiên P0/P1.
 
+- [x] P5-01 subset: shared exact read-cache contracts, input/provenance/tenant/principal/
+  permission-revision keys, bounded in-memory LRU/TTL và scoped invalidation.
+- [x] Current source-policy checks trước entry access và publication/write; revoke/
+  regrant không revive old key; checksum/size/cancel/failure regression tests offline.
+- [x] Synthetic cold/warm smoke dùng FakeLLM, typed read-only result; chưa có semantic
+  matching, producer dispatch, router hoặc API/worker integration.
+
+Xem [P5-01 cache](cache.md). Các mục bên dưới vẫn là nghiệm thu đầy đủ; live auth,
+Redis/source integration, router/fallback và G4 benchmark chưa được tick từ fake tests.
+
 - [ ] Exact/embedding/retrieval cache có TTL, invalidation và provenance.
 - [ ] Cache key bao gồm tenant, quyền/policy version, task/input digest, snapshot,
   effective date, prompt/model/retrieval version theo loại kết quả.

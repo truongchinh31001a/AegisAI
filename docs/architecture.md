@@ -58,6 +58,9 @@ owner/lease binding and terminal contradiction rejection without recreating auth
 P4-11 adds [local interprocess bootstrap coordination](sandbox-coordinator.md) in
 apps, through an explicitly selected third pinned file C. A single C writer
 transaction spans B→A→B; independent backend operations never need C or A.
+P5-01 adds [typed exact read caching](cache.md) in core/gateway, with mandatory
+current policy checks, bounded in-memory LRU/TTL and explicit fake-only composition.
+It does not wire cache to existing RAG/MCP/harness or add a router/Redis client.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -162,7 +165,10 @@ flowchart TD
     Handover --> AdmissionStore
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
-    Harness -.-> Gateway[aegis.gateway: planned]
+    Harness -. future wiring .-> Gateway[aegis.gateway: exact cache offline / router planned]
+    CacheCLI[apps.cache_smoke: synthetic grants / FakeLLM] --> Gateway
+    Gateway --> CachePolicy[Current cache/source authorization before access and publication]
+    Gateway --> ExactCache[Bounded exact LRU / TTL / provenance / scoped invalidation]
     Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
     EvalCLI[apps.retrieval_eval: explicit offline composition] --> Evaluation
     Evaluation --> EvalPort[Oracle-free RetrievalEvalSystem input]
@@ -213,7 +219,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | Same internal effect ports/consumer/reference | P4-08 failure/recovery review | Exact terminal read-back, pending-cancel/deadline publication checks, issued ownership history and START→CREATE evidence; no real runtime acceptance |
 | `aegis/core/sandbox_backend.py`, `aegis/sandbox/backend_authority.py`, `independent_effects.py`, `apps/adapters/sandbox_backend_sqlite.py`, `sandbox_independent_journal.py` | P4-09 independent synthetic backend; P4-10 publication/recovery review | Backend lookup/fence/read-back needs no ownership journal; terminal contradictions preserved; no cross-file atomicity, multi-process coordinator or real backend |
 | `aegis/security` | Authorization and policy decisions | Planned |
-| `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
+| `aegis/core/cache.py`, `aegis/gateway` | Typed exact cache and current policy ports | P5-01 ephemeral read-only cache; fake source grants; Redis/router/semantic/live gates pending |
+| `apps/cache_smoke.py` | Explicit cache composition | Synthetic cold/warm/revoke/tenant/TTL/invalidation; FakeLLM only, no production wiring |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
@@ -232,8 +239,8 @@ been selected. P1-01 does not create connections at startup or import time.
    API and worker composition roots must not depend on each other.
 3. Future module interactions must use explicit typed contracts and dependency
    injection. Keep transport and provider details outside core business logic.
-   Static import tests currently guard core, harness, prompt, RAG, evaluation and LLM
-   domain package. HTTPX/Ollama and optional OpenAI details remain in apps adapters.
+   Static import tests guard core, harness, prompt, RAG, evaluation, LLM, MCP,
+   sandbox and gateway domain packages. HTTPX/Ollama/OpenAI stay in apps adapters.
 4. Do not implement speculative interfaces or empty service classes. Define
    contracts when a requested module has concrete requirements.
 5. BNPL_BIG_DATA is external. Integrate only through controlled MCP tools or APIs
@@ -379,3 +386,9 @@ historical snapshots; pages 01/06 summarize the current state. The legacy path
 remains single-process; the explicit coordinated path serializes cooperating local
 processes using the same retained C. Distributed leases, cross-file atomicity and
 real runtime gates stay open. XML is checked structurally; no renderer was run.
+
+Page **33 Exact cache P5-01** shows current authorization before access/publication,
+versioned scope/provenance keys, bounded LRU/TTL and invalidation, plus pending
+router/live gates. Pages 07–32 remain historical snapshots; pages 01/06 summarize
+current status. The smoke is explicit/fake-only, separate from existing RAG/MCP/
+harness compositions. No Redis or production source/auth integration is implied.

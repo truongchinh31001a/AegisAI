@@ -296,3 +296,19 @@ across quiesce→claim→activate. It is not an effect/authorization port or pub
 existing aegis contracts and A/B/wire schemas are unchanged. Application ID
 properties enable pre-mutation pin binding. Each process owns its handle; no TTL
 lease or distributed coordinator contract is introduced.
+
+## P5-01 exact read-cache contracts
+
+[`aegis.core.cache`](../aegis/core/cache.py) defines CacheDependency,
+ExactCacheContext/Key/Entry, CacheValue, CacheAuthorization, CacheLimits, the
+synthetic CacheGrant, CachePolicy and ExactCache ports. Versioned context/key/
+entry literals prevent interpreting these objects as action/approval/idempotency
+receipts. Context binds exact input/provenance; key additionally binds tenant,
+principal and current permission revision. Entry checks payload checksum/bytes
+and local-clock creation/expiry. Bodies are omitted from repr; nested JSON must
+still be detached at storage/use boundaries. Hashes do not authenticate callers
+or prove semantic equivalence. See [semantics, bounds and pending gates](cache.md).
+
+The cache accepts only trusted app-resolved read contexts and validated read
+results; policy must recheck current source access/pins/time. This is not a
+production authenticator, source ACL adapter, router or financial verifier.
