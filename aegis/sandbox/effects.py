@@ -12,7 +12,7 @@ from aegis.core.errors import (
     ProviderUnavailableError,
     VerificationFailedError,
 )
-from aegis.core.sandbox_bridge import BridgeIntent, bridge_receipt
+from aegis.core.sandbox_bridge import BridgeIntent, OwnershipRecord, bridge_receipt
 from aegis.core.sandbox_effects import (
     EffectAdmission,
     EffectJournal,
@@ -54,9 +54,15 @@ class FakeEffectConsumer:
         intent = validate_contract(BridgeIntent, intent)
         admission: EffectAdmission | None = None
         loop = asyncio.get_running_loop()
+        task = asyncio.current_task()
         deadline = loop.time() + self._config.operation_timeout_seconds
 
+        def check_cancellation() -> None:
+            if task is not None and task.cancelling():
+                raise asyncio.CancelledError() from None
+
         def authorize() -> None:
+            check_cancellation()
             if self._backend.mode != "synthetic-only":
                 raise InvalidInputError()
             if loop.time() >= deadline:
@@ -98,18 +104,23 @@ class FakeEffectConsumer:
                 self._transition(admission, completed, "APPLIED")
                 if completed.outcome != receipt:
                     raise VerificationFailedError()
+                self._readback(completed, intent.record)
                 admission = completed
                 # Accounting is retained even if authority/deadline is lost after apply.
                 authorize()
                 self._review(credential, intent)
+                authorize()
                 return completed
         except asyncio.CancelledError:
             raise
         except TimeoutError:
+            check_cancellation()
             raise OperationTimeoutError() from None
         except AegisError:
+            check_cancellation()
             raise
         except Exception:
+            check_cancellation()
             raise ProviderUnavailableError() from None
         finally:
             if admission is not None and admission.state in {"ADMITTED", "DISPATCHING"}:
@@ -127,6 +138,14 @@ class FakeEffectConsumer:
         except ValueError:
             raise VerificationFailedError() from None
         if after.state != state:
+            raise VerificationFailedError()
+
+    def _readback(self, expected: EffectAdmission, owner: OwnershipRecord) -> None:
+        loaded = validate_contract(
+            EffectAdmission,
+            self._journal.load_effect(self._bridge.session, owner, expected.effect),
+        )
+        if loaded != expected:
             raise VerificationFailedError()
 
     def recover(
@@ -161,5 +180,6 @@ class FakeEffectConsumer:
             or result.state not in {"APPLIED", "ABORTED"}
         ):
             raise VerificationFailedError()
+        self._readback(result, owner)
         self._bridge.review_effect_cleanup(credential, lease)
         return result

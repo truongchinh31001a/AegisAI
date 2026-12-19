@@ -6,6 +6,10 @@ at its metadata mutation. No submitted code, container, daemon, real resource or
 network effect exists. Execution stays disabled. P4-06 wire/review contracts remain
 unchanged: no dispatch/consume/adopt/recovery mutation endpoint was added.
 
+P4-08 adds a [failure/recovery review](sandbox-effects-review.md): exact durable
+terminal read-back, pending-cancel/deadline publication guards and historical
+ownership/CREATE/START coherence. P4-07 evidence counts below remain historical.
+
 ```powershell
 uv run python -m apps.sandbox_effects_smoke
 uv run pytest -q tests/contracts/test_sandbox_effect_contracts.py tests/integration/test_sandbox_effects.py

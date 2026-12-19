@@ -263,3 +263,9 @@ ABORTED recovery have bounded immutable history and no terminal replay. Outcomes
 must match persisted fake evidence. Execution remains disabled; synthetic APPLIED
 does not confirm actual resources, unseal ownership or grant dispatch permission.
 These internal snapshots contain ownership digests and are not public wire DTOs.
+
+P4-08 adds [EffectJournal.load_effect and terminal publication read-back](sandbox-effects-review.md).
+The consumer compares exact persisted completion/recovery results, rechecks pending
+cancellation/deadline at publication and validates issued snapshots against ownership
+history. Existing fake-effect/ownership schemas, wire operations and capacities
+are unchanged; no real backend or authentication capability is added.

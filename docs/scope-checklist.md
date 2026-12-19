@@ -237,6 +237,10 @@ Nguồn: Module 05, FR-05, T04; Phase 4. Ưu tiên P0.
   outcome/history và fake backend kiểm fence/quyền hiện tại trong transaction.
 - [x] Crash-window/revoke/cancel/lost-ack regression; recovery chỉ đối chiếu synthetic
   receipt và đóng admission, không replay effect hoặc bỏ seal/quarantine ownership.
+- [x] P4-08: failure/recovery review; exact terminal read-back, pending cancellation
+  và deadline tại publication; ownership history/CREATE→START dependency checks.
+- [x] START interruption matrix, lost begin/read/recovery COMMIT acknowledgement,
+  read-back revoke/cancel/takeover và partial-restore regression; gate thật vẫn mở.
 
 Chi tiết: [P4-01 và mapping SBX](sandbox.md). Các mục runtime bên dưới vẫn chưa
 nghiệm thu; CPU/RAM/PID trong fake là giá trị mô phỏng, không phải OS enforcement.
@@ -250,6 +254,8 @@ consumer/backend fencing cho runtime thật, khôi phục secret hay adoption.
 Xem [P4-07 durable fake effects](sandbox-effects.md): chỉ có local SQLite + fake
 consumer/backend; không chứng minh remote fencing hay actual crash/isolation.
 18 isolation cases vẫn NOT_RUN.
+Xem [P4-08 offline review](sandbox-effects-review.md); không đóng gate real backend,
+actual crash/restore, secret recovery hoặc isolation.
 
 - [ ] Ephemeral Python executor; input refs đã được cấp quyền, output có quota.
 - [ ] Non-root, read-only root filesystem, drop capabilities, seccomp và image tối thiểu.

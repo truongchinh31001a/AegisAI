@@ -790,6 +790,35 @@ giữ nguyên NOT_RUN; full Phase 4/FR-05/S05/G3 và E2E-06/AT-06 vẫn NOT ACCE
 Live BNPL/schema/auth/SELECT-only credentials và Ollama gates không đổi; không có
 benchmark/coverage/remote CI claim.
 
+### P4-08 — Durable fake-effect failure/recovery review
+
+Baseline `826de9c`: 2387 tests. Thêm **38 cases**, full suite **2425 tests passed**;
+Ruff lint/format và strict mypy (100 source files) pass local. 12 ca fail trên
+baseline; thêm 3 ca cancel→error tái hiện trong follow-up trước bản sửa tương ứng.
+Xem [review](sandbox-effects-review.md) và [ADR 0008](adr/0008-durable-effect-recovery-review.md).
+
+| Evidence | File | Phạm vi / giới hạn |
+| --- | --- | --- |
+| Cancel/deadline publication | `tests/integration/test_sandbox_effect_recovery.py` | Backend nuốt cancel trước/sau fake apply hoặc thay bằng typed/unexpected/timeout error; pending cancellation vẫn propagate; fake fact giữ lại; virtual elapsed deadline sau sync review không trả success |
+| Durable terminal read-back | Same file | Completion/recovery shape-valid chưa commit hoặc đổi effect ID bị deny; đọc lại exact record; revoke/cancel/takeover/storage failure trong read-back giữ fact nhưng không publish |
+| Ownership/dependency history | Same file | Mismatched restore không được lùi ownership trước issued revision; state/fence phải khớp history; START receipt DISPATCHING/UNKNOWN/APPLIED cần CREATE/resource evidence; corruption bị deny trước takeover |
+| START/recovery matrix | Same file | 4 interruption windows giữ CREATE fact, pinned reopen và owner quarantine, no replay; run-only consume và rotated cleanup-only recovery vẫn tách scope |
+| Lost commit acknowledgements | Same file | Begin/read-back/recovery commit ack lost: poison connection, explicit pinned reopen; retained APPLIED/ABORTED facts, no repeated fake effect |
+
+```powershell
+uv run pytest -q tests/integration/test_sandbox_effect_recovery.py
+uv run python -m apps.sandbox_effects_smoke
+```
+
+New regression file dùng lại local synthetic rig P4-07; không đổi oracle/fixtures
+cũ. Crash/restore tests là mô hình close/reopen và dữ liệu metadata, không process
+kill/power-loss hay actual backend restore. Guard cancellation chỉ cho same-task
+cooperative port, không phải containment cho arbitrary code. Không thêm daemon,
+runner, endpoint dispatch, production auth hoặc real backend fence. Profile và 18
+isolation cases giữ nguyên NOT_RUN; Phase 4/FR-05/S05/G3, E2E-06/AT-06 và live
+BNPL/auth/SELECT-only credentials/Ollama gates vẫn mở. Không có benchmark/coverage/
+remote CI claim.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

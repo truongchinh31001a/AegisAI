@@ -12,6 +12,7 @@ from aegis.core.contracts import validate_contract
 from aegis.core.errors import (
     BudgetExceededError,
     ForbiddenError,
+    InvalidInputError,
     ProviderUnavailableError,
     VerificationFailedError,
 )
@@ -157,6 +158,15 @@ class SQLiteFakeEffectJournal(SQLiteOwnershipJournal):
                 or admission.session.fence > self._meta()["fence"]
             ):
                 raise VerificationFailedError()
+            ownership_history = self._audit(current)
+            if admission.ownership.revision > len(ownership_history):
+                raise VerificationFailedError()
+            issued = ownership_history[admission.ownership.revision - 1]
+            if (issued.state, issued.writer_fence) != (
+                admission.ownership.state,
+                admission.ownership.writer_fence,
+            ):
+                raise VerificationFailedError()
             history = self._connection.execute(
                 "SELECT * FROM effect_events WHERE effect_id=? ORDER BY revision LIMIT 5",
                 (admission.effect_id,),
@@ -181,6 +191,20 @@ class SQLiteFakeEffectJournal(SQLiteOwnershipJournal):
                 admission.state in {"ADMITTED", "ABORTED"} and receipt is not None
             ):
                 raise VerificationFailedError()
+            if receipt is not None and admission.effect == "START":
+                row_create = self._connection.execute(
+                    "SELECT * FROM effect_admissions WHERE lease_id=? AND effect='CREATE'",
+                    (admission.ownership.lease_id,),
+                ).fetchone()
+                if row_create is None:
+                    raise VerificationFailedError()
+                created = self._decode_effect(row_create)
+                if (
+                    created.state != "APPLIED"
+                    or created.outcome is None
+                    or created.outcome.resource_id != receipt.resource_id
+                ):
+                    raise VerificationFailedError()
         except (ValueError, RecursionError):
             raise VerificationFailedError() from None
         return admission
@@ -191,6 +215,23 @@ class SQLiteFakeEffectJournal(SQLiteOwnershipJournal):
                 "SELECT * FROM effect_admissions WHERE effect_id=?", (effect_id,)
             ).fetchone()
         )
+
+    def load_effect(
+        self, session: JournalSession, owner: OwnershipRecord, effect: EffectKind
+    ) -> EffectAdmission:
+        owner = validate_contract(OwnershipRecord, owner)
+        if not isinstance(effect, str) or effect not in {"CREATE", "START"}:
+            raise InvalidInputError()
+        with self._transaction():
+            self._session(session)
+            if self._current_owner(owner) != owner:
+                raise VerificationFailedError()
+            return self._decode_effect(
+                self._connection.execute(
+                    "SELECT * FROM effect_admissions WHERE lease_id=? AND effect=?",
+                    (owner.lease_id, effect),
+                ).fetchone()
+            )
 
     @staticmethod
     def _authorize(authorize: Callable[[], object]) -> None:

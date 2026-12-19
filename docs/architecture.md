@@ -48,6 +48,8 @@ current internal no-dispatch review and explicit pinned storage recovery.
 Real effects, production authentication and all runtime isolation gates stay open.
 P4-07 adds a [durable synthetic effect consumer/backend reference](sandbox-effects.md),
 separate from the unchanged bridge wire and mock supervisor/runtime RPC.
+P4-08 reviews [fake effect failure/recovery and terminal publication](sandbox-effects-review.md)
+with pending-cancel/deadline guards, exact effect read-back and cross-history checks.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -136,6 +138,8 @@ flowchart TD
     FakeConsumer --> EffectPorts[Core synthetic admission / outcome / backend ports]
     EffectPorts --> FakeBackend[apps SQLite fake backend: current fence / authority gate]
     FakeBackend --> EffectsSQLite[New local ownership extension: admission + events + fake receipts]
+    FakeConsumer --> TerminalReadback[Fenced exact terminal read-back / fresh authority / cancel and deadline]
+    TerminalReadback --> EffectsSQLite
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -186,6 +190,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/adapters/sandbox_ownership_sqlite.py`, `sandbox_bridge_mock.py`, `apps/sandbox_bridge_design.py` | P4-05 local journal and mock authority reference | Explicit metadata file, pinned store ID, transactional CAS/events and restart quarantine; no production TLS/JWT, daemon or power-loss acceptance |
 | `apps/adapters/sandbox_bridge_wire.py`, `aegis/sandbox/bridge.py` | P4-06 mock wire, internal no-dispatch review and owner diagnostic | Receipt-only wire; fresh publication checks; no retry after ambiguous result; poisoned storage requires explicit pinned reopen; no durable consumer/backend fence |
 | `aegis/core/sandbox_effects.py`, `aegis/sandbox/effects.py`, `apps/adapters/sandbox_effects_sqlite.py` | P4-07 durable fake admission/outcomes and backend gate | Unique lifetime lease/effect, atomic fake fence check, persisted synthetic receipt, scoped fact-only recovery; real backend fencing/remote effects NOT IMPLEMENTED |
+| Same internal effect ports/consumer/reference | P4-08 failure/recovery review | Exact terminal read-back, pending-cancel/deadline publication checks, issued ownership history and START→CREATE evidence; no real runtime acceptance |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
@@ -332,3 +337,7 @@ Page **28 Durable fake effects P4-07** shows admission/outcome transactions,
 synthetic backend gate and crash/revoke/cancel recovery. Pages 07–27 remain
 historical snapshots. SQLite-local fencing does not accept a distributed backend
 or actual runtime recovery; the original 18 isolation scenarios remain NOT_RUN.
+
+Page **29 Effect recovery review P4-08** records the failure fixes, START/commit/
+read-back matrix and open acceptance gates. Pages 07–28 remain historical snapshots.
+XML/IDs/edges/bounds are checked structurally; no renderer or runtime was run.

@@ -118,6 +118,10 @@ class FakeEffectConsumerConfig(Contract):
 
 
 class EffectJournal(Protocol):
+    def load_effect(
+        self, session: JournalSession, owner: OwnershipRecord, effect: EffectKind
+    ) -> EffectAdmission: ...
+
     def admit_effect(
         self,
         session: JournalSession,

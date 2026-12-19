@@ -7,6 +7,8 @@ P4-06 adds [mock wire/consumer-boundary and storage recovery evidence](sandbox-b
 in the companion matrix below; the P4-04/P4-05 counts remain historical.
 P4-07 adds a [durable synthetic effect reference](sandbox-effects.md) and matrix
 below. Real backend effects/fencing and runtime recovery are still not accepted.
+P4-08 adds a [failure/recovery review](sandbox-effects-review.md) of that local
+reference. Historical counts below remain tied to their respective tasks.
 
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
@@ -137,3 +139,27 @@ P4-06 wire/review, runtime RPC/runner codec, profile and all 18 NOT_RUN scenario
 stay unchanged. Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED.
 Production auth/listener, actual backend fencing/runner/isolation, live BNPL/schema/
 auth/SELECT-only credentials and live Ollama gates remain open.
+
+## P4-08 fake-effect failure/recovery review
+
+Baseline `826de9c`: 2,387 tests. **38 new cases; 2,425 full-suite tests pass**;
+Ruff lint/format and strict mypy (100 source files) pass locally. Twelve cases
+failed on baseline; three further cancellation/error cases failed before their
+follow-up fix. Existing test oracles/profile/isolation inventory were preserved.
+
+| Scope | Local evidence / status | Remaining gate |
+| --- | --- | --- |
+| Pending cancel / deadline | PASS OFFLINE: swallowed cancel cannot late-apply/publish; error substitution preserves pending cancel; last sync review cannot release success after elapsed deadline | Independent backend cancellation, hard OS deadline/kill NOT RUN |
+| Terminal publication | PASS OFFLINE: exact fenced effect read-back after completion/recovery; uncommitted/misbound results and read-back rights/storage/epoch failures denied | Atomic remote outcome protocol and verified backend identity NOT IMPLEMENTED |
+| Ownership/effect history | PASS OFFLINE: issued revision/state/fence match current history; partial restore inconsistency refused before takeover | Coherent whole-store rollback, authenticated restore/tamper resistance NOT IMPLEMENTED |
+| CREATE/START dependency | PASS OFFLINE: observed START requires matching APPLIED CREATE/resource in pending/unknown/applied states; denied no-fact START can close ABORTED | Real source materialization/resource observation NOT IMPLEMENTED |
+| Recovery windows | PASS OFFLINE: START 4-window matrix, lost begin/read/recovery commit ack, pinned reopen/no replay, run/cleanup scope separation | Actual process/power-loss/distributed storage/runtime restart NOT RUN |
+
+Tests: [P4-08 regressions](../tests/integration/test_sandbox_effect_recovery.py).
+The synthetic backend still shares the SQLite transaction domain. No remote
+exactly-once, real absence/cleanup or runtime security result is inferred. Runtime
+RPC/runner codec/bridge wire, schemas/caps and the original 18 NOT_RUN scenarios
+remain unchanged. No daemon or submitted code was executed. Full Phase 4/FR-05/
+S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED; production auth/backend fences,
+vault/adoption/restore, live BNPL/schema/auth/SELECT-only credentials and live
+Ollama gates remain open.

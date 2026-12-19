@@ -19,6 +19,7 @@ P4-04 reviews failure/recovery and launcher/runner framing with offline regressi
 P4-05 designs authenticated bridge authority and persistent ownership/reconciliation with local reference tests.
 P4-06 reviews mock bridge wire/consumer boundary and lost-credential/storage failure recovery.
 P4-07 adds durable fake effect admission/outcomes and a fenced synthetic backend.
+P4-08 reviews fake-effect failure/recovery, terminal read-back and history coherence.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -26,7 +27,7 @@ P4-07 adds durable fake effect admission/outcomes and a fenced synthetic backend
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–07 offline references, mock wire and durable fake effects; real runtime/auth/backend/isolation/recovery gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–08 offline references/review, mock wire and durable fake effects; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -443,3 +444,24 @@ NOT_RUN isolation scenarios remain unchanged. Production auth/listener, remote
 fenced effects/outcome lookup, vault/adoption/restore, real runner/isolation and
 supervisor restart remain open; full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 stay
 NOT ACCEPTED. Live BNPL/auth/SELECT-only credentials and Ollama gates are unchanged.
+
+## P4-08 durable fake-effect failure/recovery review
+
+Terminal completion/recovery now requires exact fenced read-back. Pending task
+cancellation is checked before fake mutation/publication and error normalization;
+elapsed deadline is rechecked after the last synchronous review. Issued snapshots
+must match ownership history, and an observed START needs matching APPLIED CREATE
+resource evidence on decode/recovery/takeover. No schemas, capacities, execution
+flags or wire operations changed. See [review and matrix](sandbox-effects-review.md)
+and [ADR 0008](adr/0008-durable-effect-recovery-review.md).
+
+Local evidence: 38 new cases; 2,425 full-suite tests pass with Ruff lint/format and
+strict mypy (100 source files). Twelve cases failed on P4-07 baseline `826de9c`;
+three more cancellation/error cases failed during follow-up before their fix.
+The additional matrix covers START interruption windows, read-back authority/
+storage/epoch failures and lost begin/read/recovery commit acknowledgements.
+The profile and all 18 isolation scenarios remain unchanged/NOT_RUN. This accepts
+only the reviewed local synthetic foundation. Real backend fencing/outcomes,
+production auth, actual crash/restore, runner/isolation and full runtime restart
+remain open; Phase 4/FR-05/S05/G3 and E2E-06/AT-06 are NOT ACCEPTED. Live BNPL/
+schema/auth/SELECT-only credentials and live Ollama gates are unchanged.
