@@ -11,6 +11,8 @@ P4-08 adds a [failure/recovery review](sandbox-effects-review.md) of that local
 reference. Historical counts below remain tied to their respective tasks.
 P4-09 adds a [separate fake backend authority](sandbox-independent-backend.md);
 only the local synthetic subset is accepted, with real and multi-process gates open.
+P4-10 adds [independent backend failure/recovery review](sandbox-independent-recovery.md);
+its companion matrix below does not change historical counts or live acceptance.
 
 Baseline: commit `78788d4`, 2,029 passing tests. This review adds **81 offline cases**
 and fixes 11 reproduced failure/wire gaps. Full local suite: **2,110 tests passed**;
@@ -196,3 +198,30 @@ Profile/isolation inventory bytes and all 18 NOT_RUN statuses stay unchanged;
 full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED. Real backend/auth/
 runner/isolation/artifacts, actual crash/restore, supervisor integration, live BNPL/
 schema/auth/SELECT-only credentials and live Ollama gates remain open.
+
+## P4-10 independent backend failure/recovery review
+
+Baseline `ffd05e4`: 2,503 tests. The new [regression file](../tests/integration/test_sandbox_independent_recovery.py)
+adds **44 cases**; full suite **2,547 tests passed**, Ruff lint/format and strict
+mypy (106 source files) pass locally. Twenty-five cases failed on baseline; two
+read-back COMMIT fence cases and four direct close contradiction cases were
+reproduced before follow-up fixes. Thirteen additional cases verify compatible
+recovery and failed acknowledgement handling. Prior fixtures/oracles stay unchanged.
+
+| Reviewed boundary | Local evidence / status | Remaining limits |
+| --- | --- | --- |
+| Backend reply release | PASS OFFLINE: current exact source read-back, post-read-COMMIT fence and fresh credential/policy/owner/lease checks | Point-in-time checks; no atomic auth/A/B transaction |
+| Bootstrap / activation | PASS OFFLINE: superseded replies denied before use; corrupt commands/events/outcomes cannot enable ACTIVE | Single-process bootstrap mutex only; external coordinator lease open |
+| Known terminal / contradictory B | PASS OFFLINE: consumer lookup first; direct close also refuses missing/pending/conflicting source | No authority reconstruction, repair, replay or whole-store rollback guarantee |
+| Owner / lease context | PASS OFFLINE: unrelated owner/tenant, misrouted load and reused ID with wrong runtime/plan/token rejected | Synthetic mock authentication, not production verifier |
+| Pending and terminal recovery | PASS OFFLINE: five pending backend states, read-only matching terminal reconciliation after takeover | Ownership stays sealed/quarantined; no actual runtime absence/cleanup proof |
+| Read-back storage / races | PASS OFFLINE: lost COMMIT ack poisons connection; pinned reopen; UNKNOWN registration/auth races denied | Injected metadata faults, not process kill/power loss/actual restore |
+
+See [review and decisions](sandbox-independent-recovery.md) and
+[ADR 0010](adr/0010-independent-backend-recovery-review.md). Backend checks remain
+independent of journal A. No schema/wire/capacity or execution capability changed.
+The profile and 18 isolation scenarios remain byte-identical and NOT_RUN. No
+daemon connection or submitted code execution occurred. Real backend/auth,
+multi-process coordinator, crash/restore, runner/isolation/artifacts and full
+supervisor restart remain open; full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain
+NOT ACCEPTED. Live BNPL/auth/read-only credentials and Ollama gates are unchanged.

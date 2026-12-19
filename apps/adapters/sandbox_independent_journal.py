@@ -14,6 +14,7 @@ from aegis.core.sandbox_effects import (
     EffectAdmission,
     EffectKind,
     FakeEffectReceipt,
+    ownership_origin_matches,
 )
 from apps.adapters.sandbox_effects_sqlite import SQLiteFakeEffectJournal
 
@@ -143,6 +144,7 @@ class SQLiteIndependentEffectJournal(SQLiteFakeEffectJournal):
             or observation.fence.journal_store_id != self.store_id
             or observation.fence.journal_fence != session.fence
             or record.binding != effect_binding(admission)
+            or not ownership_origin_matches(admission.ownership, owner)
         ):
             raise VerificationFailedError()
         with self._transaction():

@@ -850,6 +850,45 @@ production auth, real backend controls hay isolation. Không kết nối daemon 
 chạy submitted code. Profile và 18 isolation cases giữ nguyên NOT_RUN; Phase 4/
 FR-05/S05/G3, E2E-06/AT-06 và live BNPL/auth/SELECT-only/Ollama gates vẫn mở.
 
+### P4-10 — Independent backend failure/recovery review
+
+Baseline `ffd05e4`: 2503 tests. Thêm **44 cases**, full suite **2547 tests passed**;
+Ruff lint/format và strict mypy (106 source files) pass local. Trong số này, 25 ca
+fail trên baseline, 2 ca tái hiện thay đổi fence tại read-back COMMIT và 4 ca tái
+hiện direct backend close làm mất contradiction trước các bản sửa tiếp theo.
+13 ca bổ sung kiểm tra recovery tương thích và lỗi read-back acknowledgement.
+Xem [review/limits](sandbox-independent-recovery.md) và
+[ADR 0010](adr/0010-independent-backend-recovery-review.md).
+
+Mọi ca mới nằm trong `tests/integration/test_sandbox_independent_recovery.py`, dùng
+lại fixture hai stores của P4-09; không sửa fixture/oracle hiện có để làm test pass.
+
+| Regression group | Expected decision / invariant |
+| --- | --- |
+| lookup/register/apply/close × credential/policy/fence loss after COMMIT | Deny stale reply; preserve committed source fact; no journal dependency |
+| Superseded quiesce/activate and fence change at read-back COMMIT | No stale token publication; failed quiescence must not advance ownership claim |
+| Corrupt command/event/outcome before activation | Remain SEALED; do not enable ACTIVE from corrupt source evidence |
+| Local APPLIED/ABORTED with missing/pending/conflicting B | Reject without backend close or new tombstone; preserve contradiction, including direct close calls |
+| Wrong current owner/tenant, misrouted load, reused lease ID with wrong runtime/plan/token | Reject before acknowledgement/mutation or lookup publication |
+| Pending A × UNKNOWN/REGISTERED/IN_FLIGHT/ABORTED/APPLIED B | Authorized bounded reconciliation; UNKNOWN alone is never absence; no effect replay |
+| Matching terminal recovery after takeover | Read-only backend fact reconciliation, no close dispatch; ownership remains sealed/quarantined |
+| UNKNOWN registration race / auth loss at final read-back | No stale missing-record reply or stale authorization |
+| Lost lookup/activation read-back COMMIT acknowledgement | Poison connection; explicit pinned reopen, inspect source, full backend-first bootstrap as needed |
+
+```powershell
+uv run pytest -q tests/integration/test_sandbox_independent_recovery.py
+uv run python -m apps.sandbox_independent_effects
+```
+
+Fault callbacks run after actual local SQLite COMMIT; they model metadata/auth
+windows, not process kill, power loss or hostile/coherent whole-store rollback.
+Source publication checks are point-in-time; no atomic transaction spans auth/A/B.
+Wire/schema/capacities/profile và 18 NOT_RUN isolation cases giữ nguyên. Không
+kết nối daemon hoặc chạy submitted code. Real backend/multi-process coordinator/
+production auth/crash-restore/runner/isolation và full supervisor integration vẫn
+mở; Phase 4/FR-05/S05/G3, E2E-06/AT-06 chưa nghiệm thu. Live BNPL/auth/read-only
+credentials và Ollama gates không thay đổi.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

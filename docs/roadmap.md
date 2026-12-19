@@ -21,6 +21,7 @@ P4-06 reviews mock bridge wire/consumer boundary and lost-credential/storage fai
 P4-07 adds durable fake effect admission/outcomes and a fenced synthetic backend.
 P4-08 reviews fake-effect failure/recovery, terminal read-back and history coherence.
 P4-09 adds independent fake backend epoch/outcome authority and two-store reconciliation.
+P4-10 reviews independent backend publication, terminal contradictions and recovery.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -28,7 +29,7 @@ P4-09 adds independent fake backend epoch/outcome authority and two-store reconc
 | 1 | LLM and Prompt Foundation | Foundation, shared contracts, model access and prompts | P1-01–P1-07 tested offline; live acceptance and durable runtime remain pending |
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
-| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–09 offline references/review and independent fake backend outcomes; real runtime/auth/backend/isolation/recovery gates open |
+| 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–10 offline references/review and independent fake backend outcomes; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | Planned |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
@@ -490,3 +491,26 @@ controls, multi-process coordinator lease, production auth, actual crash/restore
 runner/isolation/artifacts and supervisor integration remain open; full Phase 4/
 FR-05/S05/G3 and E2E-06/AT-06 are NOT ACCEPTED. Live BNPL/schema/auth/SELECT-only
 credentials and live Ollama gates remain unchanged.
+
+## P4-10 independent fake backend failure/recovery review
+
+Backend reply publication now reads back committed evidence, checks the native
+fence after the final read COMMIT and reauthenticates current service/owner/lease.
+Activation validates all backend evidence before enabling ACTIVE. Recovery looks
+up B first: known terminal A requires the same terminal source fact; missing,
+pending or conflicting B is preserved rather than reconstructed. Direct backend
+close enforces the same restriction. Pending cleanup remains bounded/authorized;
+acknowledgement and lookup validate full owner/lease provenance.
+See [review and recovery decisions](sandbox-independent-recovery.md) and
+[ADR 0010](adr/0010-independent-backend-recovery-review.md).
+
+Local evidence: 44 new cases; 2,547 full-suite tests pass, with Ruff lint/format and
+strict mypy (106 source files). Twenty-five cases fail on baseline `ffd05e4`; six
+more were reproduced before follow-up fixes. Thirteen additional cases cover
+compatible recovery and failed read-back acknowledgements. Existing P4-09 oracles
+are unchanged. Faults model local SQLite/auth windows, not actual crashes or
+distributed atomicity. No daemon or submitted code ran. Schemas/wire/profile and
+18 NOT_RUN isolation cases are unchanged. Multi-process coordination, production
+auth, real backend/runner/isolation, actual crash/restore and supervisor integration
+remain open. Full Phase 4/FR-05/S05/G3 and E2E-06/AT-06 remain NOT ACCEPTED;
+live BNPL/auth/read-only credentials and Ollama gates remain unchanged.

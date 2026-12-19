@@ -1,5 +1,13 @@
 # P4-09 independent fake backend fencing and outcome lookup
 
+P4-10 adds a [failure/recovery review](sandbox-independent-recovery.md) and
+[ADR 0010](adr/0010-independent-backend-recovery-review.md). Counts below remain
+P4-09 evidence. Current replies require post-COMMIT native read-back/fence and fresh
+authorization; activation validates persisted evidence. Recovery checks terminal
+backend facts without closing/recreating them from terminal journal assertions.
+The backend also enforces this restriction on direct close calls; pending cleanup
+semantics remain available. No schema, capacity or execution capability changes.
+
 P4-09 adds a **two-file synthetic reference**. The backend owns its own durable
 epoch, command attempts, execution tombstones and outcome lookup. It never opens
 the ownership journal. The journal stores admission/acknowledgement and cached

@@ -1,6 +1,8 @@
 """Fake consumer across two independent stores, without atomic-commit or real execution claims."""
 
 import asyncio
+from hashlib import sha256
+from hmac import compare_digest
 
 from pydantic import SecretStr
 
@@ -22,7 +24,12 @@ from aegis.core.sandbox_backend import (
     effect_binding,
 )
 from aegis.core.sandbox_bridge import BridgeIntent, BridgeScope, OwnershipRecord, bridge_receipt
-from aegis.core.sandbox_effects import EffectAdmission, EffectKind, FakeEffectConsumerConfig
+from aegis.core.sandbox_effects import (
+    EffectAdmission,
+    EffectKind,
+    FakeEffectConsumerConfig,
+    ownership_origin_matches,
+)
 from aegis.core.sandbox_runtime import RuntimeLease
 from aegis.sandbox.bridge import AuthenticatedBridgeDesign
 
@@ -66,6 +73,7 @@ class IndependentFakeEffectConsumer:
     def _lookup(
         self, credential: SecretStr, lease: RuntimeLease, effect: EffectKind, scope: BridgeScope
     ) -> BackendObservation:
+        lease = validate_contract(RuntimeLease, lease)
         result = validate_contract(
             BackendObservation, self._backend.lookup(credential, self.fence, lease, effect, scope)
         )
@@ -75,6 +83,16 @@ class IndependentFakeEffectConsumer:
             or result.effect != effect
         ):
             raise VerificationFailedError()
+        if result.record is not None:
+            owner = result.record.binding.ownership
+            if (
+                owner.runtime_instance_id != lease.runtime_instance_id
+                or owner.plan_checksum != lease.plan_checksum
+                or not compare_digest(
+                    owner.token_digest, sha256(lease.ownership_token.encode("ascii")).hexdigest()
+                )
+            ):
+                raise VerificationFailedError()
         return result
 
     def _conclusive(self, observation: BackendObservation, admission: EffectAdmission) -> None:
@@ -89,6 +107,8 @@ class IndependentFakeEffectConsumer:
     def _ack(
         self, owner: OwnershipRecord, admission: EffectAdmission, observation: BackendObservation
     ) -> EffectAdmission:
+        if not ownership_origin_matches(admission.ownership, owner):
+            raise VerificationFailedError()
         self._conclusive(observation, admission)
         acknowledged = validate_contract(
             EffectAdmission,
@@ -215,10 +235,32 @@ class IndependentFakeEffectConsumer:
             admission = validate_contract(
                 EffectAdmission, self._journal.load_effect(self._bridge.session, owner, effect)
             )
-            proof = validate_contract(
-                BackendObservation,
-                self._backend.close_effect(credential, self.fence, lease, admission),
-            )
+            if admission.effect != effect or not ownership_origin_matches(
+                admission.ownership, owner
+            ):
+                raise VerificationFailedError()
+            observed = self._lookup(credential, lease, effect, "launcher:cleanup")
+            if admission.state in {"APPLIED", "ABORTED"}:
+                # Known terminal facts cannot recreate missing backend history.
+                self._conclusive(observed, admission)
+                if (
+                    observed.state != admission.state
+                    or observed.record is None
+                    or observed.record.receipt != admission.outcome
+                ):
+                    raise VerificationFailedError()
+                proof = observed
+            else:
+                if observed.record is not None and observed.record.binding != effect_binding(
+                    admission
+                ):
+                    raise VerificationFailedError()
+                if admission.state == "ADMITTED" and observed.state == "APPLIED":
+                    raise VerificationFailedError()
+                proof = validate_contract(
+                    BackendObservation,
+                    self._backend.close_effect(credential, self.fence, lease, admission),
+                )
             self._conclusive(proof, admission)
             if self._lookup(credential, lease, effect, "launcher:cleanup") != proof:
                 raise VerificationFailedError()

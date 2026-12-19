@@ -52,6 +52,9 @@ P4-08 reviews [fake effect failure/recovery and terminal publication](sandbox-ef
 with pending-cancel/deadline guards, exact effect read-back and cross-history checks.
 P4-09 adds [independent fake backend fencing/outcome lookup](sandbox-independent-backend.md),
 using two pinned files with backend-first bootstrap and explicit divergence handling.
+P4-10 reviews [independent backend failure/recovery](sandbox-independent-recovery.md):
+post-COMMIT read-back/fence/auth gates, pre-activation evidence validation, full
+owner/lease binding and terminal contradiction rejection without recreating authority.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -147,6 +150,9 @@ flowchart TD
     IndependentConsumer --> AdmissionStore[apps file A: independent admission / acknowledgement cache]
     IndependentConsumer --> BackendPort[Core independent backend fence / register / apply / lookup / close]
     BackendPort --> BackendStore[apps file B: own epoch / attempts / outcomes / tombstones]
+    BackendStore --> BackendRelease[P4-10: committed read-back / native fence / fresh authority]
+    IndependentConsumer --> RecoveryDecision[P4-10: source lookup first / terminal contradictions denied]
+    RecoveryDecision --> BackendPort
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
     Harness -.-> Gateway[aegis.gateway: planned]
@@ -198,7 +204,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/adapters/sandbox_bridge_wire.py`, `aegis/sandbox/bridge.py` | P4-06 mock wire, internal no-dispatch review and owner diagnostic | Receipt-only wire; fresh publication checks; no retry after ambiguous result; poisoned storage requires explicit pinned reopen; no durable consumer/backend fence |
 | `aegis/core/sandbox_effects.py`, `aegis/sandbox/effects.py`, `apps/adapters/sandbox_effects_sqlite.py` | P4-07 durable fake admission/outcomes and backend gate | Unique lifetime lease/effect, atomic fake fence check, persisted synthetic receipt, scoped fact-only recovery; real backend fencing/remote effects NOT IMPLEMENTED |
 | Same internal effect ports/consumer/reference | P4-08 failure/recovery review | Exact terminal read-back, pending-cancel/deadline publication checks, issued ownership history and START→CREATE evidence; no real runtime acceptance |
-| `aegis/core/sandbox_backend.py`, `aegis/sandbox/backend_authority.py`, `independent_effects.py`, `apps/adapters/sandbox_backend_sqlite.py`, `sandbox_independent_journal.py` | P4-09 independent synthetic backend and admission/acknowledgement store | Backend lookup/fence needs no ownership journal; backend-first serialized local handover; no cross-file atomicity, multi-process coordinator or real backend |
+| `aegis/core/sandbox_backend.py`, `aegis/sandbox/backend_authority.py`, `independent_effects.py`, `apps/adapters/sandbox_backend_sqlite.py`, `sandbox_independent_journal.py` | P4-09 independent synthetic backend; P4-10 publication/recovery review | Backend lookup/fence/read-back needs no ownership journal; terminal contradictions preserved; no cross-file atomicity, multi-process coordinator or real backend |
 | `aegis/security` | Authorization and policy decisions | Planned |
 | `aegis/gateway` | Cache and model routing based on cost and policy | Planned |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
@@ -353,3 +359,9 @@ XML/IDs/edges/bounds are checked structurally; no renderer or runtime was run.
 Page **30 Independent backend P4-09** shows separate authorities/files, backend-first
 handover, independent authenticated lookup and remaining gates. Pages 07–29 remain
 historical snapshots. This is a local fake backend, not real execution acceptance.
+
+Page **31 Independent recovery P4-10** records the publication gates, terminal versus
+pending recovery decisions and 44 regression cases (2,547 full-suite tests). Pages
+07–30 remain historical snapshots; pages 01/06 carry current summaries. Backend
+checks use file B only; core/domain owns orchestration, apps owns SQLite. The
+single-process bootstrap mutex and real runtime/auth/isolation gates are unchanged.

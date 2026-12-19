@@ -278,3 +278,13 @@ fresh backend fact with the journal acknowledgement. The normalized binding is
 an identity projection, not current ADMITTED state. Existing EffectAdmission and
 wire schemas stay unchanged. Internal records contain digests and are not public
 wire DTOs; no contract enables real execution or authenticates an untrusted caller.
+
+P4-10 reviews [independent backend failure/recovery](sandbox-independent-recovery.md)
+without changing contracts, schemas, capacities or wire versions. Backend reply
+publication requires exact committed read-back, a post-read-COMMIT native fence
+check and fresh authority. Activation validates stored evidence. Terminal journal
+assertions cannot create missing backend authority or close a conflicting pending
+record, including direct backend close calls. Pending cleanup recovery remains
+authorized and bounded. Consumer lookup validates runtime/plan/token binding;
+acknowledgement validates immutable owner provenance. These are point-in-time
+consistency checks, not atomic authorization across stores or real runtime proof.

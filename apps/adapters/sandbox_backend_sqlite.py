@@ -435,6 +435,48 @@ class SQLiteIndependentFakeBackend:
         if not callable(check) or check() is not None:
             raise ForbiddenError()
 
+    def _released_fence(self, expected: BackendFence) -> BackendFence:
+        with self._transaction():
+            self._check_fence(expected)
+            self._validate_all()
+        self._publication_fence(expected)
+        return expected
+
+    def _publication_fence(self, expected: BackendFence) -> None:
+        # Check after the final read-back COMMIT without opening another transaction.
+        if self._poisoned:
+            raise ProviderUnavailableError()
+        try:
+            self._check_fence(expected)
+        except sqlite3.Error:
+            raise ProviderUnavailableError() from None
+
+    def _released_observation(
+        self,
+        credential: SecretStr,
+        fence: BackendFence,
+        lease: RuntimeLease,
+        observation: BackendObservation,
+        scope: BridgeScope,
+    ) -> BackendObservation:
+        # Models constructed in a transaction are not yet committed/current replies.
+        with self._transaction():
+            self._check_fence(fence)
+            row = self._connection.execute(
+                "SELECT * FROM backend_commands WHERE lease_id=? AND effect=?",
+                (lease.lease_id, observation.effect),
+            ).fetchone()
+            current = None if row is None else self._decode(row)
+            if current != observation.record:
+                raise VerificationFailedError()
+        self._publication_fence(fence)
+        # Recheck authority after read-back COMMIT without consulting a journal.
+        if current is None:
+            self._authority.identity(credential, scope)
+        else:
+            self._authority.authorize(credential, scope, current.binding.ownership, lease)
+        return observation
+
     def quiesce(self) -> BackendFence:
         """Trusted bootstrap only: fence backend BEFORE claiming ownership takeover."""
         with self._transaction() as con:
@@ -451,12 +493,14 @@ class SQLiteIndependentFakeBackend:
                 "INSERT INTO backend_epochs VALUES(?,?,?)", (epoch, m["journal_fence"], "SEALED")
             )
             con.execute("UPDATE backend_meta SET epoch=?,phase='SEALED' WHERE id=1", (epoch,))
-            return self._fence()
+            result = self._fence()
+        return self._released_fence(result)
 
     def activate(self, fence: BackendFence, session: JournalSession) -> BackendFence:
         session = validate_contract(JournalSession, session)
         with self._transaction() as con:
             self._check_fence(fence)
+            self._validate_all()
             if (
                 fence.phase != "SEALED"
                 or session.store_id != self._journal_id
@@ -471,7 +515,8 @@ class SQLiteIndependentFakeBackend:
                 "UPDATE backend_meta SET journal_fence=?,phase='ACTIVE' WHERE id=1",
                 (session.fence,),
             )
-            return self._fence()
+            result = self._fence()
+        return self._released_fence(result)
 
     def register(
         self,
@@ -492,7 +537,7 @@ class SQLiteIndependentFakeBackend:
             self._check(check)
             self._authority.authorize(credential, "launcher:run", admission.ownership, lease)
             self._check(check)
-            return self._write(
+            ticket = self._write(
                 BackendRecord(
                     backend_id=self._backend_id,
                     issued_epoch=fence.epoch,
@@ -501,6 +546,21 @@ class SQLiteIndependentFakeBackend:
                     revision=1,
                 )
             )
+        self._released_observation(
+            credential,
+            fence,
+            lease,
+            BackendObservation(
+                fence=fence,
+                lease_id=lease.lease_id,
+                effect=admission.effect,
+                state=ticket.state,
+                record=ticket,
+            ),
+            "launcher:run",
+        )
+        self._check(check)
+        return ticket
 
     async def apply(
         self,
@@ -562,13 +622,18 @@ class SQLiteIndependentFakeBackend:
                     (b.effect_id, raw, sha256(raw.encode()).hexdigest()),
                 )
                 applied = self._move(begun, "APPLIED", receipt)
-                return BackendObservation(
+                observation = BackendObservation(
                     fence=fence,
                     lease_id=o.lease_id,
                     effect=b.effect,
                     state="APPLIED",
                     record=applied,
                 )
+            result = self._released_observation(
+                credential, fence, lease, observation, "launcher:run"
+            )
+            self._check(check)
+            return result
         except BaseException:
             if begun is not None:
                 try:
@@ -599,14 +664,16 @@ class SQLiteIndependentFakeBackend:
                 (lease.lease_id, effect),
             ).fetchone()
             if row is None:
-                return BackendObservation(
+                result = BackendObservation(
                     fence=fence, lease_id=lease.lease_id, effect=effect, state="UNKNOWN"
                 )
-            r = self._decode(row)
-            self._authority.authorize(credential, scope, r.binding.ownership, lease)
-            return BackendObservation(
-                fence=fence, lease_id=lease.lease_id, effect=effect, state=r.state, record=r
-            )
+            else:
+                r = self._decode(row)
+                self._authority.authorize(credential, scope, r.binding.ownership, lease)
+                result = BackendObservation(
+                    fence=fence, lease_id=lease.lease_id, effect=effect, state=r.state, record=r
+                )
+        return self._released_observation(credential, fence, lease, result, scope)
 
     def close_effect(
         self,
@@ -615,6 +682,7 @@ class SQLiteIndependentFakeBackend:
         lease: RuntimeLease,
         admission: EffectAdmission,
     ) -> BackendObservation:
+        admission = validate_contract(EffectAdmission, admission)
         b = effect_binding(admission)
         self._authority.authorize(credential, "launcher:cleanup", b.ownership, lease)
         with self._transaction():
@@ -627,6 +695,8 @@ class SQLiteIndependentFakeBackend:
             ).fetchone()
             self._authority.authorize(credential, "launcher:cleanup", b.ownership, lease)
             if row is None:
+                if admission.state in {"APPLIED", "ABORTED"}:
+                    raise VerificationFailedError()
                 r = self._write(
                     BackendRecord(
                         backend_id=self._backend_id,
@@ -640,8 +710,13 @@ class SQLiteIndependentFakeBackend:
                 r = self._decode(row)
                 if r.binding != b:
                     raise VerificationFailedError()
+                if admission.state in {"APPLIED", "ABORTED"} and (
+                    r.state != admission.state or r.receipt != admission.outcome
+                ):
+                    raise VerificationFailedError()
                 if r.state in {"REGISTERED", "IN_FLIGHT"}:
                     r = self._move(r, "ABORTED")
-            return BackendObservation(
+            result = BackendObservation(
                 fence=fence, lease_id=lease.lease_id, effect=b.effect, state=r.state, record=r
             )
+        return self._released_observation(credential, fence, lease, result, "launcher:cleanup")
