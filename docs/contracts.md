@@ -349,3 +349,21 @@ receipts remain decodable evidence. Fake results require distinct reservation ID
 and task charged tokens/USD at least equal to the sum of local attempt charges;
 other accepted task calls may make global totals larger. This is internal decode
 validation, not a proof of authenticity or a durable accounting journal.
+
+## P6-01 structured-summary verification
+
+[`aegis.core.verification`](../aegis/core/verification.py) defines a pinned
+SummaryVerificationScope, strict SummaryCandidate, independent authorized
+SummaryVerificationReference/Source, bounded limits and SummaryVerificationReport.
+Only synthetic per-currency BNPL summaries are supported. All candidate provenance
+fields must be explicit, including fields that have defaults in existing MCP DTOs.
+The source resolves independently of candidate data and rechecks current identity,
+exact source/query pins and revision. No task success credential or provider/tool
+execution port is added.
+
+Reports require exactly nine canonical checks. FAIL dominates UNKNOWN; only all
+PASS yields PASSED. Invalid schema cannot supply checked claims; incomplete data
+cannot supply numeric passes. A payload hash validates internal consistency, not
+authenticity or current permission. Reports contain no raw candidate/expected data.
+Saved reports require a fresh verification call before reuse. See
+[verification semantics and limits](verification.md).

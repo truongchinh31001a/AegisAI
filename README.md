@@ -68,7 +68,7 @@ or connect to it in this task.
 | Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–11 offline references/review, independent fake backend and optional local interprocess bootstrap coordinator; real runtime/auth/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | P5-01–04 exact cache, metadata routing, bounded fake dispatch/reservations and offline failure review; real/distributed, Redis/semantic/live/benchmark gates pending |
-| Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
+| Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; P6-01 independent structured-summary verification; full task/semantic/live/benchmark gates pending |
 | Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
 ## Current status
@@ -112,8 +112,7 @@ The harness smoke loop composes these foundations through core ports; see
 see [ingestion](docs/rag.md), [hybrid retrieval](docs/hybrid-retrieval.md) and
 [local reranking/context](docs/context.md) and [MCP contracts/gateway](docs/mcp.md).
 See [sandbox contracts, fake usage and open isolation gates](docs/sandbox.md).
-The other two modules and worker contain
-package markers only. See [roadmap](docs/roadmap.md),
+The production security engine and worker remain planned. See [roadmap](docs/roadmap.md),
 [architecture](docs/architecture.md) and [ADR 0001](docs/adr/0001-architecture.md).
 
 Planning from the project charter: [MVP scope checklist](docs/scope-checklist.md)
@@ -123,9 +122,24 @@ implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test pl
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
 retry response/usage validation. P5-04 adds 52 cache/router/fake-dispatch regression
 and compatibility cases; 42 reproduced failures on the P5-03 baseline. See the
-[Phase 5 offline acceptance matrix](docs/phase-five-acceptance.md). The full local
-suite has **2935 passing tests**;
-live acceptance and the remaining scope are recorded separately in the test plan.
+[Phase 5 offline acceptance matrix](docs/phase-five-acceptance.md).
+P6-01 adds 104 structured-summary verification cases; live acceptance and the
+remaining scope are recorded separately in the test plan.
+The full local suite has **3039 passing tests**; Ruff lint/format and strict mypy
+(124 source files) pass.
+
+## Review deterministic summary verification
+
+```powershell
+uv run python -m apps.verification_smoke
+```
+
+P6-01 adds [shared verification contracts and an independent deterministic checker](docs/verification.md).
+It checks schema, explicit provenance, evidence, per-currency rows/amounts and
+flagged totals against a separately pinned oracle. Current authority is checked
+before comparison and release; missing data stays INCOMPLETE. The smoke uses the
+synthetic MCP producer with zero model calls. Full task evaluation/repair, semantic/
+artifact checks, production auth/data and G5 remain pending.
 
 ## Review authorized exact caching
 

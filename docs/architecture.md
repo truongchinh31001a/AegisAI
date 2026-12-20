@@ -71,6 +71,10 @@ No existing live provider, cache/API/worker/harness composition is wired to it.
 P5-04 [reviews failures offline](phase-five-acceptance.md): cancellation guards on
 failed policy/clock checks, monotonic budget blocks and shared exact receipt/result
 validation. The review adds no production composition or external adapter.
+P6-01 adds an [independent structured-summary verifier](verification.md) in core/
+evaluation. Apps supplies a scoped synthetic oracle authority and explicitly
+composes it with the existing MCP producer; the evaluation domain does not import
+MCP/apps or fetch data. Full task/semantic/live verification remains pending.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -188,12 +192,16 @@ flowchart TD
     FakeDispatch --> Router
     FakeDispatch --> FakePort[Core synthetic single-attempt port]
     FakePort --> FakeAdapter[apps FakeDispatchProvider: FakeLLMProvider only]
-    Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
+    Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: retrieval runner and structured-summary verifier]
     EvalCLI[apps.retrieval_eval: explicit offline composition] --> Evaluation
     Evaluation --> EvalPort[Oracle-free RetrievalEvalSystem input]
     EvalPort -->|injected port| EvalPipeline[apps: isolated lexical/hybrid/context trials]
     EvalPipeline --> RAG
     Evaluation --> EvalReport[Counts / macro Recall at 5 / safe failures / manifest]
+    VerifyCLI[apps.verification_smoke: explicit synthetic MCP producer] --> SummaryVerify[aegis.evaluation: nine deterministic summary checks]
+    SummaryVerify --> ReferencePort[Core independent reference resolve and current check port]
+    ReferencePort --> OracleAuthority[apps: pinned independent fixture and synthetic scope grant]
+    SummaryVerify --> SummaryReport[PASSED / FAILED / INCOMPLETE; no task publication credential]
     MCP -. controlled tools or APIs, future .-> BNPL[External BNPL_BIG_DATA]
 ```
 
@@ -244,7 +252,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/routing_smoke.py` | Explicit routing composition | Synthetic profiles/permissions; zero provider calls; no fallback/worker/API integration |
 | `aegis/core/dispatch.py`, `aegis/gateway/dispatch_budget.py`, `fake_dispatch.py` | Scoped reservations and bounded synthetic generation | P5-03 exact local receipt states, unknown/failed accounting and fresh fallback permissions; no durable/distributed/live integration |
 | `apps/adapters/fake_dispatch_provider.py`, `apps/fake_dispatch_smoke.py` | Single-attempt fake adapter/composition | Existing FakeLLMProvider only; real provider factory remains unchanged |
-| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
+| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 retrieval runner; P2-07 report review; P6-01 independent structured-summary checker; full task/semantic/live verification pending |
+| `aegis/core/verification.py`, `apps/adapters/verification.py`, `apps/verification_smoke.py` | Typed verification and explicit oracle/MCP composition | Nine mandatory checks; current synthetic reference authority; independent fixed expected values; no judge, repair or worker/API publication |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Versioned evaluation inputs | 16-case synthetic dev dataset + config/vector pins; no held-out/live benchmark |
@@ -432,3 +441,11 @@ regressions. It adds no module/service or production wiring. The
 [offline acceptance matrix](phase-five-acceptance.md) separates local evidence from
 all pending real gates. Pages 07–35 are historical snapshots; pages 01/06 summarize
 the current state. XML checks are structural; no visual renderer was run.
+
+Page **37 Summary verification P6-01** shows the independent oracle boundary,
+mandatory structured checks, fail/unknown outcomes and point-in-time authority.
+Apps composes actual synthetic MCP summaries and the original pinned fixed oracle;
+the evaluation domain uses only core ports. PASSED is not a task success credential.
+Full task/semantic/artifact/live/held-out/benchmark gates remain pending. Pages
+07–36 are historical snapshots; pages 01/06 carry current summaries. Diagram
+validation is structural only; no visual renderer, Docker or submitted code ran.

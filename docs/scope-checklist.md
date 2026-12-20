@@ -360,6 +360,12 @@ Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn t
   nullable usage và repeatable report hash; case/run limits và safe failures có tests.
 - [x] P2-07: report reader đối chiếu digest, unique ordered case sets, denominators,
   metrics/failure counts và nullable usage với rows; internal consistency không phải signature.
+- [x] P6-01 subset: shared verification contracts và deterministic per-currency BNPL
+  summary checker với independent oracle; schema/provenance/evidence/rows/amounts/
+  flagged checks, current authority trước comparison/release, bounded timeout/cancel.
+- [x] P6-01: thiếu dữ liệu giữ INCOMPLETE; không nhận judge vote hoặc tự khai verified;
+  104 cases mới, không suy ra full task/semantic/artifact verification hoặc G5.
+  Xem [scope và pending gates](verification.md).
 - [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
 - [x] P2-06 subset: deterministic exact-excerpt/schema/citation publication checks;
   không kiểm arbitrary claims, semantic truth/conflicts hoặc numerical derivations.

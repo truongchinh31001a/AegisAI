@@ -27,6 +27,7 @@ P5-01 starts the offline cache foundation; earlier real acceptance gates stay op
 P5-02 adds policy-first metadata model selection; dispatch/reservation/fallback stay pending.
 P5-03 adds a separate bounded fake dispatch/reservation foundation; real gates remain pending.
 P5-04 reviews local cache/router/dispatch failures and records an offline acceptance matrix.
+P6-01 starts shared verification and independent deterministic synthetic-summary checks.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -36,7 +37,7 @@ P5-04 reviews local cache/router/dispatch failures and records an offline accept
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
-| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
+| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P2-05 retrieval foundation; P6-01 independent structured-summary verifier offline; full task/semantic/live/held-out/benchmark gates pending |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
@@ -636,3 +637,29 @@ E2E-03/AT-03/E2E-07/AT-07/BEN, live auth/source/provider/BNPL credentials,
 Redis/semantic cache, durable/distributed budget/recovery, idempotency and worker/
 API/cache integration remain pending. G3 remains open and all 18 runtime isolation
 scenarios stay NOT_RUN. No Docker or submitted code ran.
+
+## P6-01 shared verification and independent structured-summary checker
+
+This local Phase 6 breakdown implements an EVAL-01 subset using synthetic BNPL
+per-currency summaries. Core defines explicit scope/claim/reference/check/report
+contracts; evaluation compares schema, source/query/evidence pins, complete data,
+rows, currency and integer minor-unit/flagged totals. An injected source resolves
+independent gold without candidate access and rechecks current authority before
+comparison/release. Only all nine checks PASS yields PASSED; missing data remains
+INCOMPLETE, and deterministic failure cannot be overridden by a judge vote.
+
+Apps composes the original pinned independent oracle with the existing read-only
+synthetic MCP producer. Existing MCP DTOs, fixtures/oracles and harness/provider
+paths are unchanged. Candidate provenance must explicitly supply every pin,
+including defaulted MCP schema/manifest versions. No judge/repair/provider call or
+worker/API task-publication path is added. See [scope and limits](verification.md)
+and [ADR 0016](adr/0016-deterministic-summary-verification.md).
+
+Local evidence: **104 new cases; 3,039 full-suite tests pass**. Ruff lint/format,
+strict mypy (124 source files) and the 117-case focused/architecture suite pass.
+Only the named offline subset is implemented. The 120-task/80–40 dev/held-out
+set, full task runner/metrics, repair, semantic/artifact checks, B0–B3/ablations,
+live auth/oracle/BNPL/schema/read-only credentials and measured benchmarks remain
+pending. Full Phase 6/S08/FR-08/G5 and E2E/AT/BEN are not accepted. G3/G4 and all
+prior real gates remain open; 18 isolation scenarios stay NOT_RUN. No Docker or
+submitted code ran.

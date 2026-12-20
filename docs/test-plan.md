@@ -1064,6 +1064,41 @@ cache composition và E2E-03/AT-03/E2E-07/AT-07/BEN-01/02 **PENDING**. Full Phas
 S07/FR-07/G4 chưa nghiệm thu; G3/các gate thật trước đó mở, 18 runtime isolation
 scenarios giữ **NOT_RUN**. Không kết nối Docker daemon hoặc thực thi submitted code.
 
+### P6-01 — Shared verification và independent deterministic summary checker
+
+Local task breakdown theo S08/FR-08/EVAL-01/02/05; baseline `c875c14`: **2935 tests**.
+Thêm **104 cases** (28 contracts, 59 unit, 17 integration); full suite **3039 passed**.
+Ruff lint/format và strict mypy **124 source files** pass. Focused suite gồm thêm
+13 architecture checks hiện có: **117 passed**.
+
+| Plan / evidence | File / assertions |
+| --- | --- |
+| FND-01/02, EVAL-01 subset | `tests/contracts/test_verification_contracts.py`: exact supported scope, oracle pins, unique evidence, bounded config, no self-attested verified/judge/prose/artifact claims; reader rejects missing/reordered checks, promoted status and inconsistent digest |
+| EVAL-01 structured numeric subset | `tests/unit/evaluation/test_verification.py`: strict JSON/schema, all provenance fields explicit (including defaulted MCP version fields), independent rows/currency/amount/flagged values, forged/missing evidence, unavailable/zero distinction |
+| EVAL-02 fail/unknown subset | Unit tests: only all nine PASS yields PASSED, FAIL wins over UNKNOWN; source failures/revoke never publish; repair/retry/task-state integration not implemented |
+| EVAL-05 synthetic composition subset | `tests/integration/test_summary_verification.py`: actual read-only MCP A/S1, A/S2 EUR/USD, B/S1 versus original pinned independent fixture; deterministic repeat/report hashes, no gold sent to producer |
+| Failure/cancellation | Unit/integration: typed/unknown source errors, foreign/malformed reference, current identity/policy checks, revoke before/final release, actual cancellation, timeout, cancel-suppressing and no-yield late ports; sanitized reports |
+
+```powershell
+uv run python -m apps.verification_smoke
+uv run pytest -q tests/contracts/test_verification_contracts.py tests/unit/evaluation/test_verification.py tests/integration/test_summary_verification.py tests/unit/test_architecture.py
+```
+
+Scope/query/reference authority chốt qua injected port không nhận candidate;
+before/after checks là point-in-time, chưa phải remote atomic authorization.
+Report PASSED không tự tạo TaskState.SUCCEEDED hay quyền đọc report cũ; reuse phải
+verify lại. Smoke báo đúng PASSED, sai amount FAILED, missing data INCOMPLETE,
+revoke denied; **zero provider calls**. Số liệu này là fixture assertions, không
+phải benchmark/quality rate. Xem [verification scope](verification.md) và
+[ADR 0016](adr/0016-deterministic-summary-verification.md).
+
+120-case/80–40 dev/held-out dataset, full task eval runner/metrics, B0–B3/ablations,
+repair loop, semantic/document-citation/artifact/PDF checks và human/LLM rubric
+**PENDING**. Full Phase 6/S08/FR-08/G5 và E2E-04/10/AT/BEN chưa nghiệm thu. Các gate
+G3/G4/live auth/source/BNPL/schema/read-only credentials/provider/Ollama/durable
+worker/cache/budget giữ mở; 18 isolation scenarios vẫn **NOT_RUN**. Không Docker
+daemon hoặc submitted code execution.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có
