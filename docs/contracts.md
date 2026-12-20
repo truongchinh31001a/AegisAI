@@ -325,3 +325,19 @@ local residency; all decisions have `dispatch="disabled"`. Check rejects changed
 request/catalog/auth or a nonoptimal selection. No provider API, prompt body,
 credential, endpoint, fallback execution or reservation contract is supplied.
 See [routing semantics and remaining gates](routing.md).
+
+## P5-03 fake dispatch and local reservations
+
+[`aegis.core.dispatch`](../aegis/core/dispatch.py) adds scoped DispatchBudget/
+Charge/Reservation/Snapshot, actual-message DispatchRequest digest, bounded config,
+SyntheticProviderBinding/GenerationPort, FakeDispatchPolicy and typed attempt/result.
+Exact receipts bind ledger/scope/target/input; RESERVED→DISPATCHED→SETTLED and
+RESERVED→RELEASED are terminal/refund boundaries. Measured usage is distinct from
+conservative charged capacity. Missing/invalid measurements never imply zero cost.
+
+RoutingGrant gains additive `allow_fake_dispatch=false`; the explicit fake path
+also requires `routing:dispatch` and fresh check_dispatch, separate from selection.
+P5-02 metadata decisions keep dispatch disabled. Fake results cannot enable live
+execution, omit settled history, reuse another scope or publish a blocked/over-cap
+snapshot. No durable journal, provider credential or exactly-once contract is added.
+See [accounting, limits and pending gates](fake-dispatch.md).

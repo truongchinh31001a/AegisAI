@@ -1,5 +1,9 @@
 # P5-02 policy-first model routing
 
+P5-03 adds [separate bounded fake dispatch and local reservations](fake-dispatch.md).
+Counts and no-dispatch limits below describe the P5-02 metadata path. Its decisions
+remain dispatch-disabled; live execution/reservation/fallback gates stay pending.
+
 P5-02 adds typed routing contracts and a deterministic **metadata-only selector**.
 It follows GAT-05: filter allowed targets/data policy before evaluating quality,
 latency and cost. It does not create providers, send prompts, reserve budget,

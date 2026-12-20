@@ -94,3 +94,22 @@ class InMemoryRoutingPolicy:
         authorization = validate_contract(RoutingAuthorization, authorization)
         if self.authorize(request, catalog, principal) != authorization:
             raise ForbiddenError()
+
+    def check_dispatch(
+        self,
+        authorization: RoutingAuthorization,
+        request: RoutingRequest,
+        catalog: RoutingCatalog,
+        principal: Principal,
+    ) -> None:
+        principal = validate_contract(Principal, principal)
+        request = validate_contract(RoutingRequest, request)
+        with self._lock:
+            grant = self._grants.get((principal.tenant_id, request.task_type))
+            if (
+                "routing:dispatch" not in principal.scopes
+                or grant is None
+                or not grant.allow_fake_dispatch
+            ):
+                raise ForbiddenError()
+            self.check(authorization, request, catalog, principal)

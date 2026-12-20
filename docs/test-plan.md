@@ -1001,6 +1001,40 @@ live provider/Ollama, BNPL/schema/auth/read-only credentials, production identit
 G3/runtime gates giữ nguyên. Tất cả 18 isolation scenarios vẫn NOT_RUN; không kết
 nối Docker hoặc chạy submitted code.
 
+### P5-03 — Local budget reservation và bounded fake dispatch/fallback
+
+Baseline `d981699`: 2789 tests. Thêm **94 cases**, full suite **2883 tests passed**;
+Ruff lint/format và strict mypy (120 source files) pass local. Xem
+[accounting/failure semantics](fake-dispatch.md) và [ADR 0014](adr/0014-bounded-fake-dispatch.md).
+
+| Mapping | File | Evidence / expected decision |
+| --- | --- | --- |
+| GAT-06 contracts | `tests/contracts/test_dispatch_contracts.py` | Finite task/attempt/payload caps; fake single-attempt bindings only; dispatch grant defaults off; actual-message/settings digest; exact pending/refund/settlement shapes |
+| Reservation/settlement | `tests/unit/gateway/test_dispatch_budget.py` | Capacity held before call, refund only RESERVED, no settle/release replay, exact scoped receipts; missing usage stays unknown with conservative charge; known overrun retained, invalid measurements block reuse |
+| Concurrent budget/caps | Same unit file + integration | Atomic expected-revision reservation, competing callers cannot double-spend held funds; bounded released history and read-only caps; no resets on clock regression/deadline |
+| Explicit authority / binding | `tests/integration/test_fake_dispatch.py` | Selection permission alone cannot dispatch; scope + current default-off grant required; actual input/task/tenant/hash and fake binding drift rejected; fresh permission before each call and after completion |
+| Bounded fallback | Same integration file | Only retryable timeout/unavailable; unique targets/max attempts; forbidden cloud stays zero calls; nontransient/invalid/forbidden/internal/budget errors never fallback; hidden retry traces rejected |
+| Usage / failure preservation | Same integration file | Failed calls retain measurements; unknown tokens/cost never treated free; overspend blocks further calls; other in-flight bound violation prevents otherwise-valid publication; safe errors carry aggregate invocation usage |
+| Timeout / cancellation | Same integration file | Cooperative async timeout, no-yield and cancel-suppressing completion; task versus attempt deadline; cancellation before entry refunds and in flight settles unknown bound; pending cancel wins over deadline error |
+| Typed result / proposal | Same integration file | Exact complete attempt/scope/accounting history, no unaccounted success; structured LLM action remains an unexecuted proposal; pending real gates reported by smoke |
+
+```powershell
+uv run pytest -q tests/contracts/test_dispatch_contracts.py tests/unit/gateway/test_dispatch_budget.py tests/integration/test_fake_dispatch.py
+uv run python -m apps.fake_dispatch_smoke
+```
+
+Tests use real local ledger state, fixed fake scripts, injected clocks and bounded
+event handshakes. Async timeout/cancellation tests operate on trusted Python test
+coroutines, not submitted sandbox programs. Accepted fake-port attempts are known;
+live requests/tokens/cost are not inferred. No prior fixture/oracle was changed.
+
+This accepts only the local **fake GAT-06 subset**. Production identity/source/data
+classification, real token/endpoint/billing bounds, durable/distributed budget and
+recovery, idempotency/duplicate dispatch, task/worker/API/cache integration remain
+**PENDING**. E2E-07/AT-07/BEN and full S07/FR-07/Phase 5/G4 are not accepted; live
+Ollama/providers, BNPL/schema/auth/read-only credentials and G3 remain open.
+All 18 isolation scenarios remain NOT_RUN; no Docker or submitted code execution.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

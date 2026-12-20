@@ -282,7 +282,7 @@ refusals, reasoning filtering, deadline/cancellation and client ownership/cleanu
 Domain tests cover schemas, script determinism/isolation, config redaction and
 import boundaries. See [test plan](test-plan.md) for partial LLM-01/02/03/06 coverage.
 
-Not implemented: streaming, native function calls,
+Not implemented for real adapters: streaming, native function calls,
 strict OpenAI server-side JSON Schema output, routed dispatch/fallback,
 automatic registry selection in the standalone LLM CLI, real tool execution and
 real-provider task budget integration. A separate [P1-06 fake smoke loop](harness.md)
@@ -293,3 +293,7 @@ remains pending. P5-02 adds a separate [metadata router](routing.md) that invoke
 no providers. Routed execution and task-wide budget enforcement remain separate work.
 P1-05 adds a standalone [Prompt Registry](prompts.md); callers explicitly build a
 ModelRequest from its bundle and validate generated JSON against the pinned schema.
+
+P5-03 adds a separate [fake-only reservation/dispatch reference](fake-dispatch.md)
+around FakeLLMProvider. It does not enable routed real Ollama/OpenAI calls or
+connect the CLI to the new task ledger; live provider bounds/integration stay pending.

@@ -180,6 +180,7 @@ class RoutingGrant(Contract):
     data_classes: Annotated[tuple[DataClass, ...], Field(max_length=3)] = ()
     allowed_targets: Annotated[tuple[RoutingTarget, ...], Field(max_length=64)] = ()
     allow_cloud: StrictBool = False
+    allow_fake_dispatch: StrictBool = False
 
     @model_validator(mode="after")
     def canonical_grant(self) -> Self:

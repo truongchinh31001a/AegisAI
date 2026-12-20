@@ -319,11 +319,20 @@ Nguồn: Module 07, FR-07, RQ1; Phase 5. Ưu tiên P0/P1.
   exact target/data allowlist trước scoring; restricted data chỉ local.
 - [x] Capability/known quality-latency-cost estimates và declared budget filters;
   no-route có reason; fresh select/check chặn stale/misbound/cancelled outcomes.
+- [x] P5-03 subset: scope-bound local reservation ledger, reserve-before-fake-call,
+  exact accept/settle/release states; concurrent capacity và conservative unknown usage.
+- [x] Bounded fake dispatch/fallback với explicit scope/grant mặc định tắt; check lại
+  quyền trước mỗi call, sau completion; transient-only, không hidden retry/target replay.
+- [x] Fake timeout/cancel/revoke/invalid/overrun accounting regressions; blocked ledger
+  không được publish success, kể cả call khác đang in-flight trong cùng task.
 
 Xem [P5-01 cache](cache.md). Các mục bên dưới vẫn là nghiệm thu đầy đủ; live auth,
 Redis/source integration, routed dispatch/fallback và G4 benchmark chưa được tick từ fake tests.
 P5-02 bổ sung [metadata router](routing.md); dispatch/fallback, actual reservation,
 production data policy/endpoint attestation và measured G4 vẫn pending.
+P5-03 bổ sung [fake dispatch/local budget](fake-dispatch.md); các mục dispatch/
+reservation chưa nghiệm thu bên trên là production/durable/distributed integration,
+không được đóng từ fake tests. Live models/BNPL/auth/runtime gates giữ pending.
 
 - [ ] Exact/embedding/retrieval cache có TTL, invalidation và provenance.
 - [ ] Cache key bao gồm tenant, quyền/policy version, task/input digest, snapshot,

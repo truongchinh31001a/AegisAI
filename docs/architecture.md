@@ -64,6 +64,10 @@ It does not wire cache to existing RAG/MCP/harness or add a router/Redis client.
 P5-02 adds [policy-first metadata routing](routing.md), with exact target/data
 allowlists before estimate ranking and fresh authorization at selection/check.
 It adds no provider execution, reservation/fallback or cache/harness integration.
+P5-03 adds [bounded fake dispatch and local task reservation](fake-dispatch.md)
+through a separate fake-only port and explicit dispatch permission. Budget holds
+are atomic locally; current policy and remaining capacity guard every fallback.
+No existing live provider, cache/API/worker/harness composition is wired to it.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -176,6 +180,11 @@ flowchart TD
     Router --> RoutePolicy[Exact target and data-class allowlists / fresh policy]
     Router --> RouteDecision[Known estimate ranking / typed SELECTED or NO_ROUTE]
     RouteDecision -. future reserve and execute .-> Gateway
+    DispatchCLI[apps.fake_dispatch_smoke: synthetic-only] --> FakeDispatch[BoundedFakeDispatcher: fresh policy / bounded fallback]
+    FakeDispatch --> DispatchBudget[Local task ledger: reserve / accept / settle or refund]
+    FakeDispatch --> Router
+    FakeDispatch --> FakePort[Core synthetic single-attempt port]
+    FakePort --> FakeAdapter[apps FakeDispatchProvider: FakeLLMProvider only]
     Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
     EvalCLI[apps.retrieval_eval: explicit offline composition] --> Evaluation
     Evaluation --> EvalPort[Oracle-free RetrievalEvalSystem input]
@@ -230,6 +239,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/cache_smoke.py` | Explicit cache composition | Synthetic cold/warm/revoke/tenant/TTL/invalidation; FakeLLM only, no production wiring |
 | `aegis/core/routing.py`, `aegis/gateway/router.py`, `routing_policy.py` | Metadata-only model selection | P5-02 policy-first allowlists/data residency, estimates and current policy check; no dispatch/reservation |
 | `apps/routing_smoke.py` | Explicit routing composition | Synthetic profiles/permissions; zero provider calls; no fallback/worker/API integration |
+| `aegis/core/dispatch.py`, `aegis/gateway/dispatch_budget.py`, `fake_dispatch.py` | Scoped reservations and bounded synthetic generation | P5-03 exact local receipt states, unknown/failed accounting and fresh fallback permissions; no durable/distributed/live integration |
+| `apps/adapters/fake_dispatch_provider.py`, `apps/fake_dispatch_smoke.py` | Single-attempt fake adapter/composition | Existing FakeLLMProvider only; real provider factory remains unchanged |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
@@ -406,3 +417,8 @@ Page **34 Model routing P5-02** shows policy filtering before estimation, bounde
 eligibility/ranking, fresh decision checks and pending dispatch/budget/live gates.
 Pages 07–33 remain historical snapshots; pages 01/06 carry current summaries.
 All routing numbers are synthetic configuration. No renderer or provider was run.
+
+Page **35 Fake dispatch P5-03** shows scope/actual-input checks, explicit fake-dispatch
+permission, atomic capacity holds, accepted-call accounting, fresh bounded fallback
+and pending real gates. Pages 07–34 remain historical snapshots; pages 01/06 carry
+the current summary. No Docker or submitted code was run; diagram checks are structural.

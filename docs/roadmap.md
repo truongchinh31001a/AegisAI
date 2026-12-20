@@ -25,6 +25,7 @@ P4-10 reviews independent backend publication, terminal contradictions and recov
 P4-11 adds optional pinned local interprocess bootstrap coordination for the fake backend.
 P5-01 starts the offline cache foundation; earlier real acceptance gates stay open.
 P5-02 adds policy-first metadata model selection; dispatch/reservation/fallback stay pending.
+P5-03 adds a separate bounded fake dispatch/reservation foundation; real gates remain pending.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -33,7 +34,7 @@ P5-02 adds policy-first metadata model selection; dispatch/reservation/fallback 
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
-| 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–02 exact cache and metadata selector; dispatch/fallback/reservation, Redis/semantic/live/benchmark gates pending |
+| 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–03 exact cache, metadata selector and bounded fake dispatch/reservation; real/distributed/Redis/semantic/benchmark gates pending |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
@@ -588,3 +589,27 @@ dispatch/fallback, budget reservation/settlement, source/data/endpoint productio
 validation and live benchmarks remain pending. GAT-06/E2E-07/AT-07 and full Phase 5/
 S07/FR-07/G4 are PENDING. G3 and all prior live gates stay open; the 18 isolation
 scenarios remain NOT_RUN. No Docker or submitted code ran.
+
+## P5-03 bounded fake dispatch/fallback and local reservation
+
+Core adds scoped budget/reservation, synthetic single-attempt binding and result
+contracts. Gateway atomically holds calls/tokens/USD under expected budget revision,
+rechecks explicit dispatch permission, invokes one fake target, settles known/unknown
+usage, and reselects under fresh policy/budget only on explicit transient failure.
+Each target is tried once per invocation, at most four calls. Reserved work can be
+refunded only before acceptance; incurred/unknown/late/revoked outcomes remain charged.
+Invalid/over-bound usage blocks the task ledger and in-flight success publication.
+Apps wraps the existing FakeLLMProvider, with no new real-provider client.
+See [accounting/recovery limits](fake-dispatch.md) and [ADR 0014](adr/0014-bounded-fake-dispatch.md).
+
+Local evidence: **94 new cases; 2,883 full-suite tests pass**, Ruff lint/format and
+strict mypy (120 source files). Tests cover contract limits, exact state transitions,
+atomic/concurrent reservations, no dispatch without capacity/explicit grant, each
+fallback condition, conservative unknown/invalid/overrun usage, scope/input/provider
+binding, revocation, actual cancellation/timeout, no-yield/cancel-suppressing late
+completions and shared-task blocked publication. Only the local fake GAT-06 subset
+is implemented. Production identity/source/data/token/endpoint validation, real
+provider dispatch, durable/distributed reservation/recovery, idempotency and worker/
+cache integration remain pending. E2E-07/AT-07/BEN and full S07/FR-07/Phase 5/G4
+are not accepted; previous live gates and G3 remain open, 18 isolation scenarios
+remain NOT_RUN. No Docker or submitted code ran.
