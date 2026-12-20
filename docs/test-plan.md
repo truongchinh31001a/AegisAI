@@ -1035,6 +1035,35 @@ recovery, idempotency/duplicate dispatch, task/worker/API/cache integration rema
 Ollama/providers, BNPL/schema/auth/read-only credentials and G3 remain open.
 All 18 isolation scenarios remain NOT_RUN; no Docker or submitted code execution.
 
+### P5-04 — Cache/router/fake-dispatch failure review và offline acceptance
+
+Baseline `73ad67a`: **2883 tests**. File mới
+[`test_phase_five_regressions.py`](../tests/integration/test_phase_five_regressions.py)
+thêm **52 cases**; **42 fail đã tái hiện trước khi sửa**, 10 compatibility/composition
+controls. Không thay fixture/oracle cũ hoặc schema fields/versions/limits.
+
+| Failure / regression | Evidence / expected behavior |
+| --- | --- |
+| Cache policy/clock cancel rồi throw typed/unknown hoặc trả NaN | CancelledError giữ nguyên; không hit/write/invalidate, retained entries/bytes nguyên vẹn |
+| Router select/check cancel rồi policy throw ở authorize/fresh/final check | Không publish SELECTED/check result; không mask cancellation thành typed policy/provider error |
+| Budget breach rồi block/settle lỗi lần sau | BUDGET_EXCEEDED không bị hạ thành VERIFICATION_FAILED; accepted work vẫn settle, reserve/publication tiếp tục bị chặn |
+| Decode SETTLED receipt khai thiếu tokens/cost hoặc tool usage | Exact shared settlement math; known usage hoặc conservative unknown bound, one fake call/zero tools |
+| Fake result thiếu global charge hoặc reuse reservation ID | Global task totals bao phủ invocation receipts; unique receipt IDs; global lớn hơn local vẫn hợp lệ |
+| Synthetic cache/dispatch composition | Cold miss dispatch, warm hit dù call budget hết, source revoke/policy outage deny; failed/revoked cache publication không refund incurred call |
+| Fallback result và valid receipt controls | Cache pin actual final model; zero/partial/unknown/overrun receipts vẫn decode, không clamp overrun |
+
+Focused P5 suite: **346 tests** (294 existing + 52 new); full suite **2935 passed**,
+Ruff lint/format và strict mypy **120 source files** pass. Ba smoke CLI và
+acceptance theo từng subset ghi ở
+[Phase 5 offline matrix](phase-five-acceptance.md), quyết định ở
+[ADR 0015](adr/0015-phase-five-failure-review.md).
+
+Redis/semantic cache, production identity/source/data/token/endpoint validation,
+live provider dispatch, durable/distributed budget/recovery, idempotency, API/worker/
+cache composition và E2E-03/AT-03/E2E-07/AT-07/BEN-01/02 **PENDING**. Full Phase 5/
+S07/FR-07/G4 chưa nghiệm thu; G3/các gate thật trước đó mở, 18 runtime isolation
+scenarios giữ **NOT_RUN**. Không kết nối Docker daemon hoặc thực thi submitted code.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

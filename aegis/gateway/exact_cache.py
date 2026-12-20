@@ -95,14 +95,13 @@ class InMemoryExactCache:
     def _now(self) -> float:
         try:
             now = self._clock()
-        except Exception:
-            raise ProviderUnavailableError() from None
-        try:
             if type(now) not in {int, float} or not math.isfinite(now) or now < self._last_now:
                 raise ValueError()
             result = float(now)
-        except (ValueError, OverflowError):
+        except Exception:
             raise ProviderUnavailableError() from None
+        finally:
+            self._cancelled()
         self._last_now = result
         return result
 
@@ -123,6 +122,8 @@ class InMemoryExactCache:
             raise
         except Exception:
             raise ProviderUnavailableError() from None
+        finally:
+            self._cancelled()
         if (
             auth.tenant_id != principal.tenant_id
             or auth.principal_hash != cache_principal_hash(principal)
@@ -146,6 +147,8 @@ class InMemoryExactCache:
             raise
         except Exception:
             raise ProviderUnavailableError() from None
+        finally:
+            self._cancelled()
         self._current(epoch)
 
     def _current(self, epoch: int) -> None:

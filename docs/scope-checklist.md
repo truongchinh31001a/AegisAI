@@ -325,6 +325,11 @@ Nguồn: Module 07, FR-07, RQ1; Phase 5. Ưu tiên P0/P1.
   quyền trước mỗi call, sau completion; transient-only, không hidden retry/target replay.
 - [x] Fake timeout/cancel/revoke/invalid/overrun accounting regressions; blocked ledger
   không được publish success, kể cả call khác đang in-flight trong cùng task.
+- [x] P5-04 offline failure review: cancellation khi policy/clock lỗi, monotonic
+  budget block, exact settlement và task totals/unique receipts; 52 regression/
+  compatibility cases, trong đó 42 tái hiện failure trên baseline P5-03.
+- [x] [Offline acceptance matrix](phase-five-acceptance.md) ánh xạ cache/router/fake
+  dispatch evidence; synthetic composition chỉ ở tests, không đóng gate thật.
 
 Xem [P5-01 cache](cache.md). Các mục bên dưới vẫn là nghiệm thu đầy đủ; live auth,
 Redis/source integration, routed dispatch/fallback và G4 benchmark chưa được tick từ fake tests.

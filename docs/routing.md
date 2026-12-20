@@ -1,5 +1,10 @@
 # P5-02 policy-first model routing
 
+P5-04 [offline review](phase-five-acceptance.md) checks cancellation even when
+authorize/fresh checks throw typed or unknown errors. Pending cancellation blocks
+selection/check publication; synchronous check outside an event loop still works.
+The counts below describe P5-02; real acceptance gates stay pending.
+
 P5-03 adds [separate bounded fake dispatch and local reservations](fake-dispatch.md).
 Counts and no-dispatch limits below describe the P5-02 metadata path. Its decisions
 remain dispatch-disabled; live execution/reservation/fallback gates stay pending.

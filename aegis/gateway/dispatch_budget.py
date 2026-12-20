@@ -17,6 +17,7 @@ from aegis.core.dispatch import (
     DispatchCharge,
     DispatchReservation,
     DispatchScope,
+    settled_dispatch_charge,
 )
 from aegis.core.errors import (
     BudgetExceededError,
@@ -129,7 +130,7 @@ class LocalDispatchBudgetLedger:
         with self._lock:
             self._blocked = (
                 ErrorCode.BUDGET_EXCEEDED
-                if code == ErrorCode.BUDGET_EXCEEDED
+                if code == ErrorCode.BUDGET_EXCEEDED or self._blocked == ErrorCode.BUDGET_EXCEEDED
                 else ErrorCode.VERIFICATION_FAILED
             )
             self._revision += 1
@@ -251,19 +252,7 @@ class LocalDispatchBudgetLedger:
                 total_tokens=reported.total_tokens,
                 cost_usd=reported.cost_usd,
             )
-            tokens = usage.total_tokens
-            if tokens is None:
-                lower = (usage.input_tokens or 0) + (usage.output_tokens or 0)
-                tokens = (
-                    lower
-                    if usage.input_tokens is not None and usage.output_tokens is not None
-                    else max(receipt.bound.tokens, lower)
-                )
-            charge = DispatchCharge(
-                calls=1,
-                tokens=tokens,
-                cost_usd=usage.cost_usd if usage.cost_usd is not None else receipt.bound.cost_usd,
-            )
+            charge = settled_dispatch_charge(receipt.bound, usage)
             updated = DispatchReservation.model_validate(
                 receipt.model_dump()
                 | {
@@ -287,6 +276,7 @@ class LocalDispatchBudgetLedger:
                 self._blocked = ErrorCode.BUDGET_EXCEEDED
                 raise BudgetExceededError()
             if invalid:
-                self._blocked = ErrorCode.VERIFICATION_FAILED
+                if self._blocked != ErrorCode.BUDGET_EXCEEDED:
+                    self._blocked = ErrorCode.VERIFICATION_FAILED
                 raise VerificationFailedError()
             return updated

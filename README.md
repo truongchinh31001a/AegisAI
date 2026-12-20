@@ -67,7 +67,7 @@ or connect to it in this task.
 | MCP Gateway | `aegis.mcp`, `apps.adapters.mcp_http` | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL, P3-04 local scoped refs; live/durable/workspace gates open |
 | Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–11 offline references/review, independent fake backend and optional local interprocess bootstrap coordinator; real runtime/auth/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
-| Cache and Intelligent Model Router | `aegis.gateway` | P5-01–03 exact cache, metadata routing and bounded fake dispatch/reservations; real/distributed, Redis/semantic/live/benchmark gates pending |
+| Cache and Intelligent Model Router | `aegis.gateway` | P5-01–04 exact cache, metadata routing, bounded fake dispatch/reservations and offline failure review; real/distributed, Redis/semantic/live/benchmark gates pending |
 | Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
 | Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
@@ -121,7 +121,10 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P5-03, the local suite has **2883 passing tests**;
+retry response/usage validation. P5-04 adds 52 cache/router/fake-dispatch regression
+and compatibility cases; 42 reproduced failures on the P5-03 baseline. See the
+[Phase 5 offline acceptance matrix](docs/phase-five-acceptance.md). The full local
+suite has **2935 passing tests**;
 live acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Review authorized exact caching
@@ -160,6 +163,12 @@ are required before each fake call. Each attempt reserves its trusted bound;
 failed/missing usage stays accounted, and only explicit transient errors allow a
 fresh allowed fallback. Live provider dispatch, durable/distributed budget, worker/
 cache integration and all real acceptance gates remain pending.
+
+P5-04 reviews these boundaries: cancellation survives failing policy/clock checks,
+budget-exceeded blocks remain monotonic, and settled receipts/result totals must
+cover accepted usage. The [offline acceptance matrix](docs/phase-five-acceptance.md)
+maps tests to implemented subsets and separates all pending production gates.
+Cross-module cache/dispatch composition exists only in synthetic tests.
 
 ## Review independent backend fencing and outcomes
 

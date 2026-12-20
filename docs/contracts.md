@@ -341,3 +341,11 @@ P5-02 metadata decisions keep dispatch disabled. Fake results cannot enable live
 execution, omit settled history, reuse another scope or publish a blocked/over-cap
 snapshot. No durable journal, provider credential or exactly-once contract is added.
 See [accounting, limits and pending gates](fake-dispatch.md).
+
+P5-04 tightens semantic validation without changing fields/versions. A SETTLED
+receipt must equal `settled_dispatch_charge(bound, usage)`: one fake call, zero
+tools, known tokens/cost charged and unknown capacity retained. Legitimate overrun
+receipts remain decodable evidence. Fake results require distinct reservation IDs
+and task charged tokens/USD at least equal to the sum of local attempt charges;
+other accepted task calls may make global totals larger. This is internal decode
+validation, not a proof of authenticity or a durable accounting journal.

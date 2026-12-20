@@ -1,5 +1,13 @@
 # P5-03 bounded fake dispatch and budget reservation
 
+P5-04 [offline review and acceptance matrix](phase-five-acceptance.md) adds failure
+and compatibility coverage. BUDGET_EXCEEDED remains the ledger's block after later
+verification failures; accepted receipts can still settle. Core validation and
+ledger settlement now share exact known/unknown charge math. Decoded results must
+have unique receipt IDs and global charged totals covering local attempts. Valid
+partial/unknown and overrun evidence remains supported. Fields/versions/limits
+are unchanged; historical counts below describe P5-03.
+
 P5-03 connects the [metadata router](routing.md) to a **single-attempt synthetic
 provider port** and a local task reservation ledger. Only fake generation is
 enabled. There is no live provider client, Docker, submitted code, API/worker/

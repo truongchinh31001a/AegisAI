@@ -68,6 +68,9 @@ P5-03 adds [bounded fake dispatch and local task reservation](fake-dispatch.md)
 through a separate fake-only port and explicit dispatch permission. Budget holds
 are atomic locally; current policy and remaining capacity guard every fallback.
 No existing live provider, cache/API/worker/harness composition is wired to it.
+P5-04 [reviews failures offline](phase-five-acceptance.md): cancellation guards on
+failed policy/clock checks, monotonic budget blocks and shared exact receipt/result
+validation. The review adds no production composition or external adapter.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -422,3 +425,10 @@ Page **35 Fake dispatch P5-03** shows scope/actual-input checks, explicit fake-d
 permission, atomic capacity holds, accepted-call accounting, fresh bounded fallback
 and pending real gates. Pages 07–34 remain historical snapshots; pages 01/06 carry
 the current summary. No Docker or submitted code was run; diagram checks are structural.
+
+Page **36 Phase 5 review P5-04** records cancellation on failed policy/clock checks,
+monotonic budget blocks, shared settlement validation and synthetic composition
+regressions. It adds no module/service or production wiring. The
+[offline acceptance matrix](phase-five-acceptance.md) separates local evidence from
+all pending real gates. Pages 07–35 are historical snapshots; pages 01/06 summarize
+the current state. XML checks are structural; no visual renderer was run.

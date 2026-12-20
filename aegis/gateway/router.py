@@ -63,7 +63,8 @@ class PolicyFirstModelRouter:
             raise
         except Exception:
             raise ProviderUnavailableError() from None
-        self._cancelled()
+        finally:
+            self._cancelled()
 
     def _estimate(self, candidate: RoutingCandidate, request: RoutingRequest) -> Decimal | None:
         return estimated_route_cost(candidate, request)
@@ -141,6 +142,8 @@ class PolicyFirstModelRouter:
             raise
         except Exception:
             raise ProviderUnavailableError() from None
+        finally:
+            self._cancelled()
         self._fresh(auth, request, principal)
         candidate, cost, reason = self._choose(request, auth)
         result = RoutingDecision(

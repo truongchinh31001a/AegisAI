@@ -1,5 +1,12 @@
 # P5-01 authorized exact read cache
 
+P5-04 [offline review](phase-five-acceptance.md) adds failure/regression evidence.
+Cancellation guards also run when policy or clock normalization throws; pending
+task cancellation cannot be replaced by a policy/provider error. Synthetic tests
+compose cache with fake dispatch only to check reuse, revoke and incurred-charge
+boundaries; production cache/dispatch integration remains pending. Counts below
+describe P5-01, not the current full suite.
+
 P5-02 adds a separate [metadata-only model selector](routing.md). The P5-01 limits
 and counts below remain historical; cache/dispatch integration is still pending.
 

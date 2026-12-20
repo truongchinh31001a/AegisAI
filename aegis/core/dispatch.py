@@ -44,6 +44,25 @@ class DispatchCharge(Contract):
     cost_usd: USDCost = Decimal(0)
 
 
+def settled_dispatch_charge(bound: DispatchCharge, usage: Usage) -> DispatchCharge:
+    """Exact settlement: unknown capacity stays reserved; known fake counts are fixed."""
+    if usage.llm_calls != 1 or usage.tool_calls != 0:
+        raise ValueError("Settled fake usage must represent one call without tools")
+    tokens = usage.total_tokens
+    if tokens is None:
+        lower = (usage.input_tokens or 0) + (usage.output_tokens or 0)
+        tokens = (
+            lower
+            if usage.input_tokens is not None and usage.output_tokens is not None
+            else max(bound.tokens, lower)
+        )
+    return DispatchCharge(
+        calls=1,
+        tokens=tokens,
+        cost_usd=usage.cost_usd if usage.cost_usd is not None else bound.cost_usd,
+    )
+
+
 class SyntheticProviderBinding(Contract):
     mode: Literal["synthetic-only"] = "synthetic-only"
     attempts: Literal["single"] = "single"
@@ -108,8 +127,8 @@ class DispatchReservation(Contract):
         elif self.state == "RELEASED":
             if self.charged != DispatchCharge() or self.usage is not None:
                 raise ValueError("Only never-dispatched work can be refunded")
-        elif self.usage is None or self.charged.calls != 1 or self.usage.llm_calls != 1:
-            raise ValueError("Settled attempts require accounting of the accepted call")
+        elif self.usage is None or self.charged != settled_dispatch_charge(self.bound, self.usage):
+            raise ValueError("Settled charge must match measured or conservatively retained usage")
         return self
 
 
@@ -177,9 +196,13 @@ class FakeDispatchResult(Contract):
     @model_validator(mode="after")
     def result_binding(self) -> Self:
         ids = [a.target.target_id for a in self.attempts]
+        with localcontext(Context(prec=50)):
+            local_cost = sum(a.reservation.charged.cost_usd for a in self.attempts)
+        local_tokens = sum(a.reservation.charged.tokens for a in self.attempts)
         last = self.attempts[-1]
         if (
             len(set(ids)) != len(ids)
+            or len({a.reservation.reservation_id for a in self.attempts}) != len(self.attempts)
             or [a.number for a in self.attempts] != list(range(1, len(ids) + 1))
             or last.error_code is not None
             or self.response.provider != "fake"
@@ -198,6 +221,8 @@ class FakeDispatchResult(Contract):
             or self.accounting.charged.tokens > self.accounting.budget.max_tokens
             or self.accounting.charged.cost_usd > self.accounting.budget.max_cost_usd
             or self.accounting.charged.calls < len(self.attempts)
+            or self.accounting.charged.tokens < local_tokens
+            or self.accounting.charged.cost_usd < local_cost
             or self.accounting.usage.llm_calls is None
             or self.accounting.usage.llm_calls < len(self.attempts)
         ):

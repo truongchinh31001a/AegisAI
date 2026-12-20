@@ -26,6 +26,7 @@ P4-11 adds optional pinned local interprocess bootstrap coordination for the fak
 P5-01 starts the offline cache foundation; earlier real acceptance gates stay open.
 P5-02 adds policy-first metadata model selection; dispatch/reservation/fallback stay pending.
 P5-03 adds a separate bounded fake dispatch/reservation foundation; real gates remain pending.
+P5-04 reviews local cache/router/dispatch failures and records an offline acceptance matrix.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -34,7 +35,7 @@ P5-03 adds a separate bounded fake dispatch/reservation foundation; real gates r
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
-| 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–03 exact cache, metadata selector and bounded fake dispatch/reservation; real/distributed/Redis/semantic/benchmark gates pending |
+| 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
@@ -613,3 +614,25 @@ provider dispatch, durable/distributed reservation/recovery, idempotency and wor
 cache integration remain pending. E2E-07/AT-07/BEN and full S07/FR-07/Phase 5/G4
 are not accepted; previous live gates and G3 remain open, 18 isolation scenarios
 remain NOT_RUN. No Docker or submitted code ran.
+
+## P5-04 offline cache/router/fake-dispatch failure review
+
+The review adds **52 cases**, including **42 reproduced baseline failures** and
+10 compatibility/composition controls. Cancellation is preserved when policy/clock
+checks fail; BUDGET_EXCEEDED cannot be downgraded by later verification failures.
+Core and ledger share exact settlement math, and result validation rejects reused
+receipt IDs or task charges below local attempts. Valid zero/partial/unknown and
+overrun evidence remains decodable. Synthetic cross-module composition stays in
+tests, with no automatic production cache/dispatch wiring.
+
+Local evidence: **2,935 full-suite tests pass**, including **346 focused P5 cases**;
+Ruff lint/format and strict mypy (120 source files) pass. Existing schema fields,
+versions, limits and prior fixtures/oracles remain unchanged. See the
+[offline acceptance matrix](phase-five-acceptance.md) and
+[ADR 0015](adr/0015-phase-five-failure-review.md).
+
+Only named offline subsets are accepted. Full Phase 5/S07/FR-07/G4,
+E2E-03/AT-03/E2E-07/AT-07/BEN, live auth/source/provider/BNPL credentials,
+Redis/semantic cache, durable/distributed budget/recovery, idempotency and worker/
+API/cache integration remain pending. G3 remains open and all 18 runtime isolation
+scenarios stay NOT_RUN. No Docker or submitted code ran.
