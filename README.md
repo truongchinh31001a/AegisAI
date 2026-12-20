@@ -67,7 +67,7 @@ or connect to it in this task.
 | MCP Gateway | `aegis.mcp`, `apps.adapters.mcp_http` | P3-01 gateway, P3-02 mock HTTP, P3-03 synthetic BNPL, P3-04 local scoped refs; live/durable/workspace gates open |
 | Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–11 offline references/review, independent fake backend and optional local interprocess bootstrap coordinator; real runtime/auth/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
-| Cache and Intelligent Model Router | `aegis.gateway` | P5-01 authorized exact read cache in memory; Redis, routing, semantic cache and live/benchmark gates pending |
+| Cache and Intelligent Model Router | `aegis.gateway` | P5-01 exact read cache; P5-02 policy-first metadata selector; dispatch/fallback/reservations, Redis/semantic/live/benchmark gates pending |
 | Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; full task verification and benchmarks planned |
 | Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
@@ -121,7 +121,7 @@ and [scope-based test plan](docs/test-plan.md). These describe planned acceptanc
 and regression tests. P1-01/P1-02 tests and P1-03 provider contract tests are
 implemented, together with P1-04 retry/usage and P1-05 prompt tests; the test plan records remaining cases.
 P1-07 adds failure-focused unit coverage and fixes CLI configuration handling and
-retry response/usage validation. With P5-01, the local suite has **2716 passing tests**;
+retry response/usage validation. With P5-02, the local suite has **2789 passing tests**;
 live acceptance and the remaining scope are recorded separately in the test plan.
 
 ## Review authorized exact caching
@@ -133,8 +133,20 @@ uv run python -m apps.cache_smoke
 P5-01 adds [cache contracts and an authorized exact read cache](docs/cache.md).
 Keys bind tenant/principal/current permission revision and all supplied provenance;
 TTL, scoped invalidation, bounded LRU bytes and fresh authorization guard reuse.
-The smoke uses synthetic grants and FakeLLM only. Redis, router/fallback, semantic
+The smoke uses synthetic grants and FakeLLM only. Redis, routed dispatch/fallback, semantic
 cache, live auth/provider/BNPL/runtime and G4 acceptance remain pending.
+
+## Review policy-first model selection
+
+```powershell
+uv run python -m apps.routing_smoke
+```
+
+P5-02 adds [routing contracts and metadata-only model selection](docs/routing.md).
+Exact target/data permissions are filtered before estimates; restricted data stays
+local. Known estimates, capabilities and declared budget bound deterministic
+selection. The smoke makes zero provider calls. Actual dispatch/fallback, budget
+reservation, live data-policy/model validation and G4 benchmarks remain pending.
 
 ## Review independent backend fencing and outcomes
 
@@ -465,7 +477,7 @@ with read-only repository permissions and no service secrets.
 There is no streaming, automatic provider fallback,
 durable prompt storage/task binding, production embedding/hybrid/context pipeline,
 live-verified MCP transport/server, sandbox,
-production authentication/authorization, cache, router, evaluation framework, durable agent execution,
+production authentication/authorization, deployed cache/routing, full task evaluation, durable agent execution,
 database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local
 development; no production security or readiness guarantees are provided.

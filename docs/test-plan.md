@@ -966,6 +966,41 @@ cold/warm savings chưa triển khai/nghiệm thu. Offline P5 không đóng G3: 
 18 NOT_RUN isolation scenarios, live provider/Ollama, BNPL/schema/auth/read-only
 credentials và production identity/source authorization gates giữ nguyên pending.
 
+### P5-02 — Routing contracts và policy-first metadata selector
+
+Baseline `0624389`: 2716 tests. Thêm **73 cases**, full suite **2789 tests passed**;
+Ruff lint/format và strict mypy (115 source files) pass local. Xem
+[routing semantics/limits](routing.md) và [ADR 0013](adr/0013-policy-first-model-routing.md).
+
+| Mapping | File | Evidence / expected decision |
+| --- | --- | --- |
+| GAT-05 contracts | `tests/contracts/test_routing_contracts.py` | Required bounded request/catalog/target pins; no unknown residency or implicit secret/endpoint; unknown estimates stay nullable; decision cannot enable dispatch, invent cost or carry a no-route selection |
+| Exact arithmetic / stable metadata | Same contract file + integration file | Fixed Decimal cost context, canonical catalog/permission ordering, cost/latency/quality/ID tie-breaking independent of catalog order and ambient precision |
+| GAT-05 policy-first ordering | `tests/integration/test_model_routing.py` | Restricted/cloud and forbidden cheapest candidates never reach estimate spy; explicit public cloud permission; tenant/user/role/scope/version/task/data-class denial before scoring; no Admin bypass |
+| Eligibility / no-route | Same integration file | Unknown quality/latency/prices are not zero/free; mode/window/output limits; too-low quality/too-slow/high-cost candidates excluded; calls/tokens/cost boundary decisions and bounded failure reasons |
+| Revocation / freshness | Same integration file | Current exact model pins/catalog/request binding; revoke/regrant during ranking and stale decisions rejected; check refuses a legal but nonoptimal forged choice |
+| Failure / cancellation | Same integration file | Misrouted authorization rejected before scoring; policy errors normalized without old-route fallback; actual task cancellation at pre-ranking/final publication prevents a decision |
+| Synthetic composition / bounds | Same integration file | Zero provider calls, dispatch disabled, pending real gates; same-tenant grant manager, 256-key capacity and no silent duplicate overwrite |
+
+```powershell
+uv run pytest -q tests/contracts/test_routing_contracts.py tests/integration/test_model_routing.py
+uv run python -m apps.routing_smoke
+```
+
+Các số quality/rate/latency là synthetic configuration, không phải benchmark hoặc
+giá hiện tại. Input/classification/remaining-budget metadata do trusted composition
+cung cấp; selector chưa xác minh payload/tokenizer/endpoint thật. Repeated selection
+không reserve hoặc charge budget; đây là test minh bạch boundary, không phải tính
+năng chống duplicate dispatch. `check` chỉ xác minh selection còn current, không
+cấp credential hoặc quyền bỏ qua policy khi thực thi.
+
+GAT-05 chỉ được chứng minh ở subset offline. GAT-06, E2E-07/AT-07, real dispatch/
+fallback/escalation, reservation/settlement, actual data-policy integration và
+measured model profiles **PENDING**. Full S07/FR-07/G4 và BEN-01/02 chưa nghiệm thu;
+live provider/Ollama, BNPL/schema/auth/read-only credentials, production identity và
+G3/runtime gates giữ nguyên. Tất cả 18 isolation scenarios vẫn NOT_RUN; không kết
+nối Docker hoặc chạy submitted code.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

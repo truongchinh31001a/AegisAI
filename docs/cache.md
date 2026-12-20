@@ -1,5 +1,8 @@
 # P5-01 authorized exact read cache
 
+P5-02 adds a separate [metadata-only model selector](routing.md). The P5-01 limits
+and counts below remain historical; cache/dispatch integration is still pending.
+
 P5-01 implements an ephemeral, bounded **exact cache for read-only result data**.
 It is an offline foundation for S07/FR-07, not full Phase 5 or G4 acceptance.
 There is no Redis, semantic matching, model router, producer dispatch, retry,

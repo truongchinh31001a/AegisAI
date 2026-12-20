@@ -283,12 +283,13 @@ Domain tests cover schemas, script determinism/isolation, config redaction and
 import boundaries. See [test plan](test-plan.md) for partial LLM-01/02/03/06 coverage.
 
 Not implemented: streaming, native function calls,
-strict OpenAI server-side JSON Schema output, fallback/router,
+strict OpenAI server-side JSON Schema output, routed dispatch/fallback,
 automatic registry selection in the standalone LLM CLI, real tool execution and
 real-provider task budget integration. A separate [P1-06 fake smoke loop](harness.md)
 now composes pinned prompts, fake generation, pure synthetic tool and per-run budget.
 No live provider success, financial analysis quality, benchmark or pricing result
 is claimed. P1-04 provider/usage/retry code is implemented offline; live acceptance
-remains pending. Routing and task-wide budget enforcement are separate work.
+remains pending. P5-02 adds a separate [metadata router](routing.md) that invokes
+no providers. Routed execution and task-wide budget enforcement remain separate work.
 P1-05 adds a standalone [Prompt Registry](prompts.md); callers explicitly build a
 ModelRequest from its bundle and validate generated JSON against the pinned schema.

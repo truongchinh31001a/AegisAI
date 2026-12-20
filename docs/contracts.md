@@ -312,3 +312,16 @@ or prove semantic equivalence. See [semantics, bounds and pending gates](cache.m
 The cache accepts only trusted app-resolved read contexts and validated read
 results; policy must recheck current source access/pins/time. This is not a
 production authenticator, source ACL adapter, router or financial verifier.
+
+## P5-02 routing contracts
+
+[`aegis.core.routing`](../aegis/core/routing.py) defines bounded RoutingTarget,
+Candidate/Catalog/Request/Authorization/Decision/Grant and RoutingPolicy/ModelRouter
+ports. Metadata pins bind identity, request and catalog to current policy revision.
+Unknown estimates remain nullable; exact Decimal rate arithmetic is configuration,
+not measured usage or a proven budget bound. A decision is SELECTED with its exact
+eligible candidate/estimate or NO_ROUTE with neither. Restricted selections require
+local residency; all decisions have `dispatch="disabled"`. Check rejects changed
+request/catalog/auth or a nonoptimal selection. No provider API, prompt body,
+credential, endpoint, fallback execution or reservation contract is supplied.
+See [routing semantics and remaining gates](routing.md).

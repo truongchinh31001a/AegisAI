@@ -61,6 +61,9 @@ transaction spans B→A→B; independent backend operations never need C or A.
 P5-01 adds [typed exact read caching](cache.md) in core/gateway, with mandatory
 current policy checks, bounded in-memory LRU/TTL and explicit fake-only composition.
 It does not wire cache to existing RAG/MCP/harness or add a router/Redis client.
+P5-02 adds [policy-first metadata routing](routing.md), with exact target/data
+allowlists before estimate ranking and fresh authorization at selection/check.
+It adds no provider execution, reservation/fallback or cache/harness integration.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -165,10 +168,14 @@ flowchart TD
     Handover --> AdmissionStore
     Supervisor -->|fresh input checks in synthetic integration| Resolve
     Harness -.-> Security[aegis.security: planned]
-    Harness -. future wiring .-> Gateway[aegis.gateway: exact cache offline / router planned]
+    Harness -. future wiring .-> Gateway[aegis.gateway: exact cache / metadata routing offline]
     CacheCLI[apps.cache_smoke: synthetic grants / FakeLLM] --> Gateway
     Gateway --> CachePolicy[Current cache/source authorization before access and publication]
     Gateway --> ExactCache[Bounded exact LRU / TTL / provenance / scoped invalidation]
+    RoutingCLI[apps.routing_smoke: synthetic catalog / no dispatch] --> Router[Policy-first metadata selector]
+    Router --> RoutePolicy[Exact target and data-class allowlists / fresh policy]
+    Router --> RouteDecision[Known estimate ranking / typed SELECTED or NO_ROUTE]
+    RouteDecision -. future reserve and execute .-> Gateway
     Harness -. future task-evaluation wiring .-> Evaluation[aegis.evaluation: synthetic retrieval validator and runner]
     EvalCLI[apps.retrieval_eval: explicit offline composition] --> Evaluation
     Evaluation --> EvalPort[Oracle-free RetrievalEvalSystem input]
@@ -219,8 +226,10 @@ been selected. P1-01 does not create connections at startup or import time.
 | Same internal effect ports/consumer/reference | P4-08 failure/recovery review | Exact terminal read-back, pending-cancel/deadline publication checks, issued ownership history and START→CREATE evidence; no real runtime acceptance |
 | `aegis/core/sandbox_backend.py`, `aegis/sandbox/backend_authority.py`, `independent_effects.py`, `apps/adapters/sandbox_backend_sqlite.py`, `sandbox_independent_journal.py` | P4-09 independent synthetic backend; P4-10 publication/recovery review | Backend lookup/fence/read-back needs no ownership journal; terminal contradictions preserved; no cross-file atomicity, multi-process coordinator or real backend |
 | `aegis/security` | Authorization and policy decisions | Planned |
-| `aegis/core/cache.py`, `aegis/gateway` | Typed exact cache and current policy ports | P5-01 ephemeral read-only cache; fake source grants; Redis/router/semantic/live gates pending |
+| `aegis/core/cache.py`, `aegis/gateway` | Typed exact cache and current policy ports | P5-01 ephemeral read-only cache; fake source grants; Redis/semantic/live gates pending |
 | `apps/cache_smoke.py` | Explicit cache composition | Synthetic cold/warm/revoke/tenant/TTL/invalidation; FakeLLM only, no production wiring |
+| `aegis/core/routing.py`, `aegis/gateway/router.py`, `routing_policy.py` | Metadata-only model selection | P5-02 policy-first allowlists/data residency, estimates and current policy check; no dispatch/reservation |
+| `apps/routing_smoke.py` | Explicit routing composition | Synthetic profiles/permissions; zero provider calls; no fallback/worker/API integration |
 | `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 independent synthetic retrieval oracles/runner; P2-07 report consistency review; full task evaluation remains planned |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
@@ -392,3 +401,8 @@ versioned scope/provenance keys, bounded LRU/TTL and invalidation, plus pending
 router/live gates. Pages 07–32 remain historical snapshots; pages 01/06 summarize
 current status. The smoke is explicit/fake-only, separate from existing RAG/MCP/
 harness compositions. No Redis or production source/auth integration is implied.
+
+Page **34 Model routing P5-02** shows policy filtering before estimation, bounded
+eligibility/ranking, fresh decision checks and pending dispatch/budget/live gates.
+Pages 07–33 remain historical snapshots; pages 01/06 carry current summaries.
+All routing numbers are synthetic configuration. No renderer or provider was run.

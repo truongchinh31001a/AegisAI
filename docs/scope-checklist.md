@@ -315,9 +315,15 @@ Nguồn: Module 07, FR-07, RQ1; Phase 5. Ưu tiên P0/P1.
   regrant không revive old key; checksum/size/cancel/failure regression tests offline.
 - [x] Synthetic cold/warm smoke dùng FakeLLM, typed read-only result; chưa có semantic
   matching, producer dispatch, router hoặc API/worker integration.
+- [x] P5-02 subset: typed routing contracts và deterministic metadata selector;
+  exact target/data allowlist trước scoring; restricted data chỉ local.
+- [x] Capability/known quality-latency-cost estimates và declared budget filters;
+  no-route có reason; fresh select/check chặn stale/misbound/cancelled outcomes.
 
 Xem [P5-01 cache](cache.md). Các mục bên dưới vẫn là nghiệm thu đầy đủ; live auth,
-Redis/source integration, router/fallback và G4 benchmark chưa được tick từ fake tests.
+Redis/source integration, routed dispatch/fallback và G4 benchmark chưa được tick từ fake tests.
+P5-02 bổ sung [metadata router](routing.md); dispatch/fallback, actual reservation,
+production data policy/endpoint attestation và measured G4 vẫn pending.
 
 - [ ] Exact/embedding/retrieval cache có TTL, invalidation và provenance.
 - [ ] Cache key bao gồm tenant, quyền/policy version, task/input digest, snapshot,

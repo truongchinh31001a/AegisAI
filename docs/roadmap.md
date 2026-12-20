@@ -24,6 +24,7 @@ P4-09 adds independent fake backend epoch/outcome authority and two-store reconc
 P4-10 reviews independent backend publication, terminal contradictions and recovery.
 P4-11 adds optional pinned local interprocess bootstrap coordination for the fake backend.
 P5-01 starts the offline cache foundation; earlier real acceptance gates stay open.
+P5-02 adds policy-first metadata model selection; dispatch/reservation/fallback stay pending.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -32,7 +33,7 @@ P5-01 starts the offline cache foundation; earlier real acceptance gates stay op
 | 2 | RAG and Context Engineering | Retrieval and controlled context assembly | P2-01–07 offline foundation/review; semantic/live/held-out/durable gates and G2 remain open |
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
-| 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01 authorized exact in-memory read cache; router/Redis/semantic/live/benchmark gates pending |
+| 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–02 exact cache and metadata selector; dispatch/fallback/reservation, Redis/semantic/live/benchmark gates pending |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | Planned full task evaluation; P2-05 adds an early synthetic retrieval foundation |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
@@ -564,3 +565,26 @@ cache, source/auth production adapters, task-wide budget and worker/API integrat
 remain pending. Full Phase 5/S07/FR-07/G4 is PENDING; starting this offline work does
 not close G3 or any provider/BNPL/runtime/isolation gate. No Docker or submitted code
 ran; all 18 runtime isolation scenarios remain NOT_RUN.
+
+## P5-02 policy-first model routing foundation
+
+Core defines pinned targets, bounded catalogs/request/estimates, current routing
+authorization and selected/no-route decisions. Gateway filters exact target/data
+permissions before capability, configured quality/latency and estimated cost;
+restricted data remains local. Fixed Decimal arithmetic and stable tie-breaking
+produce reproducible metadata choices. Selection/check reauthorize, bind the same
+fresh request/catalog and reject stale revoke/regrant or nonoptimal/foreign choices.
+The explicit apps smoke contains only synthetic metadata and makes zero provider
+calls. Existing Ollama, cache and harness compositions stay unchanged.
+See [semantics/limits](routing.md) and [ADR 0013](adr/0013-policy-first-model-routing.md).
+
+Local evidence: **73 new cases; 2,789 full-suite tests pass**, Ruff lint/format and
+strict mypy (115 source files). Tests cover forbidden cheapest targets, residency,
+identity/data grants, all no-route categories, unknown estimates, boundary budgets,
+Decimal/tie determinism, current catalog/request binding, revoke/regrant, policy
+failures and actual task cancellation. This accepts only the offline GAT-05 subset.
+Estimates are not measured quality/latency/cost or reservation bounds. Provider
+dispatch/fallback, budget reservation/settlement, source/data/endpoint production
+validation and live benchmarks remain pending. GAT-06/E2E-07/AT-07 and full Phase 5/
+S07/FR-07/G4 are PENDING. G3 and all prior live gates stay open; the 18 isolation
+scenarios remain NOT_RUN. No Docker or submitted code ran.
