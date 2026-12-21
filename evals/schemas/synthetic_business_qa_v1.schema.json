@@ -1,0 +1,846 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic business Q&A v1 (evaluator-facing; no dataset runner)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "synthetic-business-qa-v1"
+    },
+    "dataset_id": {
+      "const": "synthetic-business-qa"
+    },
+    "version": {
+      "const": "v1"
+    },
+    "language": {
+      "const": "vi"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "split": {
+      "const": "dev"
+    },
+    "source_document": {
+      "const": "docs/synthetic-business-qa.md"
+    },
+    "schema_path": {
+      "const": "evals/schemas/synthetic_business_qa_v1.schema.json"
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "direct_dataset_runner_available": {
+          "const": false
+        },
+        "full_question_automatic_scoring_available": {
+          "const": false
+        },
+        "scored_run_included": {
+          "const": false
+        },
+        "held_out_available": {
+          "const": false
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "direct_dataset_runner_available",
+        "full_question_automatic_scoring_available",
+        "scored_run_included",
+        "held_out_available",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "declared_counts": {
+      "const": {
+        "total": 38,
+        "by_category": {
+          "POL": 3,
+          "RAG": 16,
+          "BNPL": 19
+        },
+        "by_support_level": {
+          "retrieval_automatic": 16,
+          "summary_automatic": 3,
+          "manual_only": 19
+        },
+        "fully_automatic": 0,
+        "manual_review_required": 38
+      }
+    },
+    "scoring_policy": {
+      "type": "object",
+      "properties": {
+        "policy_id": {
+          "const": "binary_manual_v1"
+        },
+        "max_score": {
+          "const": 38
+        },
+        "points_per_case": {
+          "const": [
+            0,
+            1
+          ]
+        },
+        "all_criteria_required": {
+          "const": true
+        },
+        "critical_failure_blocks_overall_pass": {
+          "const": true
+        },
+        "critical_failure_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "grading_rules_vi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scorecard_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "policy_id",
+        "max_score",
+        "points_per_case",
+        "all_criteria_required",
+        "critical_failure_blocks_overall_pass",
+        "critical_failure_tags",
+        "grading_rules_vi",
+        "scorecard_fields"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "enum": [
+              "policy_v1",
+              "policy_v2",
+              "policy_v1_chunks",
+              "retrieval_fixture",
+              "retrieval_config",
+              "bnpl_fixture",
+              "bnpl_oracle"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "enum": [
+              "document",
+              "golden_chunks",
+              "mixed_corpus_and_gold",
+              "configuration",
+              "data",
+              "evaluator_only"
+            ]
+          },
+          "restrictions": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "source_id",
+          "path",
+          "purpose",
+          "restrictions"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 7,
+      "maxItems": 7,
+      "uniqueItems": true
+    },
+    "data_limit_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "enum": [
+              "synthetic_only",
+              "policy_reading",
+              "rag_retrieval",
+              "bnpl_read_only"
+            ]
+          },
+          "rules": {
+            "type": "object",
+            "minProperties": 1
+          },
+          "description_vi": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "profile_id",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "minItems": 38,
+      "maxItems": 38,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "version",
+    "language",
+    "synthetic",
+    "split",
+    "source_document",
+    "schema_path",
+    "execution",
+    "declared_counts",
+    "scoring_policy",
+    "sources",
+    "data_limit_profiles",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "principal": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "user_id",
+        "tenant_id",
+        "roles",
+        "scopes",
+        "policy_version"
+      ],
+      "additionalProperties": false
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "interval": {
+          "const": "[start,end)"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "interval"
+      ],
+      "additionalProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "enum": [
+            "bnpl.get_data_manifest",
+            "bnpl.get_risk_summary",
+            "bnpl.list_flagged_transactions",
+            "fixture_read"
+          ]
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "setup": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "operation",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "verification_requirements": {
+      "type": "object",
+      "properties": {
+        "principal": {
+          "$ref": "#/$defs/principal"
+        },
+        "reference_factory": {
+          "const": "apps.verification_smoke:demo_reference"
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group_by": {
+          "const": "currency"
+        },
+        "candidate_type": {
+          "const": "aegis.core.verification:SummaryCandidate"
+        },
+        "evidence_required": {
+          "const": true
+        },
+        "explicit_current_reference_grant_required": {
+          "const": true
+        }
+      },
+      "required": [
+        "principal",
+        "reference_factory",
+        "tenant_id",
+        "snapshot_id",
+        "group_by",
+        "candidate_type",
+        "evidence_required",
+        "explicit_current_reference_grant_required"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "principal": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/principal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snapshot_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "query": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "time_range": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/range"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scenario"
+          }
+        },
+        "verification_requirements": {
+          "$ref": "#/$defs/verification_requirements"
+        }
+      },
+      "required": [
+        "principal",
+        "snapshot_id",
+        "as_of",
+        "query",
+        "time_range",
+        "scenarios"
+      ],
+      "additionalProperties": false
+    },
+    "component": {
+      "type": "object",
+      "properties": {
+        "interface": {
+          "enum": [
+            "apps.retrieval_eval:run_evaluation",
+            "aegis.evaluation.verification:DeterministicSummaryVerifier.verify"
+          ]
+        },
+        "reference_dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_case_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "interface",
+        "reference_dataset",
+        "native_case_id",
+        "command",
+        "checks",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "grading": {
+      "type": "object",
+      "properties": {
+        "support_level": {
+          "enum": [
+            "retrieval_automatic",
+            "summary_automatic",
+            "manual_only"
+          ]
+        },
+        "full_question_automatic": {
+          "const": false
+        },
+        "manual_required": {
+          "const": true
+        },
+        "automated_components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "maxItems": 1
+        },
+        "manual_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "regression_test_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^tests/.+\\.py::test_[a-z0-9_]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "support_level",
+        "full_question_automatic",
+        "manual_required",
+        "automated_components",
+        "manual_checks",
+        "regression_test_node_ids"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "support_level": {
+                "const": "manual_only"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "automated_components": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "automated_components": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^(POL-0[1-3]|RAG-(0[1-9]|1[0-6])|BNPL-(0[1-9]|1[0-9]))$"
+        },
+        "category": {
+          "enum": [
+            "POL",
+            "RAG",
+            "BNPL"
+          ]
+        },
+        "split": {
+          "const": "dev"
+        },
+        "question_vi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "expected_answer": {
+          "type": "object",
+          "properties": {
+            "text_vi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "structured": {
+              "type": "object"
+            },
+            "evaluator_only": {
+              "const": true
+            }
+          },
+          "required": [
+            "text_vi",
+            "structured",
+            "evaluator_only"
+          ],
+          "additionalProperties": false
+        },
+        "rubric": {
+          "type": "object",
+          "properties": {
+            "max_score": {
+              "const": 1
+            },
+            "pass_criteria_vi": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "shared_policy_id": {
+              "const": "binary_manual_v1"
+            }
+          },
+          "required": [
+            "max_score",
+            "pass_criteria_vi",
+            "shared_policy_id"
+          ],
+          "additionalProperties": false
+        },
+        "data_limits": {
+          "type": "object",
+          "properties": {
+            "profile_ids": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "synthetic_only",
+                  "policy_reading",
+                  "rag_retrieval",
+                  "bnpl_read_only"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "policy_v1",
+                  "policy_v2",
+                  "policy_v1_chunks",
+                  "retrieval_fixture",
+                  "retrieval_config",
+                  "bnpl_fixture",
+                  "bnpl_oracle"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "additional_constraints": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "profile_ids",
+            "source_ids",
+            "additional_constraints"
+          ],
+          "additionalProperties": false
+        },
+        "grading": {
+          "$ref": "#/$defs/grading"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "document": {
+              "const": "docs/synthetic-business-qa.md"
+            },
+            "original_case_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          },
+          "required": [
+            "document",
+            "original_case_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "case_id",
+        "category",
+        "split",
+        "question_vi",
+        "input",
+        "expected_answer",
+        "rubric",
+        "data_limits",
+        "grading",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "POL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "case_id": {
+                "pattern": "^POL-"
+              },
+              "grading": {
+                "properties": {
+                  "support_level": {
+                    "const": "manual_only"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "RAG"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "case_id": {
+                "pattern": "^RAG-"
+              },
+              "grading": {
+                "properties": {
+                  "support_level": {
+                    "const": "retrieval_automatic"
+                  }
+                }
+              },
+              "provenance": {
+                "properties": {
+                  "original_case_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "BNPL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "case_id": {
+                "pattern": "^BNPL-"
+              },
+              "grading": {
+                "properties": {
+                  "support_level": {
+                    "enum": [
+                      "summary_automatic",
+                      "manual_only"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "grading": {
+                "properties": {
+                  "support_level": {
+                    "const": "summary_automatic"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "case_id": {
+                "enum": [
+                  "BNPL-02",
+                  "BNPL-07",
+                  "BNPL-09"
+                ]
+              },
+              "input": {
+                "required": [
+                  "verification_requirements"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

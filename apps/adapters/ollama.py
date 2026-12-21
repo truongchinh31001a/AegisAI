@@ -4,6 +4,7 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from copy import deepcopy
 from typing import Literal
 
 import httpx
@@ -61,6 +62,29 @@ def _observed_usage(payload: object) -> Usage:
     )
 
 
+def _action_wire_schema() -> dict[str, object]:
+    """Ollama grammar rejects unanchored patterns; local validation keeps nonblank checks.
+
+    Only the nonblank Content pattern is omitted from this fresh wire schema. The
+    canonical schema remains in the instruction and normalize_completion validates
+    the complete original contract before returning any proposed action.
+    """
+    schema = deepcopy(ActionEnvelope.model_json_schema())
+
+    def adapt(node: object) -> None:
+        if isinstance(node, dict):
+            if node.get("pattern") == r"\S":
+                node.pop("pattern")
+            for child in node.values():
+                adapt(child)
+        elif isinstance(node, list):
+            for child in node:
+                adapt(child)
+
+    adapt(schema)
+    return schema
+
+
 class OllamaProvider(LLMProvider):
     """Caller owns the injected HTTP client; there is no implicit pull or fallback."""
 
@@ -86,7 +110,7 @@ class OllamaProvider(LLMProvider):
         }
         if validated.output_mode == "action":
             schema = ActionEnvelope.model_json_schema()
-            body["format"] = schema
+            body["format"] = _action_wire_schema()
             messages.insert(
                 0,
                 {

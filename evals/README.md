@@ -1,5 +1,17 @@
 # Retrieval smoke fixture v1
 
+The [Vietnamese synthetic business Q&A](../docs/synthetic-business-qa.md) combines
+these retrieval cases with report-policy and BNPL questions, expected answers,
+manual grading criteria and data limits. It does not add executable eval cases.
+
+Its structured counterpart is [synthetic_business_qa_v1.json](datasets/synthetic_business_qa_v1.json),
+validated by [a separate JSON Schema](schemas/synthetic_business_qa_v1.schema.json).
+It preserves 38 questions: 16 have existing retrieval grading components, 3 have
+existing currency-summary verification components, and 19 require manual grading.
+All 38 still require manual review of the full Vietnamese answer. Related regression
+tests are recorded separately from answer graders. This catalog is evaluator-only,
+has no direct dataset runner, and cannot be passed to `apps.retrieval_eval --dataset`.
+
 This is a **public synthetic dev fixture**, not an unseen held-out benchmark.
 It exercises pipeline/oracle wiring. The four-dimensional embeddings are explicitly
 scripted for these inputs; they provide no evidence of real model quality.

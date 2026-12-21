@@ -1,0 +1,66 @@
+name: Ollama live acceptance subset
+
+on:
+  workflow_dispatch:
+    inputs:
+      generation_model:
+        description: Installed local generation model tag
+        required: true
+        default: qwen3:4b-instruct-2507-q4_K_M
+        type: string
+      embedding_model:
+        description: Installed local embedding model tag
+        required: true
+        default: qwen3-embedding:0.6b
+        type: string
+      embedding_dimensions:
+        description: Native embedding dimensions from model metadata
+        required: true
+        default: '1024'
+        type: string
+      generation_digest:
+        description: Expected complete generation model digest from local inventory
+        required: true
+        type: string
+      embedding_digest:
+        description: Expected complete embedding model digest from local inventory
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  local-models:
+    # Provision explicitly; never run untrusted PR code on this runner.
+    runs-on: [self-hosted, linux, ollama-live]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.5'
+      - name: Install locked project dependencies
+        run: uv sync --locked
+      - name: Run the live subset without mocks, model pulls or cloud fallback
+        env:
+          GENERATION_MODEL: ${{ inputs.generation_model }}
+          EMBEDDING_MODEL: ${{ inputs.embedding_model }}
+          EMBEDDING_DIMENSIONS: ${{ inputs.embedding_dimensions }}
+          GENERATION_DIGEST: ${{ inputs.generation_digest }}
+          EMBEDDING_DIGEST: ${{ inputs.embedding_digest }}
+        run: >-
+          uv run python -m apps.ollama_live
+          --generation-model "$GENERATION_MODEL"
+          --embedding-model "$EMBEDDING_MODEL"
+          --embedding-dimensions "$EMBEDDING_DIMENSIONS"
+          --expected-generation-digest "$GENERATION_DIGEST"
+          --expected-embedding-digest "$EMBEDDING_DIGEST"
+          --output evals/runs/ollama-live.json
+      - name: Retain evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ollama-live-evidence
+          path: evals/runs/ollama-live.json
+          if-no-files-found: error

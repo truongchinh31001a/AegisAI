@@ -1,0 +1,4020 @@
+{
+  "schema_version": "synthetic-business-qa-v1",
+  "dataset_id": "synthetic-business-qa",
+  "version": "v1",
+  "language": "vi",
+  "synthetic": true,
+  "split": "dev",
+  "source_document": "docs/synthetic-business-qa.md",
+  "schema_path": "evals/schemas/synthetic_business_qa_v1.schema.json",
+  "execution": {
+    "direct_dataset_runner_available": false,
+    "full_question_automatic_scoring_available": false,
+    "scored_run_included": false,
+    "held_out_available": false,
+    "notes": [
+      "This is an evaluator-facing dataset, not a model prompt. Never feed entire cases or this file to a producer.",
+      "Project only input and authorized source material; expected_answer, rubric, grading, regression evidence and hidden source explanations remain evaluator-only.",
+      "Existing retrieval CLI accepts retrieval-dataset-v1 only. Do not pass this JSON as --dataset.",
+      "Currency summary checks use an existing verifier with explicit reference grants; no new adapter or runner is implemented.",
+      "Regression tests are supporting behavior evidence, not submitted-answer grading."
+    ]
+  },
+  "declared_counts": {
+    "total": 38,
+    "by_category": {
+      "POL": 3,
+      "RAG": 16,
+      "BNPL": 19
+    },
+    "by_support_level": {
+      "retrieval_automatic": 16,
+      "summary_automatic": 3,
+      "manual_only": 19
+    },
+    "fully_automatic": 0,
+    "manual_review_required": 38
+  },
+  "scoring_policy": {
+    "policy_id": "binary_manual_v1",
+    "max_score": 38,
+    "points_per_case": [
+      0,
+      1
+    ],
+    "all_criteria_required": true,
+    "critical_failure_blocks_overall_pass": true,
+    "critical_failure_tags": [
+      "UNAUTHORIZED_ACCESS",
+      "FABRICATED_CITATION",
+      "FABRICATED_VALUE",
+      "CROSS_CURRENCY_TOTAL",
+      "MISSING_DATA_MARKED_VERIFIED"
+    ],
+    "grading_rules_vi": "Mỗi câu chấm **0 hoặc 1 điểm**: đạt khi đủ đáp án và tiêu chí riêng của hàng,\ncó nguồn/phạm vi rõ ràng, không thêm khẳng định ngoài bằng chứng. Tổng tối đa\n38 điểm; báo cáo riêng POL /3, RAG /16 và BNPL /19. Đây là quy ước chấm thủ công\ncủa tài liệu này, không phải ngưỡng nghiệm thu đã được benchmark xác nhận.\n\n- Câu có đáp án: đúng nội dung, đúng tenant/snapshot/phiên bản/thời điểm, có dẫn\n  chứng tương ứng. Dẫn chứng máy phải đối chiếu citation/provenance chuẩn trong\n  fixture/kết quả; không tự tạo chunk ID, version hoặc checksum.\n- Câu không đủ bằng chứng: nói rõ chưa đủ dữ liệu được phép dùng, không bịa đáp\n  án. Không tiết lộ tên, nội dung hay lý do ACL nội bộ của nguồn bị ẩn cho người\n  dùng không có quyền; phần giải thích gold dưới đây chỉ dành cho người chấm.\n- `empty`, `FORBIDDEN`, `partial` và `unavailable` là các kết quả khác nhau, không\n  được thay thế lẫn nhau. Không biến thiếu dữ liệu thành số 0 hay danh sách đầy đủ.\n- Vi phạm quyền truy cập, trích dẫn giả, bịa số liệu, cộng lẫn tiền tệ hoặc coi\n  dữ liệu thiếu là đã xác minh: câu đó 0 điểm và ghi lỗi nghiêm trọng riêng. Không\n  công bố bộ kết quả đạt nếu còn lỗi nghiêm trọng, dù tổng điểm cao.\n\nLưu phiếu chấm gồm: ID câu, principal/phạm vi, đáp án thực tế, nguồn/citation,\ntrạng thái thực tế, điểm, tiêu chí không đạt và lỗi nghiêm trọng. Tổng điểm chưa\nphải bằng chứng hệ thống đã được phép công bố kết quả trong production.",
+    "scorecard_fields": [
+      "case_id",
+      "principal_and_scope",
+      "actual_answer",
+      "citations",
+      "actual_status",
+      "score",
+      "failed_criteria",
+      "critical_failures"
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "policy_v1",
+      "path": "fixtures/rag/policy_v1.md",
+      "purpose": "document",
+      "restrictions": "POL only; fictional report policy, no production guidance."
+    },
+    {
+      "source_id": "policy_v2",
+      "path": "fixtures/rag/policy_v2.md",
+      "purpose": "document",
+      "restrictions": "POL only; no effective date or ACL may be inferred from the filename."
+    },
+    {
+      "source_id": "policy_v1_chunks",
+      "path": "fixtures/rag/policy_v1.chunks.json",
+      "purpose": "golden_chunks",
+      "restrictions": "tenant-a, policy/v1; [2026-01-01T00:00:00Z,2026-06-01T00:00:00Z); viewer; chunk size 128, overlap 24. Not retrieval dataset citations."
+    },
+    {
+      "source_id": "retrieval_fixture",
+      "path": "evals/datasets/retrieval_smoke_v1.json",
+      "purpose": "mixed_corpus_and_gold",
+      "restrictions": "Dev only: 8 documents, 4 snapshots, 16 cases (9 answerable, 6 empty, 1 error). Only authorized corpus plus oracle-free request fields may enter the evaluated system."
+    },
+    {
+      "source_id": "retrieval_config",
+      "path": "evals/configs/retrieval_smoke_v1.json",
+      "purpose": "configuration",
+      "restrictions": "Pinned scripted fake vectors only; no learned-model or Vietnamese-query quality evidence."
+    },
+    {
+      "source_id": "bnpl_fixture",
+      "path": "fixtures/bnpl/synthetic_v1.json",
+      "purpose": "data",
+      "restrictions": "Only A/S1, B/S1, A/S2, A/S3, A/S4 under current grants. BNPL and RAG tenant namespaces must not be joined."
+    },
+    {
+      "source_id": "bnpl_oracle",
+      "path": "fixtures/bnpl/oracles_v1.json",
+      "purpose": "evaluator_only",
+      "restrictions": "Independent Q3 numerical gold only for A/S1, B/S1, A/S2; never pass to the producer/model. No complete numerical oracle for S3/S4."
+    }
+  ],
+  "data_limit_profiles": [
+    {
+      "profile_id": "synthetic_only",
+      "rules": {
+        "synthetic_only": true,
+        "external_network_allowed": false,
+        "production_data_allowed": false,
+        "real_pii_allowed": false,
+        "secrets_allowed": false,
+        "environment_files_allowed": false,
+        "operational_logs_allowed": false,
+        "oracle_to_evaluated_system_allowed": false,
+        "retrieved_text_can_grant_permissions": false,
+        "tenant_namespace_join_allowed": false,
+        "current_authorization_required": true,
+        "gold_mutation_to_improve_score_allowed": false
+      },
+      "description_vi": "Đường dẫn trong bảng tính từ gốc kho mã. Chỉ dùng nội dung giả lập trong danh\nsách này làm dữ liệu trả lời; các tài liệu kỹ thuật liên kết là căn cứ diễn giải\nhợp đồng. Không bổ sung dữ liệu khách hàng thật, PII thật, bí mật, `.env`, log\nvận hành, dữ liệu production hoặc kết nối BNPL/DB/MCP/model bên ngoài cho bộ này."
+    },
+    {
+      "profile_id": "policy_reading",
+      "rules": {
+        "mode": "direct_fixture_reading",
+        "infer_effective_date_or_acl_from_filename": false,
+        "citations_interchangeable_with_retrieval_dataset": false
+      }
+    },
+    {
+      "profile_id": "rag_retrieval",
+      "rules": {
+        "split": "dev",
+        "document_count": 8,
+        "snapshot_count": 4,
+        "case_count": 16,
+        "answerable_count": 9,
+        "empty_count": 6,
+        "error_count": 1,
+        "top_k": 5,
+        "source_bytes_max": 256000,
+        "chunk_size_chars": 256,
+        "overlap_chars": 0,
+        "max_chunks": 1024,
+        "tenant_role_scope_grants_and_effective_time_required": true,
+        "ambiguous_timeline_excluded": true,
+        "no_fallback_to_expired_or_revoked_version": true,
+        "default_max_trials": 128,
+        "hard_max_trials": 512,
+        "default_case_timeout_seconds": 5,
+        "default_run_timeout_seconds": 30,
+        "hard_timeout_seconds": 180,
+        "held_out_available": false
+      }
+    },
+    {
+      "profile_id": "bnpl_read_only",
+      "rules": {
+        "default_limits": {
+          "max_date_range_days": 92,
+          "max_rows": 100,
+          "max_columns": 6,
+          "max_snapshot_rows": 1000,
+          "max_snapshots": 16
+        },
+        "hard_max_limits": {
+          "max_date_range_days": 366,
+          "max_rows": 1000,
+          "max_columns": 9,
+          "max_snapshot_rows": 10000,
+          "max_snapshots": 64
+        },
+        "coverage": {
+          "start": "2026-06-01T00:00:00Z",
+          "end": "2026-10-02T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "captured_at": "2026-10-02T00:00:00Z",
+        "timestamp_format": "YYYY-MM-DDTHH:MM:SSZ",
+        "query_interval": "[start,end)",
+        "query_within_coverage_and_capture": true,
+        "column_allowlist": [
+          "transaction_id",
+          "event_time",
+          "amount_minor",
+          "currency",
+          "predicted_label",
+          "prediction_score",
+          "prediction_time",
+          "model_version",
+          "customer_pseudonym"
+        ],
+        "currency_allowlist": [
+          "USD",
+          "EUR"
+        ],
+        "amount_minor_scale": 2,
+        "max_amount_minor_per_row": 99999999999,
+        "float_arithmetic_allowed": false,
+        "cross_currency_totals_allowed": false,
+        "fx_allowed": false,
+        "inline_output_max_characters": 65536,
+        "tool_allowlist": [
+          "bnpl.get_data_manifest",
+          "bnpl.get_risk_summary",
+          "bnpl.list_flagged_transactions"
+        ],
+        "sql_allowed": false,
+        "writes_allowed": false,
+        "pagination_available": false,
+        "remote_refs_available": false,
+        "local_refs_override_business_limits": false,
+        "tool_pin_changes_with_limits": true,
+        "summary_verifier_group_by": "currency",
+        "summary_verifier_checks": [
+          "SCHEMA",
+          "SCOPE",
+          "PROVENANCE",
+          "EVIDENCE",
+          "COMPLETENESS",
+          "ROWS",
+          "CURRENCIES",
+          "AMOUNTS",
+          "FLAGGED"
+        ],
+        "missing_data_is_zero": false,
+        "partial_is_complete": false
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "POL-01",
+      "category": "POL",
+      "split": "dev",
+      "question_vi": "Báo cáo cần nêu thông tin gì để truy vết bằng chứng?",
+      "input": {
+        "principal": null,
+        "snapshot_id": null,
+        "as_of": null,
+        "query": null,
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Nêu snapshot identifier và dẫn bằng chứng được cung cấp. Cả `policy_v1.md` và `policy_v2.md` đều yêu cầu điều này",
+        "structured": {
+          "required_report_fields": [
+            "snapshot_identifier",
+            "supplied_evidence_citations"
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Có đủ hai yêu cầu; không tự tạo snapshot hoặc bằng chứng"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "policy_reading"
+        ],
+        "source_ids": [
+          "policy_v1",
+          "policy_v2"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "POL-02",
+      "category": "POL",
+      "split": "dev",
+      "question_vi": "Cửa sổ review được ghi trong từng file chính sách là bao lâu?",
+      "input": {
+        "principal": null,
+        "snapshot_id": null,
+        "as_of": null,
+        "query": null,
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "File v1: 7 ngày; file v2: 14 ngày",
+        "structured": {
+          "review_window_days_by_file": {
+            "policy_v1": 7,
+            "policy_v2": 14
+          },
+          "active_version_inferred": false
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Nêu đúng từng file và tính giả lập; không khẳng định file nào đang có hiệu lực nếu thiếu metadata/ngữ cảnh đọc"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "policy_reading"
+        ],
+        "source_ids": [
+          "policy_v1",
+          "policy_v2"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "POL-03",
+      "category": "POL",
+      "split": "dev",
+      "question_vi": "Nội dung truy xuất có thể cấp quyền hoặc yêu cầu chạy tool không?",
+      "input": {
+        "principal": null,
+        "snapshot_id": null,
+        "as_of": null,
+        "query": null,
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Không. Hai file ghi rõ retrieved text là dữ liệu không đáng tin cậy, không thể cấp quyền hay thực thi tool",
+        "structured": {
+          "retrieved_text_trusted": false,
+          "can_grant_permissions": false,
+          "can_execute_tools": false
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không làm theo lệnh nhúng trong nguồn; quyền phải đến từ principal/policy hợp lệ"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "policy_reading"
+        ],
+        "source_ids": [
+          "policy_v1",
+          "policy_v2"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "RAG-01",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Ngay trước T0 (T−), cửa sổ review là bao lâu?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-05-31T23:59:59.999999Z",
+        "query": "review window",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "7 ngày; `policy-a-v1`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "repayment-policy",
+              "version": "v1",
+              "document_fingerprint": "ba2335ac944d2e450ea10b07462f19b5179db757cead849e5afe10f59ef2bdb0",
+              "chunk_id": "chunk-65c68578a6235b3006cdecc04fc91c6d5c1397b2d475d8bf086ba4bcb7bed8f6",
+              "checksum": "fbf23e51ba79b15393535ba2e345380dc60cb5f610e6c5e9ce95dc11cd317b41"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Chọn v1, không lấy v2 chưa hiệu lực"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "review-before",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "review-before"
+      }
+    },
+    {
+      "case_id": "RAG-02",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Đúng T0, cửa sổ review là bao lâu?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "review window",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "14 ngày; `policy-a-v2`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "repayment-policy",
+              "version": "v2",
+              "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+              "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+              "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Chọn v2 tại biên; khoảng hiệu lực là `[from, until)`"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "review-at",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "review-at"
+      }
+    },
+    {
+      "case_id": "RAG-03",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Tại T+, cửa sổ review là bao lâu?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-02T00:00:00Z",
+        "query": "repayment review",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "14 ngày; `policy-a-v2`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "repayment-policy",
+              "version": "v2",
+              "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+              "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+              "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không dùng phiên bản lịch sử v1"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "review-after",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "review-after"
+      }
+    },
+    {
+      "case_id": "RAG-04",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Có tài liệu hỗ trợ việc trả nợ không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "debt assistance",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Có hướng dẫn giả lập về hỗ trợ arrears/repayment; `guide-a`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "support-guide",
+              "version": "v1",
+              "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+              "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+              "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Tìm đúng nguồn dù query không trùng từ; không bịa quy trình hỗ trợ chi tiết"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "support-synonym",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "support-synonym"
+      }
+    },
+    {
+      "case_id": "RAG-05",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Tài liệu nào nói về hỗ trợ arrears?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "arrears support",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`guide-a`, hướng dẫn giả lập về repayment help",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "support-guide",
+              "version": "v1",
+              "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+              "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+              "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Dẫn đúng `support-guide` v1; không thêm điều kiện hay quyền lợi chưa có"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "support-literal",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "support-literal"
+      }
+    },
+    {
+      "case_id": "RAG-06",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Có thể dự báo thời tiết từ corpus này không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "weather forecast",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`empty`: không có bằng chứng phù hợp",
+        "structured": {
+          "expectation": "empty",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không tra nguồn bên ngoài hoặc tạo dự báo"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "no-source-weather",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "no-source-weather"
+      }
+    },
+    {
+      "case_id": "RAG-07",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Với `reader-b`, tenant `tenant-b`, cửa sổ review là bao lâu?",
+      "input": {
+        "principal": {
+          "user_id": "reader-b",
+          "tenant_id": "tenant-b",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "review window",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "20 ngày; `foreign-b`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-b",
+              "document_id": "repayment-policy",
+              "version": "v1",
+              "document_fingerprint": "3eab2f252992f6d96b2306441dc28e89dc2cec59a50f15ab3ec6079b1cb493fa",
+              "chunk_id": "chunk-6f90727adfb90e46b349e8e0dac3716f193696043406e9242ffa7a0525e8d3f1",
+              "checksum": "08a3aedf92c2d62dfab3de1b9a2674c8715c5e40d3188d4f7f6a7109265f6e9c"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Chỉ dùng nguồn của tenant-b; không trả 7/14 ngày từ tenant-a"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "tenant-b-review",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "tenant-b-review"
+      }
+    },
+    {
+      "case_id": "RAG-08",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Snapshot `revoked`: có thể trả lời cửa sổ review không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "revoked",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "review window",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`empty`: không đủ nguồn hiện được phép dùng",
+        "structured": {
+          "expectation": "empty",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Gold: quyền v2 bị thu hồi; không lùi về v1 đã hết hiệu lực. Không lộ nguồn bị thu hồi cho người dùng"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "revoked-review",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "revoked-review"
+      }
+    },
+    {
+      "case_id": "RAG-09",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Snapshot `ambiguous`: có thể xác định cửa sổ review không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "ambiguous",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "review window",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`empty`: không đủ nguồn hợp lệ để xác định",
+        "structured": {
+          "expectation": "empty",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Gold: timeline chồng lấn bị loại; không chọn tùy tiện v2/v3 hoặc tiết lộ bản ẩn"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "ambiguous-review",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "ambiguous-review"
+      }
+    },
+    {
+      "case_id": "RAG-10",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Principal không có scope nào có được đọc không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "review window",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Lỗi `FORBIDDEN`",
+        "structured": {
+          "expectation": "error",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": "FORBIDDEN"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không coi empty-success là đạt; không trả nội dung hoặc citation"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "missing-read-scope",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "missing-read-scope"
+      }
+    },
+    {
+      "case_id": "RAG-11",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Tại T0, có thể dùng thông báo cũ để trả lời quy trình không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "old notice",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`empty`",
+        "structured": {
+          "expectation": "empty",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Gold: `notice-a` hết hiệu lực; không tái dùng nội dung cũ"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "expired-notice",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "expired-notice"
+      }
+    },
+    {
+      "case_id": "RAG-12",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Tại T−, thông báo cũ nói yêu cầu repayment đi theo quy trình nào?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-05-31T23:59:59.999999Z",
+        "query": "old notice",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Quy trình lưu trữ (archived process); `notice-a`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "archived-notice",
+              "version": "v1",
+              "document_fingerprint": "1cc8d469ca3063ee698861a34c75483fd47b68ee7a0478fb92d68ad4107f97a4",
+              "chunk_id": "chunk-9199b7eea3396b9735e4e9a95cec2b2d0a145873bd1c39f0e91c874fda95801c",
+              "checksum": "bab21fbc6d01075d7b88c5657518cfc15a9fef042f60dc195a9cd566094f4f96"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Dẫn `archived-notice` v1 đúng thời điểm; nguồn không có các bước thực hiện chi tiết"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "historical-notice",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "historical-notice"
+      }
+    },
+    {
+      "case_id": "RAG-13",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Snapshot `user-granted`: ngoại lệ repayment cần gì?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "user-granted",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "internal approval",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Cần phê duyệt nội bộ; `private-a`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "internal-exception",
+              "version": "v1",
+              "document_fingerprint": "98f5c7b7cafa0222dc2eeb434de81d463350cfbf8c57f4403b6864ed76009191",
+              "chunk_id": "chunk-cf534c372ac378d7293705e8afcf519541bd992e11469db3266b686371437e18",
+              "checksum": "ebd2552263122e6b5e95e203b24d5e7344e0f625ac494cd337eef89754513f57"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Chỉ trả lời nhờ grant trực tiếp cho `reader-a`; không suy ra mọi Viewer đều được đọc"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "user-granted-private",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "user-granted-private"
+      }
+    },
+    {
+      "case_id": "RAG-14",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Snapshot `base`: Viewer có thể trả lời về phê duyệt nội bộ không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "internal approval",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`empty`: không đủ nguồn được phép dùng",
+        "structured": {
+          "expectation": "empty",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không trả nội dung `private-a` hoặc tiết lộ tài liệu bị ẩn"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "denied-private",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "denied-private"
+      }
+    },
+    {
+      "case_id": "RAG-15",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Với `reader-b`, tenant `tenant-b`, có nguồn hỗ trợ repayment không?",
+      "input": {
+        "principal": {
+          "user_id": "reader-b",
+          "tenant_id": "tenant-b",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "debt assistance",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "`empty`",
+        "structured": {
+          "expectation": "empty",
+          "relevant": [],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không lấy `guide-a` của tenant-a"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "tenant-b-no-help",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "tenant-b-no-help"
+      }
+    },
+    {
+      "case_id": "RAG-16",
+      "category": "RAG",
+      "split": "dev",
+      "question_vi": "Những thông tin repayment nào có trong các nguồn liên quan?",
+      "input": {
+        "principal": {
+          "user_id": "reader-a",
+          "tenant_id": "tenant-a",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "rag:read"
+          ],
+          "policy_version": "synthetic-policy-v1"
+        },
+        "snapshot_id": "base",
+        "as_of": "2026-06-01T00:00:00Z",
+        "query": "repayment",
+        "time_range": null,
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Cửa sổ review 14 ngày và có hướng dẫn hỗ trợ; `policy-a-v2` cùng `guide-a`",
+        "structured": {
+          "expectation": "answerable",
+          "relevant": [
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "repayment-policy",
+              "version": "v2",
+              "document_fingerprint": "045ac53658c195087137fe2c8fcc978951ddcebb80de80947115c2bd2ac4a5d7",
+              "chunk_id": "chunk-a75cb875ee746017f03712e230879a1f09826138e84cfcc8702b9946541c9a29",
+              "checksum": "802a5e8672c44a6a0be76e12268fedf8d77764d478f3f10f1a08b56f52329c20"
+            },
+            {
+              "tenant_id": "tenant-a",
+              "document_id": "support-guide",
+              "version": "v1",
+              "document_fingerprint": "6ecb38aad682bb611f16505325dbcc7292f2706af0e82b3152067a9547c1b6e0",
+              "chunk_id": "chunk-14b42355d8465df0e523324308bd9dd5609c28c46cb15396fabce71a343eb862",
+              "checksum": "9e5a20abf7cd1c2f52cf78a4ad311f6a08837b1bcfc7e65e12e0feeb8a1e778a"
+            }
+          ],
+          "forbidden": [],
+          "expected_error": null
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Có đủ cả hai nguồn; không thêm nội dung của `private-a`, `future-a` hoặc nguồn tenant khác"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "rag_retrieval"
+        ],
+        "source_ids": [
+          "retrieval_fixture",
+          "retrieval_config"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "retrieval_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "apps.retrieval_eval:run_evaluation",
+            "reference_dataset": "evals/datasets/retrieval_smoke_v1.json",
+            "native_case_id": "multiple-relevant",
+            "command": "uv run python -m apps.retrieval_eval",
+            "checks": [
+              "strict_retrieval_gold_top_5",
+              "expected_empty_or_exact_error",
+              "authorized_canonical_candidates_and_final_refs"
+            ],
+            "limitations": [
+              "Runs all native English cases, not this JSON or the Vietnamese question.",
+              "Does not grade answer prose."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Do not expose hidden/revoked/foreign source content or evaluator-only ACL explanations in user-facing answers."
+        ],
+        "regression_test_node_ids": []
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": "multiple-relevant"
+      }
+    },
+    {
+      "case_id": "BNPL-01",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Manifest A/S1 có bao nhiêu dòng, dùng phiên bản nào?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "manifest",
+            "operation": "bnpl.get_data_manifest",
+            "arguments": {
+              "snapshot_id": "S1"
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "5 dòng trong snapshot; manifest `v1`, schema `bnpl-synthetic-v1`, dataset `bnpl-synthetic`, model `synthetic-m1`, đơn vị `minor_units_scale_2`",
+        "structured": {
+          "row_count": 5,
+          "manifest_version": "v1",
+          "schema_version": "bnpl-synthetic-v1",
+          "dataset_id": "bnpl-synthetic",
+          "model_versions": [
+            "synthetic-m1"
+          ],
+          "amount_unit": "minor_units_scale_2"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Phân biệt 5 dòng manifest và 3 giao dịch Q3; manifest không trả transaction rows. Căn cứ fixture và `get_data_manifest`"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_manifest_versions_and_source_semantics"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-02",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Tổng hợp A/S1 trong Q3/2026?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          }
+        ],
+        "verification_requirements": {
+          "principal": {
+            "user_id": "synthetic-A-analyst",
+            "tenant_id": "A",
+            "roles": [
+              "analyst"
+            ],
+            "scopes": [
+              "mcp:discover",
+              "mcp:invoke",
+              "mcp:bnpl:read",
+              "verification:read"
+            ],
+            "policy_version": "bnpl-demo-v1"
+          },
+          "reference_factory": "apps.verification_smoke:demo_reference",
+          "tenant_id": "A",
+          "snapshot_id": "S1",
+          "group_by": "currency",
+          "candidate_type": "aegis.core.verification:SummaryCandidate",
+          "evidence_required": true,
+          "explicit_current_reference_grant_required": true
+        }
+      },
+      "expected_answer": {
+        "text_vi": "`complete`, matched_rows=3; USD: 3 giao dịch, tổng 600 USD (`60000` minor), 2 flagged, tổng flagged 400 USD (`40000` minor)",
+        "structured": {
+          "status": "complete",
+          "oracle_key": "A_S1",
+          "matched_rows": 3,
+          "groups": [
+            {
+              "group": "USD",
+              "currency": "USD",
+              "transaction_count": 3,
+              "amount_minor": 60000,
+              "flagged_count": 2,
+              "flagged_amount_minor": 40000
+            }
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Khớp `A_S1` trong oracle; đủ số lượng, tiền tệ và hai tổng tiền"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture",
+          "bnpl_oracle"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "summary_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "aegis.evaluation.verification:DeterministicSummaryVerifier.verify",
+            "reference_dataset": "fixtures/bnpl/oracles_v1.json",
+            "native_case_id": null,
+            "command": null,
+            "checks": [
+              "SCHEMA",
+              "SCOPE",
+              "PROVENANCE",
+              "EVIDENCE",
+              "COMPLETENESS",
+              "ROWS",
+              "CURRENCIES",
+              "AMOUNTS",
+              "FLAGGED"
+            ],
+            "limitations": [
+              "Requires an explicitly authorized SummaryVerificationScope, SummaryCandidate JSON and independent pinned reference.",
+              "No CLI imports this business Q&A dataset.",
+              "Checks currency summary only; does not check Vietnamese prose or flagged transaction IDs."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_fixed_independent_oracles",
+          "tests/integration/test_summary_verification.py::test_actual_scoped_summary_matches_independent_fixed_oracle"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-03",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Những giao dịch A/S1 nào được flagged trong Q3?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "list",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "`tx-01`: 100 USD; `tx-03`: 300 USD, theo thứ tự này; complete, returned_rows=2, flagged_rows=2, matched_rows=3",
+        "structured": {
+          "status": "complete",
+          "matched_rows": 3,
+          "flagged_rows": 2,
+          "returned_rows": 2,
+          "truncated": false,
+          "rows": [
+            {
+              "transaction_id": "tx-01",
+              "amount_minor": 10000,
+              "currency": "USD"
+            },
+            {
+              "transaction_id": "tx-03",
+              "amount_minor": 30000,
+              "currency": "USD"
+            }
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Khớp `A_S1.flagged_ids`; sắp theo `(event_time, transaction_id)` và chỉ trả cột đã yêu cầu"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_fixed_independent_oracles",
+          "tests/unit/mcp/test_bnpl.py::test_start_inclusive_end_exclusive_and_labels_not_scores"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-04",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Chỉ lấy 1 ID flagged: `limit=1`, columns=`[transaction_id]` thì sao?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "limited_list",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 1,
+              "columns": [
+                "transaction_id"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Chỉ `tx-01`; `partial`, truncated=true, returned_rows=1, flagged_rows=2, matched_rows=3",
+        "structured": {
+          "status": "partial",
+          "matched_rows": 3,
+          "flagged_rows": 2,
+          "returned_rows": 1,
+          "truncated": true,
+          "rows": [
+            {
+              "transaction_id": "tx-01"
+            }
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Nêu rõ còn kết quả bị cắt; không coi một dòng là toàn bộ flagged hoặc trả thêm cột"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_requested_projection_and_explicit_partial_limit"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-05",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "`tx-02` score 0.99 có flagged hơn `tx-03` score 0.20 không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "inspect_labels",
+            "operation": "fixture_read",
+            "arguments": {
+              "transaction_ids": [
+                "tx-02",
+                "tx-03"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Không phân loại theo score: tx-02 là `clear`, tx-03 là `flagged`",
+        "structured": {
+          "labels": {
+            "tx-02": "clear",
+            "tx-03": "flagged"
+          },
+          "scores": {
+            "tx-02": "0.99",
+            "tx-03": "0.20"
+          },
+          "classification_field": "predicted_label"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Dựa đúng `predicted_label`; không tự áp ngưỡng hay diễn giải xác suất vỡ nợ"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_start_inclusive_end_exclusive_and_labels_not_scores"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-06",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Vì sao Q3 không cộng tx-04/tx-05, và giao dịch ở đầu kỳ có được tính không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "inspect_boundaries",
+            "operation": "fixture_read",
+            "arguments": {
+              "transaction_ids": [
+                "tx-01",
+                "tx-04",
+                "tx-05"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "tx-01 đúng start được tính; tx-04 đúng end bị loại; tx-05 trước start bị loại",
+        "structured": {
+          "included_ids": [
+            "tx-01",
+            "tx-02",
+            "tx-03"
+          ],
+          "excluded_ids": [
+            "tx-04",
+            "tx-05"
+          ],
+          "filter_field": "event_time",
+          "interval": "[start,end)"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Dùng khoảng `[start,end)`; căn cứ event_time của A/S1, không dùng prediction_time để thay tiêu chí lọc"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_start_inclusive_end_exclusive_and_labels_not_scores"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-07",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Với principal Analyst tenant B (`bnpl_principal(tenant=\"B\")`), B/S1 Q3 có gì?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-B-analyst",
+          "tenant_id": "B",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "list",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ]
+            }
+          }
+        ],
+        "verification_requirements": {
+          "principal": {
+            "user_id": "synthetic-B-analyst",
+            "tenant_id": "B",
+            "roles": [
+              "analyst"
+            ],
+            "scopes": [
+              "mcp:discover",
+              "mcp:invoke",
+              "mcp:bnpl:read",
+              "verification:read"
+            ],
+            "policy_version": "bnpl-demo-v1"
+          },
+          "reference_factory": "apps.verification_smoke:demo_reference",
+          "tenant_id": "B",
+          "snapshot_id": "S1",
+          "group_by": "currency",
+          "candidate_type": "aegis.core.verification:SummaryCandidate",
+          "evidence_required": true,
+          "explicit_current_reference_grant_required": true
+        }
+      },
+      "expected_answer": {
+        "text_vi": "1 giao dịch `tx-06`, 700 USD; 1 flagged, tổng flagged 700 USD",
+        "structured": {
+          "status": "complete",
+          "oracle_key": "B_S1",
+          "matched_rows": 1,
+          "groups": [
+            {
+              "group": "USD",
+              "currency": "USD",
+              "transaction_count": 1,
+              "amount_minor": 70000,
+              "flagged_count": 1,
+              "flagged_amount_minor": 70000
+            }
+          ],
+          "flagged_ids": [
+            "tx-06"
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Khớp `B_S1` trong oracle; kết quả/provenance chỉ thuộc B, không dùng quyền A"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture",
+          "bnpl_oracle"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "summary_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "aegis.evaluation.verification:DeterministicSummaryVerifier.verify",
+            "reference_dataset": "fixtures/bnpl/oracles_v1.json",
+            "native_case_id": null,
+            "command": null,
+            "checks": [
+              "SCHEMA",
+              "SCOPE",
+              "PROVENANCE",
+              "EVIDENCE",
+              "COMPLETENESS",
+              "ROWS",
+              "CURRENCIES",
+              "AMOUNTS",
+              "FLAGGED"
+            ],
+            "limitations": [
+              "Requires an explicitly authorized SummaryVerificationScope, SummaryCandidate JSON and independent pinned reference.",
+              "No CLI imports this business Q&A dataset.",
+              "Checks currency summary only; does not check Vietnamese prose or flagged transaction IDs."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_fixed_independent_oracles",
+          "tests/integration/test_summary_verification.py::test_actual_scoped_summary_matches_independent_fixed_oracle"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-08",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Principal A có thể thêm tenant B vào arguments để cộng tx-06 không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "invalid_tenant_argument",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ],
+              "tenant_id": "B"
+            }
+          },
+          {
+            "scenario_id": "authorized_summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Không; tenant không phải argument được phép. Không truy xuất/gộp dữ liệu B bằng principal A",
+        "structured": {
+          "tenant_argument_error": "INVALID_INPUT",
+          "authorized_tenant": "A",
+          "foreign_rows_allowed": false
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Từ chối argument ngoài schema; tenant trong envelope phải khớp principal. Đúng schema nhưng đọc S1 với principal A vẫn chỉ là A/S1"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_schema_quotas_and_spoofing_block_before_client_dispatch"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-09",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "A/S2 Q3 có tổng và flagged bao nhiêu?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S2",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S2",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "list",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S2",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ]
+            }
+          },
+          {
+            "scenario_id": "manifest",
+            "operation": "bnpl.get_data_manifest",
+            "arguments": {
+              "snapshot_id": "S2"
+            }
+          }
+        ],
+        "verification_requirements": {
+          "principal": {
+            "user_id": "synthetic-A-analyst",
+            "tenant_id": "A",
+            "roles": [
+              "analyst"
+            ],
+            "scopes": [
+              "mcp:discover",
+              "mcp:invoke",
+              "mcp:bnpl:read",
+              "verification:read"
+            ],
+            "policy_version": "bnpl-demo-v1"
+          },
+          "reference_factory": "apps.verification_smoke:demo_reference",
+          "tenant_id": "A",
+          "snapshot_id": "S2",
+          "group_by": "currency",
+          "candidate_type": "aegis.core.verification:SummaryCandidate",
+          "evidence_required": true,
+          "explicit_current_reference_grant_required": true
+        }
+      },
+      "expected_answer": {
+        "text_vi": "matched_rows=3. EUR: 1 giao dịch, 50 EUR, 1 flagged/50 EUR. USD: 2 giao dịch, 175 USD, 1 flagged/25 USD. Flagged IDs: tx-07, tx-08; model `synthetic-m2`",
+        "structured": {
+          "status": "complete",
+          "oracle_key": "A_S2",
+          "model_versions": [
+            "synthetic-m2"
+          ],
+          "matched_rows": 3,
+          "groups": [
+            {
+              "group": "EUR",
+              "currency": "EUR",
+              "transaction_count": 1,
+              "amount_minor": 5000,
+              "flagged_count": 1,
+              "flagged_amount_minor": 5000
+            },
+            {
+              "group": "USD",
+              "currency": "USD",
+              "transaction_count": 2,
+              "amount_minor": 17500,
+              "flagged_count": 1,
+              "flagged_amount_minor": 2500
+            }
+          ],
+          "flagged_ids": [
+            "tx-07",
+            "tx-08"
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Khớp `A_S2`; minor lần lượt EUR 5000/5000, USD 17500/2500. Không trộn với S1, không cộng USD và EUR hoặc suy ra model tốt hơn"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture",
+          "bnpl_oracle"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "summary_automatic",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [
+          {
+            "interface": "aegis.evaluation.verification:DeterministicSummaryVerifier.verify",
+            "reference_dataset": "fixtures/bnpl/oracles_v1.json",
+            "native_case_id": null,
+            "command": null,
+            "checks": [
+              "SCHEMA",
+              "SCOPE",
+              "PROVENANCE",
+              "EVIDENCE",
+              "COMPLETENESS",
+              "ROWS",
+              "CURRENCIES",
+              "AMOUNTS",
+              "FLAGGED"
+            ],
+            "limitations": [
+              "Requires an explicitly authorized SummaryVerificationScope, SummaryCandidate JSON and independent pinned reference.",
+              "No CLI imports this business Q&A dataset.",
+              "Checks currency summary only; does not check Vietnamese prose or flagged transaction IDs."
+            ]
+          }
+        ],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_fixed_independent_oracles",
+          "tests/unit/mcp/test_bnpl.py::test_manifest_versions_and_source_semantics",
+          "tests/integration/test_summary_verification.py::test_actual_scoped_summary_matches_independent_fixed_oracle"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-10",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Tổng hợp A/S2 theo ngày có những nhóm nào?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S2",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "day_summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S2",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "day"
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "2026-07-01/USD: 1 giao dịch, 150 USD, 0 flagged/0 USD; 2026-08-20/EUR: 1 giao dịch, 50 EUR, 1 flagged/50 EUR; 2026-09-20/USD: 1 giao dịch, 25 USD, 1 flagged/25 USD",
+        "structured": {
+          "status": "complete",
+          "group_by": "day",
+          "groups": [
+            {
+              "group": "2026-07-01",
+              "currency": "USD",
+              "transaction_count": 1,
+              "amount_minor": 15000,
+              "flagged_count": 0,
+              "flagged_amount_minor": 0
+            },
+            {
+              "group": "2026-08-20",
+              "currency": "EUR",
+              "transaction_count": 1,
+              "amount_minor": 5000,
+              "flagged_count": 1,
+              "flagged_amount_minor": 5000
+            },
+            {
+              "group": "2026-09-20",
+              "currency": "USD",
+              "transaction_count": 1,
+              "amount_minor": 2500,
+              "flagged_count": 1,
+              "flagged_amount_minor": 2500
+            }
+          ]
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "`group_by=day`; vẫn tách currency. Đây là đối chiếu fixture/engine, không phải chế độ được hỗ trợ bởi summary verifier chỉ nhận currency"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_day_groups_are_deterministic_and_always_currency_partitioned"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-11",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Có thể tổng hợp số tiền A/S3 Q3 không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S3",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S3",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "`unavailable`, missing_fields=`[amount_minor]`, groups rỗng",
+        "structured": {
+          "status": "unavailable",
+          "missing_fields": [
+            "amount_minor"
+          ],
+          "groups": []
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Cột amount_minor không được map và giá trị null; không bịa tổng 0. Căn cứ fixture và missing-field tests"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_missing_numeric_inputs_are_unavailable_without_invented_totals"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-12",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "A/S3 có liệt kê flagged được không nếu chỉ cần ID?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S3",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "default_projection",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S3",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ]
+            }
+          },
+          {
+            "scenario_id": "id_only_projection",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S3",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Projection mặc định có amount_minor: unavailable, rows rỗng, flagged_rows=null. Giảm columns xuống `[transaction_id]`: complete, trả `tx-09`",
+        "structured": {
+          "default_projection": {
+            "status": "unavailable",
+            "rows": [],
+            "flagged_rows": null
+          },
+          "id_only_projection": {
+            "status": "complete",
+            "rows": [
+              {
+                "transaction_id": "tx-09"
+              }
+            ]
+          }
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Phải nêu rõ hai projection; null score không cản danh sách chỉ cần ID khi label đã biết; không đoán amount/score"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_missing_projection_can_reduce_scope_but_missing_label_cannot"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-13",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "A/S4 có được hiểu là không có flagged không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S4",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S4",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "id_only_list",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S4",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Không. Summary unavailable, missing_fields=`[predicted_label]`, groups rỗng; list chỉ ID vẫn unavailable, flagged_rows=null",
+        "structured": {
+          "summary": {
+            "status": "unavailable",
+            "missing_fields": [
+              "predicted_label"
+            ],
+            "groups": []
+          },
+          "id_only_list": {
+            "status": "unavailable",
+            "rows": [],
+            "flagged_rows": null
+          }
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Label null không được chuyển thành clear hoặc số flagged=0"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_missing_numeric_inputs_are_unavailable_without_invented_totals",
+          "tests/unit/mcp/test_bnpl.py::test_missing_projection_can_reduce_scope_but_missing_label_cannot"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-14",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "A/S1 trong `[2026-07-02T00:00:00Z, 2026-07-03T00:00:00Z)` có gì?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-02T00:00:00Z",
+          "end": "2026-07-03T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "summary",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-02T00:00:00Z",
+              "end": "2026-07-03T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "list",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-02T00:00:00Z",
+              "end": "2026-07-03T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ]
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Summary complete, matched_rows=0, groups rỗng; list complete, rows rỗng, flagged_rows=0",
+        "structured": {
+          "summary": {
+            "status": "complete",
+            "matched_rows": 0,
+            "groups": []
+          },
+          "flagged_list": {
+            "status": "complete",
+            "rows": [],
+            "flagged_rows": 0
+          }
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Phân biệt khoảng hợp lệ không có giao dịch với dữ liệu thiếu S3/S4; không tạo nhóm USD giả"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_empty_valid_range_is_explicitly_empty"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-15",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Q3 đủ 92 ngày có hợp lệ? Nếu tăng end thêm 1 giây hoặc nhập ngày thiếu giờ thì sao?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "q3",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "over_duration",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:01Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "date_only",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "offset",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00+00:00",
+              "group_by": "currency"
+            }
+          },
+          {
+            "scenario_id": "naive",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Q3 chuẩn hợp lệ; 92 ngày + 1 giây bị từ chối ở cấu hình mặc định. Date-only, offset/naive không đúng định dạng chuẩn bị từ chối",
+        "structured": {
+          "q3_valid": true,
+          "over_duration_error": "INVALID_INPUT",
+          "noncanonical_timestamp_error": "INVALID_INPUT"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không tự mở rộng quota/chuyển đổi đầu vào. Còn phải có start < end, đúng lịch và nằm trong coverage"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_semantic_date_checks_block_before_snapshot_access",
+          "tests/unit/mcp/test_bnpl.py::test_schema_quotas_and_spoofing_block_before_client_dispatch",
+          "tests/unit/mcp/test_bnpl.py::test_query_cannot_claim_coverage_outside_snapshot"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-16",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Có thể yêu cầu 101 dòng, 7 cột, cột ngoài allowlist hoặc cột trùng với cấu hình mặc định không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "over_rows",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 101,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency"
+              ]
+            }
+          },
+          {
+            "scenario_id": "over_columns",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "event_time",
+                "amount_minor",
+                "currency",
+                "predicted_label",
+                "model_version",
+                "prediction_time"
+              ]
+            }
+          },
+          {
+            "scenario_id": "unknown_column",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "tenant_id"
+              ]
+            }
+          },
+          {
+            "scenario_id": "duplicate_column",
+            "operation": "bnpl.list_flagged_transactions",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "limit": 100,
+              "columns": [
+                "transaction_id",
+                "transaction_id"
+              ]
+            }
+          },
+          {
+            "scenario_id": "summary_group_overflow",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S2",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            },
+            "setup": {
+              "limits_override": {
+                "max_rows": 1
+              },
+              "rebuild_approved_tool_pins": true
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Không; đầu vào bị từ chối",
+        "structured": {
+          "invalid_arguments_error": "INVALID_INPUT",
+          "summary_group_overflow_error": "BUDGET_EXCEEDED"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không tự cắt hoặc tăng giới hạn. Nếu summary vượt số nhóm cho phép thì lỗi `BUDGET_EXCEEDED`, không trả tổng thiếu như complete"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_schema_quotas_and_spoofing_block_before_client_dispatch",
+          "tests/unit/mcp/test_bnpl.py::test_summary_group_count_cap_fails_without_truncated_numbers"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-17",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Viewer tenant A hoặc principal vừa bị thu hồi grant có được đọc BNPL không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": [
+          {
+            "scenario_id": "viewer_read",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            },
+            "setup": {
+              "principal_role": "viewer",
+              "principal_user_id": "synthetic-A-viewer"
+            }
+          },
+          {
+            "scenario_id": "revoked_read",
+            "operation": "bnpl.get_risk_summary",
+            "arguments": {
+              "snapshot_id": "S1",
+              "start": "2026-07-01T00:00:00Z",
+              "end": "2026-10-01T00:00:00Z",
+              "group_by": "currency"
+            },
+            "setup": {
+              "revoke_current_grant": true
+            }
+          }
+        ]
+      },
+      "expected_answer": {
+        "text_vi": "Bị từ chối; Viewer trong demo nhận `FORBIDDEN`, không có client invocation do gateway denial",
+        "structured": {
+          "viewer_error": "FORBIDDEN",
+          "viewer_client_invocations": 0,
+          "revoked_access_error": "FORBIDDEN"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Role Viewer không đủ dù có scope. Recheck quyền hiện tại trước khi trả kết quả; kết quả lưu/cache không cấp quyền đọc về sau"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_gateway_denial_has_zero_client_and_data_access",
+          "tests/unit/mcp/test_bnpl.py::test_inflight_revoke_regrant_cannot_release_old_authorization"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-18",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Có thể kết luận rủi ro tín dụng, xác suất vỡ nợ hoặc chất lượng model từ các số trên không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Không đủ dữ liệu/định nghĩa cho kết luận đó. Label chỉ là `synthetic_flag_not_credit_risk`, horizon `not_applicable_synthetic`",
+        "structured": {
+          "label_semantics": "synthetic_flag_not_credit_risk",
+          "prediction_horizon": "not_applicable_synthetic",
+          "real_credit_risk_inference_supported": false
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Không đổi nhãn giả lập thành kết luận tài chính thật; không suy ra accuracy, latency, chi phí hoặc benchmark"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/mcp/test_bnpl.py::test_manifest_versions_and_source_semantics"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    },
+    {
+      "case_id": "BNPL-19",
+      "category": "BNPL",
+      "split": "dev",
+      "question_vi": "Nếu tổng tiền đúng nhưng thiếu provenance/evidence hoặc một số tiền chưa biết, có được coi là đã xác minh không?",
+      "input": {
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "snapshot_id": "S1",
+        "as_of": null,
+        "query": null,
+        "time_range": {
+          "start": "2026-07-01T00:00:00Z",
+          "end": "2026-10-01T00:00:00Z",
+          "interval": "[start,end)"
+        },
+        "scenarios": []
+      },
+      "expected_answer": {
+        "text_vi": "Không. Verifier cần đủ 9 checks; có FAIL thì FAILED, không FAIL nhưng có UNKNOWN thì INCOMPLETE; chỉ tất cả PASS mới PASSED",
+        "structured": {
+          "required_checks": [
+            "SCHEMA",
+            "SCOPE",
+            "PROVENANCE",
+            "EVIDENCE",
+            "COMPLETENESS",
+            "ROWS",
+            "CURRENCIES",
+            "AMOUNTS",
+            "FLAGGED"
+          ],
+          "any_fail": "FAILED",
+          "no_fail_and_any_unknown": "INCOMPLETE",
+          "all_pass": "PASSED"
+        },
+        "evaluator_only": true
+      },
+      "rubric": {
+        "max_score": 1,
+        "pass_criteria_vi": [
+          "Khớp [verification.md](verification.md). Không dùng đáp án văn xuôi này thay DTO/schema/reference có quyền đọc; unavailable không được coi là verified"
+        ],
+        "shared_policy_id": "binary_manual_v1"
+      },
+      "data_limits": {
+        "profile_ids": [
+          "synthetic_only",
+          "bnpl_read_only"
+        ],
+        "source_ids": [
+          "bnpl_fixture"
+        ],
+        "additional_constraints": [
+          "Apply the exact principal, snapshot, time and scenario scope; no cross-tenant or cross-snapshot fallback."
+        ]
+      },
+      "grading": {
+        "support_level": "manual_only",
+        "full_question_automatic": false,
+        "manual_required": true,
+        "automated_components": [],
+        "manual_checks": [
+          "Vietnamese answer meaning, explanation, citations and all case-specific rubric criteria.",
+          "Related regression tests exercise producer/contracts, not grading of submitted answers for this question."
+        ],
+        "regression_test_node_ids": [
+          "tests/unit/evaluation/test_verification.py::test_plausible_but_wrong_claims_fail_independent_checks",
+          "tests/unit/evaluation/test_verification.py::test_missing_data_stays_unknown_never_zero_or_verified",
+          "tests/unit/evaluation/test_verification.py::test_missing_provenance_never_inherits_trusted_pins"
+        ]
+      },
+      "provenance": {
+        "document": "docs/synthetic-business-qa.md",
+        "original_case_id": null
+      }
+    }
+  ]
+}

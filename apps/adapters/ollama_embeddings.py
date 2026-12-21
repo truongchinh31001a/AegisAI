@@ -23,6 +23,7 @@ from aegis.core.errors import (
     VerificationFailedError,
 )
 from aegis.core.json import parse_json
+from apps.ollama_drain import DrainingEmbeddingProvider, drain_scope
 
 
 class _WireResponse(BaseModel):
@@ -117,8 +118,9 @@ class OllamaEmbeddingProvider:
 @asynccontextmanager
 async def ollama_embedding_provider(
     settings: Settings, model: EmbeddingModel
-) -> AsyncIterator[OllamaEmbeddingProvider]:
+) -> AsyncIterator[DrainingEmbeddingProvider]:
     async with httpx.AsyncClient(
         base_url=str(settings.ollama_base_url), trust_env=False, follow_redirects=False
     ) as client:
-        yield OllamaEmbeddingProvider(client, model)
+        async with drain_scope(settings.ollama_drain_timeout_seconds) as gate:
+            yield DrainingEmbeddingProvider(OllamaEmbeddingProvider(client, model), gate)

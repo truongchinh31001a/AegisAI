@@ -28,10 +28,32 @@ class Settings(BaseSettings):
     api_host: str = Field(default="127.0.0.1", min_length=1, pattern=r"^\S+$")
     api_port: int = Field(default=8000, ge=1, le=65535)
     openai_api_key: SecretStr | None = Field(default=None, repr=False)
-    llm_provider: Literal["ollama", "fake", "openai"] = "ollama"
-    llm_model: Identifier = "qwen2.5:7b-instruct"
+    llm_provider: Literal["ollama", "vllm", "fake", "openai"] = "ollama"
+    llm_model: Identifier = "qwen3:4b-instruct-2507-q4_K_M"
+    ollama_embedding_model: Identifier = "qwen3-embedding:0.6b"
+    ollama_embedding_dimensions: int = Field(default=1024, ge=1, le=4096)
+    ollama_warmup_timeout_seconds: float = Field(default=180.0, gt=0, le=180)
+    ollama_warmup_total_seconds: float = Field(default=300.0, gt=0, le=360)
+    ollama_drain_timeout_seconds: float = Field(default=30.0, gt=0, le=180)
     ollama_base_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
     ollama_retry: RetryPolicy = Field(default_factory=RetryPolicy)
+    vllm_base_url: HttpUrl = HttpUrl("http://127.0.0.1:18080")
+    vllm_api_key: SecretStr | None = Field(default=None, repr=False)
+
+    @field_validator("vllm_base_url")
+    @classmethod
+    def vllm_local_origin(cls, value: HttpUrl) -> HttpUrl:
+        if (
+            value.host not in {"127.0.0.1", "localhost", "::1"}
+            or value.scheme != "http"
+            or value.username is not None
+            or value.password is not None
+            or value.path not in {None, "/"}
+            or value.query is not None
+            or value.fragment is not None
+        ):
+            raise ValueError("VLLM_BASE_URL must be a loopback HTTP origin")
+        return value
 
     @field_validator("ollama_base_url")
     @classmethod

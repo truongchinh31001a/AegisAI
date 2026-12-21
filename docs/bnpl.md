@@ -1,5 +1,8 @@
 # P3-03 — Versioned synthetic BNPL manifest and read-only tools
 
+For the Vietnamese fixture-based questions, expected answers, grading criteria
+and data limits, see the [synthetic business Q&A](synthetic-business-qa.md).
+
 This implements design §0.8's three BNPL tools over public synthetic fixtures.
 No live BNPL, database, SQL, model, MCP endpoint or deployed server is used.
 Real field mappings, labels, prediction horizons and currency conventions remain

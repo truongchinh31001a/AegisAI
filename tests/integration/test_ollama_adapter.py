@@ -181,10 +181,37 @@ async def test_action_mode_sends_schema_and_still_validates_locally() -> None:
 
     async with provider_with(handle) as provider:
         result = await provider.generate(request(output_mode="action"))
-    assert captured[0]["format"] == ActionEnvelope.model_json_schema()
+    canonical = ActionEnvelope.model_json_schema()
+    wire = json.loads(json.dumps(canonical))
+    wire["$defs"]["Content"].pop("pattern")
+    assert captured[0]["format"] == wire
+    assert canonical["$defs"]["Content"]["pattern"] == r"\S"
+    assert json.dumps(canonical) in captured[0]["messages"][0]["content"]
     assert captured[0]["messages"][0]["role"] == "system"
     assert result.structured_action.type == "STOP"
     assert "synthetic-private-reasoning" not in result.model_dump_json()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind,field", [("STOP", "reason"), ("RUN_CODE", "code")])
+@pytest.mark.parametrize("content", [" ", "\n\t", "\u2003"])
+async def test_wire_pattern_compatibility_keeps_local_nonblank_validation(
+    kind: str, field: str, content: str
+) -> None:
+    outgoing_body = {"action": {"type": kind, field: content}}
+    async with provider_with(
+        lambda outgoing: httpx.Response(
+            200,
+            json=body(
+                message={"role": "assistant", "content": json.dumps(outgoing_body)},
+                prompt_eval_count=5,
+                eval_count=3,
+            ),
+        )
+    ) as provider:
+        with pytest.raises(VerificationFailedError) as caught:
+            await provider.generate(request(output_mode="action"))
+    assert caught.value.usage == Usage(llm_calls=1, input_tokens=5, output_tokens=3, total_tokens=8)
 
 
 @pytest.mark.parametrize(

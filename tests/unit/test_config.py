@@ -16,8 +16,15 @@ def test_settings_defaults() -> None:
         "api_port": 8000,
         "openai_api_key": None,
         "llm_provider": "ollama",
-        "llm_model": "qwen2.5:7b-instruct",
+        "llm_model": "qwen3:4b-instruct-2507-q4_K_M",
+        "ollama_embedding_model": "qwen3-embedding:0.6b",
+        "ollama_embedding_dimensions": 1024,
+        "ollama_warmup_timeout_seconds": 180.0,
+        "ollama_warmup_total_seconds": 300.0,
+        "ollama_drain_timeout_seconds": 30.0,
         "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
+        "vllm_base_url": HttpUrl("http://127.0.0.1:18080"),
+        "vllm_api_key": None,
         "ollama_retry": {"max_attempts": 3, "base_delay_seconds": 0.25, "max_delay_seconds": 2.0},
     }
 
@@ -39,8 +46,15 @@ def test_environment_overrides_application_settings(monkeypatch: pytest.MonkeyPa
         "api_port": 9000,
         "openai_api_key": None,
         "llm_provider": "ollama",
-        "llm_model": "qwen2.5:7b-instruct",
+        "llm_model": "qwen3:4b-instruct-2507-q4_K_M",
+        "ollama_embedding_model": "qwen3-embedding:0.6b",
+        "ollama_embedding_dimensions": 1024,
+        "ollama_warmup_timeout_seconds": 180.0,
+        "ollama_warmup_total_seconds": 300.0,
+        "ollama_drain_timeout_seconds": 30.0,
         "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
+        "vllm_base_url": HttpUrl("http://127.0.0.1:18080"),
+        "vllm_api_key": None,
         "ollama_retry": {"max_attempts": 3, "base_delay_seconds": 0.25, "max_delay_seconds": 2.0},
     }
 
@@ -71,6 +85,16 @@ def test_dotenv_loading_and_configuration_precedence(
         ("API_PORT", "not-a-port", "api_port"),
         ("LLM_PROVIDER", "invalid", "llm_provider"),
         ("LLM_MODEL", "", "llm_model"),
+        ("OLLAMA_DRAIN_TIMEOUT_SECONDS", "0", "ollama_drain_timeout_seconds"),
+        ("OLLAMA_DRAIN_TIMEOUT_SECONDS", "181", "ollama_drain_timeout_seconds"),
+        ("OLLAMA_DRAIN_TIMEOUT_SECONDS", "nan", "ollama_drain_timeout_seconds"),
+        ("OLLAMA_EMBEDDING_MODEL", "bad model", "ollama_embedding_model"),
+        ("OLLAMA_EMBEDDING_DIMENSIONS", "0", "ollama_embedding_dimensions"),
+        ("OLLAMA_EMBEDDING_DIMENSIONS", "4097", "ollama_embedding_dimensions"),
+        ("OLLAMA_WARMUP_TIMEOUT_SECONDS", "181", "ollama_warmup_timeout_seconds"),
+        ("OLLAMA_WARMUP_TIMEOUT_SECONDS", "0", "ollama_warmup_timeout_seconds"),
+        ("OLLAMA_WARMUP_TOTAL_SECONDS", "361", "ollama_warmup_total_seconds"),
+        ("OLLAMA_WARMUP_TOTAL_SECONDS", "nan", "ollama_warmup_total_seconds"),
     ],
 )
 def test_invalid_environment_is_rejected(
@@ -85,6 +109,18 @@ def test_invalid_environment_is_rejected(
 @pytest.mark.parametrize("port", [1, 65535])
 def test_valid_port_boundaries(port: int) -> None:
     assert Settings(api_port=port).api_port == port
+
+
+def test_ollama_runtime_defaults_can_be_overridden(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_EMBEDDING_MODEL", "synthetic:v2")
+    monkeypatch.setenv("OLLAMA_EMBEDDING_DIMENSIONS", "768")
+    monkeypatch.setenv("OLLAMA_WARMUP_TIMEOUT_SECONDS", "60")
+    monkeypatch.setenv("OLLAMA_WARMUP_TOTAL_SECONDS", "120")
+    settings = Settings()
+    assert settings.ollama_embedding_model == "synthetic:v2"
+    assert settings.ollama_embedding_dimensions == 768
+    assert settings.ollama_warmup_timeout_seconds == 60
+    assert settings.ollama_warmup_total_seconds == 120
 
 
 def test_unknown_dotenv_key_is_rejected(tmp_path: Path) -> None:

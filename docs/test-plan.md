@@ -1,7 +1,72 @@
 # Bộ test theo scope AegisAI
 
+Live comparison trên cùng 38 câu tiếng Việt và embedding thật có runner riêng:
+[phương pháp và kết quả](local-model-business-comparison.md). Offline tests của
+runner không được tính thành chất lượng model hoặc live inference.
+
+## vLLM pilot — cập nhật
+
+[Báo cáo pilot](vllm-wsl-pilot.md): 20 PASS live qua vLLM/Ollama thật, gồm
+native SIGTERM drain với hai request active, cancellation/abort IDs/KV cache,
+embedding digest/order, malformed HTTP/vector injection và explicit fallback.
+Regression offline tách riêng, full suite hiện 3214 PASS. Không suy ra quality,
+production acceptance hoặc CUDA kernel preemption từ các probe này.
+
+## Active-request drain — cập nhật
+
+[Báo cáo active drain](ollama-r1-active-drain.md): 25 ca R1 trước chạy lại PASS,
+thêm một live active-drain PASS; native signal drain và kernel preemption giữ
+UNSUPPORTED. Regression mới phủ leases/admission, readiness race, deadlines và
+HTTP-client lifecycle trong generation/embedding composition contexts.
+
+## R1 technical — cập nhật
+
+[Báo cáo technical](ollama-r1-technical.md) ghi 25 PASS, 0 INCONCLUSIVE trong scope
+đã nêu. Tests mới phủ fault proxy qua socket loopback với upstream fixture offline,
+phân biệt task/slot cancellation, batch control không được nâng false PASS, private
+console ownership guard và Windows connect timeout sau shutdown. Các kết quả test
+offline này tách khỏi evidence Ollama live, không tính vào 25 ca functional.
+
+## R1 lifecycle — cập nhật
+
+Xem [báo cáo lifecycle](ollama-r1-lifecycle.md): 12 PASS, 0 NOT_RUN trong profile
+core + forced lifecycle; có probe cooperative cancel/release độc lập.
+`tests/unit/test_ollama_acceptance.py` có 16 regression offline kiểm classification,
+raw malformed proof, bounded attempts, hook cleanup và không nâng thiếu evidence
+thành PASS. Các phần NOT_RUN bên dưới mô tả những lượt chạy lịch sử.
+
 Ngày: 18/12/2026. Baseline trước P3-05: `a2db6b4`; P1, P2-01–07 và P3-01–05 được test offline.
 Đọc cùng [scope checklist](scope-checklist.md).
+
+## Qwen3 warm-up/readiness
+
+Xem [điều kiện nghiệm thu và kết quả hiện tại](ollama-warmup-readiness.md).
+Regression mới phủ inference warm-up thật qua native adapters với transport offline,
+startup timeout riêng, partial failure, cancellation, concurrent initialization,
+readiness invalidation khi unload/digest drift/outage và API lifespan/shutdown.
+R1 live chạy không truyền model/dimensions: 9 PASS, 3 NOT_RUN; warm-up ghi riêng,
+caps 14 model requests và 8 metadata requests. HTTP API thật xác nhận 503→200
+trong khi liveness luôn 200. Đây không phải quality hoặc server-termination acceptance.
+
+## R0/R1 — Cập nhật live Ollama local (lịch sử trước warm-up)
+
+Xem [ma trận nghiệm thu và bằng chứng](r01-live-acceptance.md). Native adapter đã
+chạy generation text, structured STOP và embedding thật qua HTTP loopback.
+Lượt được ghi nhận có 9 PASS và 3 NOT_RUN; toàn bộ R0/R1 vẫn PARTIAL.
+
+`tests/unit/test_ollama_live.py` thêm 34 case offline cho runner: config bounds,
+loopback origin, capability/dimension/digest preflight, drift, output hỏng/order,
+outage/deadline, caps, hủy caller và không nâng NOT_RUN thành PASS. Sáu case mới
+ở `tests/integration/test_ollama_adapter.py` kiểm local validation cho code/reason
+chỉ có whitespace sau khi điều chỉnh wire schema. Đây là regression evidence,
+không phải các model live cases bổ sung. Bộ regression liên quan có 82 cases đạt.
+
+Live suite chạy riêng bằng `uv run python -m apps.ollama_live` với model/dimensions/
+digests tường minh, hoặc workflow manual trên trusted runner. Không skip ngầm hoặc
+dùng MockTransport thay endpoint live. Stop/restart daemon có kiểm soát, response
+live sai định dạng và server-side termination vẫn NOT_RUN; timeout được đo hiện
+mới phủ client deadline trước khi gửi body. OpenAI/BNPL/production identity,
+durable budget, held-out/model quality và sandbox gates vẫn mở.
 
 Nguồn: Project Charter & Technical Roadmap và Phase 0 Technical Design
 Specification v0.1, 30/11/2026 trong tài liệu Word người dùng cung cấp. Mã FR/NFR,

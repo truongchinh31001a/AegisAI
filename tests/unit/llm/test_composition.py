@@ -30,7 +30,7 @@ async def test_ollama_context_is_selected_by_default_and_owns_its_client(
 
     monkeypatch.setattr("apps.adapters.ollama.httpx.AsyncClient", create_client)
     async with llm.llm_provider(Settings()) as provider:
-        assert type(provider).__name__ == "RetryingLLMProvider"
+        assert type(provider).__name__ == "DrainingLLMProvider"
         assert not clients[0].is_closed
     assert clients[0].is_closed
 
@@ -168,7 +168,7 @@ def test_cli_uses_configured_local_model_without_requiring_a_cloud_key(
     settings, request = recorded[0]
     assert settings.llm_provider == "ollama"
     assert settings.openai_api_key is None
-    assert request.model == "qwen2.5:7b-instruct"
+    assert request.model == "qwen3:4b-instruct-2507-q4_K_M"
     assert request.messages == (ModelMessage(role="user", content="synthetic prompt"),)
     output = capsys.readouterr().out
     assert output.isascii()
@@ -205,7 +205,7 @@ from aegis.core.config import Settings
 assert Settings().llm_provider == "ollama"
 async def main():
     async with llm_provider(Settings()) as provider:
-        assert type(provider).__name__ == "RetryingLLMProvider"
+        assert type(provider).__name__ == "DrainingLLMProvider"
 asyncio.run(main())
 assert "openai" not in sys.modules
 """

@@ -1,5 +1,7 @@
 # AegisAI
 
+Local model evaluation: [Vietnamese business Q&A, vLLM versus Ollama](docs/local-model-business-comparison.md).
+
 **Secure, Cost-Aware and Evaluation-Driven Agent Harness**
 
 AegisAI is an independent AI infrastructure platform whose core product will be a
@@ -125,8 +127,28 @@ and compatibility cases; 42 reproduced failures on the P5-03 baseline. See the
 [Phase 5 offline acceptance matrix](docs/phase-five-acceptance.md).
 P6-01 adds 104 structured-summary verification cases; live acceptance and the
 remaining scope are recorded separately in the test plan.
-The full local suite has **3039 passing tests**; Ruff lint/format and strict mypy
-(124 source files) pass.
+R0/R1 adds 40 offline runner/adapter regressions and a separately recorded local live subset.
+The full local suite has **3079 passing tests**; Ruff lint/format and strict mypy
+(125 source files) pass.
+
+## Run the opt-in R0/R1 live Ollama subset
+
+```powershell
+uv run python -m apps.ollama_live --generation-model qwen3:4b-instruct-2507-q4_K_M --embedding-model qwen3-embedding:0.6b --embedding-dimensions 1024 --output evals/runs/ollama-live.json
+```
+
+This uses real loopback HTTP and native adapters with fixed synthetic inputs,
+installed models, at most twelve model requests, zero retries and no automatic pulls.
+The [local acceptance report](docs/r01-live-acceptance.md) records nine passing
+live cases and three NOT_RUN cases; complete R0/R1 acceptance remains partial.
+Use its pinned-digest command for reproduction. Model quality, server-side
+termination, paid-provider budgets and production integration remain open.
+The separate manual workflow requires an explicitly provisioned trusted runner.
+
+The [RTX 4060/Qwen3 follow-up](docs/ollama-rtx4060-qwen3.md) records actual CUDA
+offload for `qwen3:4b-instruct-2507-q4_K_M` and `qwen3-embedding:0.6b` (1024D).
+Warm and model-reload R1 runs pass nine cases; the initial cold embedding timeout
+and three NOT_RUN gates are retained separately.
 
 ## Review deterministic summary verification
 
@@ -419,22 +441,59 @@ process environment variables are ignored. Local `.env` files are ignored by Git
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
 | `API_HOST` | `127.0.0.1` | Nonempty host without whitespace |
 | `API_PORT` | `8000` | Integer from 1 to 65535 |
-| `LLM_PROVIDER` | `ollama` | `ollama`, `fake` (explicit script), or optional `openai` |
-| `LLM_MODEL` | `qwen2.5:7b-instruct` | Nonempty model ID used by the explicit generation CLI |
+| `LLM_PROVIDER` | `ollama` | `ollama`, explicit local `vllm`, `fake` (explicit script), or optional `openai` |
+| `LLM_MODEL` | `qwen3:4b-instruct-2507-q4_K_M` | Nonempty model ID used by the explicit generation CLI |
+| `OLLAMA_EMBEDDING_MODEL` | `qwen3-embedding:0.6b` | Installed embedding model |
+| `OLLAMA_EMBEDDING_DIMENSIONS` | `1024` | Embedding space dimension, 1–4096; re-embed when changing space |
+| `OLLAMA_WARMUP_TIMEOUT_SECONDS` | `180` | Deadline per warm-up call, maximum 180 seconds |
+| `OLLAMA_WARMUP_TOTAL_SECONDS` | `300` | Total warm-up deadline, maximum 360 seconds |
+| `OLLAMA_DRAIN_TIMEOUT_SECONDS` | `30` | Close admission and wait for composed active calls; maximum 180 seconds |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | HTTP(S) origin; no credentials, query, fragment or path |
+| `VLLM_BASE_URL` | `http://127.0.0.1:18080` | Loopback HTTP origin for the opt-in WSL pilot |
+| `VLLM_API_KEY` | unset | SecretStr for the local pilot; supplied from private WSL credentials |
 | `OPENAI_API_KEY` | unset | Optional SecretStr; required only by the explicit OpenAI composition helper |
 
 `APP_ENV` is metadata; it does not enable production security or alter behavior.
 The startup command below passes host, port and log level from these settings to
 Uvicorn. No external clients or service connections are created by configuration.
 
+[WSL vLLM pilot](docs/vllm-wsl-pilot.md) is deployed with pinned Qwen3 4-bit
+generation, unchanged Ollama embedding and explicit Ollama fallback. The recorded
+pilot R1 suite passes 20 cases including native active drain and concurrent
+cancellation; normal defaults remain Ollama. Use [the opt-in profile](infra/vllm-pilot.env.example)
+and the private WSL API key described in the report.
+
+[Active-request drain](docs/ollama-r1-active-drain.md) now closes Aegis admission,
+waits for active calls, then permits daemon shutdown. Local generation and embedding
+composition contexts drain before closing HTTP clients. Direct native signal drain
+and per-request CUDA kernel preemption remain unsupported in the tested backend profile.
+
+[R1 technical probes](docs/ollama-r1-technical.md) now record 25 passing cases,
+including idle graceful shutdown, batch embedding cancellation, two concurrent
+chat streams and labelled HTTP/vector fault injection. Kernel preemption and
+native draining under active load remain unaccepted.
+
+For explicit daemon lifecycle and in-flight termination probes, see
+[R1 lifecycle results and isolated runner](docs/ollama-r1-lifecycle.md): 12 cases
+pass on the recorded host; cooperative disconnect has separate runner evidence.
+
+API startup warms both Qwen3 models in the background. `/health` remains liveness;
+`/ready` returns 503 until real chat and embedding inference succeeds, then 200
+while both selected digests remain loaded. After failure or eviction, restart the API
+to initialize again. See [warm-up/readiness and R1 evidence](docs/ollama-warmup-readiness.md).
+
 ## Run a local LLM with Ollama
 
 Start Ollama on your computer, or run `ollama serve` if the server is not already
 running. In a separate terminal, check `ollama list`. The configured default is
-`qwen2.5:7b-instruct`; use a model you have installed or change `LLM_MODEL`.
-The application never pulls a model automatically. If you choose to install this
-model, run `ollama pull qwen2.5:7b-instruct` yourself.
+`qwen3:4b-instruct-2507-q4_K_M`; use a model you have installed or change `LLM_MODEL`.
+The application never pulls a model automatically. If you choose to install these
+models, run `ollama pull qwen3:4b-instruct-2507-q4_K_M` and
+`ollama pull qwen3-embedding:0.6b` yourself. Warm them before the generation CLI:
+
+```powershell
+uv run python -m apps.ollama_runtime
+```
 
 ```powershell
 uv run python -m apps.llm --prompt "Tra loi ngan gon: 2 + 2 bang bao nhieu?"
@@ -443,7 +502,7 @@ uv run python -m apps.llm --prompt "Tra loi ngan gon: 2 + 2 bang bao nhieu?"
 You can override the model and request bounds:
 
 ```powershell
-uv run python -m apps.llm --model qwen2.5:7b-instruct --prompt "Hello" --max-output-tokens 64 --timeout 120
+uv run python -m apps.llm --model qwen3:4b-instruct-2507-q4_K_M --prompt "Hello" --max-output-tokens 64 --timeout 120
 ```
 
 The CLI returns JSON with the provider, model, output and available usage. `--action`
@@ -518,7 +577,9 @@ database integration, frontend or production deployment. The dedicated worker
 is an architectural decision, not a runnable service. The API is for local
 development; no production security or readiness guarantees are provided.
 Empty tracked directories are reserved for future work, not implemented features.
-Ollama/OpenAI generation has been verified with mocked HTTP responses; live model
-smoke testing for this change is deferred. Ollama action output requests JSON Schema;
+Ollama has a bounded local live generation/action/embedding subset; see the
+[R0/R1 evidence and pending gates](docs/r01-live-acceptance.md). OpenAI live acceptance
+remains pending. Ollama action output requests a compatible wire JSON Schema and
+validates the original contract locally;
 OpenAI action output uses JSON object mode. Both validate locally and do not execute
 actions. Request limits do not enforce a task-level USD budget.

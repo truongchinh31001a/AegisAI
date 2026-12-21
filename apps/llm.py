@@ -16,6 +16,8 @@ from aegis.core.llm import LLMProvider, ModelMessage, ModelRequest, ModelRespons
 from aegis.llm.fake import FakeCompletion, FakeLLMProvider
 from aegis.llm.retry import RetryingLLMProvider
 from apps.adapters.ollama import ollama_provider
+from apps.adapters.vllm import vllm_provider
+from apps.ollama_drain import DrainingLLMProvider, drain_scope
 
 
 @asynccontextmanager
@@ -26,7 +28,14 @@ async def llm_provider(
 ) -> AsyncIterator[LLMProvider]:
     if settings.llm_provider == "ollama":
         async with ollama_provider(settings) as provider:
-            yield RetryingLLMProvider(provider, settings.ollama_retry)
+            async with drain_scope(settings.ollama_drain_timeout_seconds) as gate:
+                yield DrainingLLMProvider(
+                    RetryingLLMProvider(provider, settings.ollama_retry), gate
+                )
+    elif settings.llm_provider == "vllm":
+        async with vllm_provider(settings) as local:
+            async with drain_scope(settings.ollama_drain_timeout_seconds) as gate:
+                yield DrainingLLMProvider(local, gate)
     elif settings.llm_provider == "fake":
         if fake_script is None:
             raise InvalidInputError()

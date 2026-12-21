@@ -20,6 +20,13 @@ def isolated_settings_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
         "LLM_MODEL",
         "OLLAMA_BASE_URL",
         "OLLAMA_RETRY",
+        "OLLAMA_EMBEDDING_MODEL",
+        "OLLAMA_EMBEDDING_DIMENSIONS",
+        "OLLAMA_WARMUP_TIMEOUT_SECONDS",
+        "OLLAMA_WARMUP_TOTAL_SECONDS",
+        "OLLAMA_DRAIN_TIMEOUT_SECONDS",
+        "VLLM_BASE_URL",
+        "VLLM_API_KEY",
     }
     for variable in tuple(os.environ):
         if variable.upper() in settings_variables:
