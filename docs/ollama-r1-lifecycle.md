@@ -35,6 +35,11 @@ parallel 1, tối đa hai model resident. Không stop daemon chính tại port 1
 PID daemon chính sau kiểm tra vẫn **20296**. Các model dùng chung weights đã cài;
 probe vẫn tiêu thụ GPU/RAM của máy trong thời gian chạy.
 
+Các thao tác process/console riêng của Windows từ chối chạy trên nền tảng khác
+bằng `ValueError` trước khi gọi API Windows. CI Ubuntu kiểm tra kiểu cho cả Linux
+và Windows (`mypy --platform win32`) để kiểm tra cả các nhánh Windows được bảo vệ
+bằng `sys.platform`; việc này không chạy các probe live.
+
 Chỉ stop PID lấy từ handle `Popen` do runner tạo, dùng `taskkill /T /F` cho cây
 tiến trình thuộc daemon đó. Đây là forced shutdown/crash-recovery profile, không
 gọi là graceful shutdown. Sau probe, các daemon kiểm thử đều được dọn dẹp.

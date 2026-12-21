@@ -5,6 +5,7 @@ import asyncio
 import json
 import re
 import subprocess
+import sys
 import threading
 from copy import deepcopy
 from hashlib import sha256
@@ -216,6 +217,8 @@ async def wait_released(window: LogWindow, expected: int, *, idle: bool = False)
 async def owned_processes_exited(pids: list[int]) -> bool:
     if not pids or any(type(pid) is not int or pid <= 0 for pid in pids):
         raise ValueError("Invalid owned PID snapshot")
+    if sys.platform != "win32":
+        raise ValueError("Owned process exit query requires Windows")
     script = (
         "@(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -in "
         f"@({','.join(map(str, pids))}) "

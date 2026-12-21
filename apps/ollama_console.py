@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 def main() -> None:
+    if sys.platform != "win32":
+        raise ValueError("Ollama console bridge requires Windows")
     executable = Path(sys.argv[1]).resolve(strict=True)
     if executable.name.lower() != "ollama.exe":
         raise ValueError("Expected installed ollama.exe")

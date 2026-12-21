@@ -91,23 +91,29 @@ class OwnedDaemon:
     def __init__(
         self, executable: Path, output: Path, *, console: bool = False, parallel: int = 1
     ) -> None:
-        if os.name != "nt" or executable.name.lower() != "ollama.exe" or not executable.is_file():
+        if (
+            sys.platform != "win32"
+            or executable.name.lower() != "ollama.exe"
+            or not executable.is_file()
+        ):
             raise ValueError("Requires an explicit installed Windows ollama.exe")
-        self.executable = executable.resolve()
+        self.executable: Path = executable.resolve()
         with socket.socket() as reserved:
             reserved.bind(("127.0.0.1", 0))
-            self.port = reserved.getsockname()[1]
-        self.base_url = f"http://127.0.0.1:{self.port}"
-        self.output = output
+            self.port: int = reserved.getsockname()[1]
+        self.base_url: str = f"http://127.0.0.1:{self.port}"
+        self.output: Path = output
         self.process: subprocess.Popen[bytes] | None = None
         self.logs: list[BinaryIO] = []
         self.pids: list[int] = []
         if parallel not in {1, 2}:
             raise ValueError("Acceptance parallelism must be one or two")
-        self.console = console
-        self.parallel = parallel
+        self.console: bool = console
+        self.parallel: int = parallel
 
     def start(self) -> None:
+        if sys.platform != "win32":
+            raise ValueError("Owned daemon startup requires Windows")
         if self.process is not None and self.process.poll() is None:
             raise ValueError("Owned daemon is already running")
         if self.process is not None and self.process.stdin is not None:
@@ -156,6 +162,8 @@ class OwnedDaemon:
         return self.process.wait(timeout=35)
 
     def process_tree(self) -> list[int]:
+        if sys.platform != "win32":
+            raise ValueError("Owned process tree query requires Windows")
         if self.process is None or self.process.poll() is not None:
             raise ValueError("Owned daemon is not running")
         # Root PID comes only from our Popen handle, never a user-supplied PID.
@@ -182,6 +190,8 @@ class OwnedDaemon:
 
     def stop(self) -> None:
         if self.process is not None and self.process.poll() is None:
+            if sys.platform != "win32":
+                raise ValueError("Owned process tree cleanup requires Windows")
             subprocess.run(
                 ["taskkill", "/PID", str(self.process.pid), "/T", "/F"],
                 capture_output=True,
@@ -280,6 +290,8 @@ async def malformed_case(client: httpx.AsyncClient, settings: Settings) -> dict[
 async def run_acceptance(
     daemon: OwnedDaemon, settings: Settings, probes: list[dict[str, object]]
 ) -> dict[str, object]:
+    if sys.platform != "win32":
+        raise ValueError("Ollama lifecycle acceptance requires Windows")
     ledger: list[str] = []
 
     async def count(request: httpx.Request) -> None:

@@ -27,6 +27,8 @@ jobs:
       - name: Ruff format check
         run: uv run ruff format --check .
       - name: Mypy
-        run: uv run mypy aegis apps
+        run: |
+          uv run mypy aegis apps
+          uv run mypy aegis apps --platform win32
       - name: Pytest
         run: uv run pytest -q
