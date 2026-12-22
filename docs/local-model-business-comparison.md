@@ -1,5 +1,9 @@
 # So sánh vLLM và Ollama trên bộ nghiệp vụ tiếng Việt giả lập
 
+Cập nhật mới nhất: [lượt 03 đã hoàn tất](local-model-business-comparison-results-03.md),
+260 generation thật, embedding resident và pilot phục hồi. Các lượt 01/02 dưới
+đây giữ nguyên làm lịch sử; không còn mô tả trạng thái service hiện tại.
+
 ## Phạm vi và cách tái lập
 
 Runner [business_qa_compare.py](../apps/business_qa_compare.py) dùng nguyên

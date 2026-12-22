@@ -26,11 +26,13 @@ from apps.adapters.ollama_embeddings import OllamaEmbeddingProvider
 from apps.business_qa_inputs import (
     DATASET,
     ROOT,
+    SUPPORT_POLICY,
     PreparedQuestion,
     digest,
     load_business_dataset,
     prepare_questions,
 )
+from apps.business_qa_publication import POLICY_VERSION, abstention_publication, publish_answer
 from apps.vllm_live import DIGEST, EMBEDDING, MODEL, OLLAMA_CHAT, Pilot
 
 type Backend = Literal["vllm", "ollama"]
@@ -110,6 +112,23 @@ async def generate(
     backend: Backend,
     question: PreparedQuestion,
 ) -> dict[str, Any]:
+    if question.denied:
+        return {
+            "case_id": question.case_id,
+            "category": question.category,
+            "no_model_dispatch": True,
+            "application_error_code": "FORBIDDEN",
+            "application_status": "FORBIDDEN",
+            "publication": None,
+        }
+    if question.abstain:
+        return {
+            "case_id": question.case_id,
+            "category": question.category,
+            "no_model_dispatch": True,
+            "application_status": "ABSTAIN",
+            "publication": abstention_publication(),
+        }
     started = monotonic()
     first: float | None = None
     last: float | None = None
@@ -181,19 +200,27 @@ async def generate(
             else type(error).__name__
         )
     text = "".join(chunks)
+    elapsed = monotonic() - started
+    checks = answer_checks(text, question.sources)
+    publication_started = monotonic()
+    publication = publish_answer(
+        question.category, question.trusted_sources, question.scope, checks, status
+    )
     return {
         "case_id": question.case_id,
         "category": question.category,
         "transport_status": status,
         "error_code": error_code,
-        "elapsed_seconds": monotonic() - started,
+        "elapsed_seconds": elapsed,
         "ttft_seconds": first,
         "last_content_seconds": last,
         "finish_reason": finish,
         "usage": usage,
         "raw_output": text,
         "prompt_sha256": digest(question.messages()),
-        "checks": answer_checks(text, question.sources),
+        "checks": checks,
+        "publication": publication,
+        "publication_elapsed_seconds": monotonic() - publication_started,
     }
 
 
@@ -219,6 +246,18 @@ def summarize(rows: list[dict[str, Any]], wall: float) -> dict[str, Any]:
         "semantic_pass_count": None,
         "usd_cost": None,
         "failures_remain_in_denominator": True,
+        "application_abstentions": sum(r.get("application_status") == "ABSTAIN" for r in rows),
+        "application_denials": sum(r.get("application_status") == "FORBIDDEN" for r in rows),
+        "deterministic_tool_publications": sum(
+            r.get("publication", {}).get("mode") == "DETERMINISTIC_TOOL_FACTS"
+            for r in rows
+            if r.get("publication")
+        ),
+        "blocked_publications": sum(
+            r.get("publication", {}).get("status") == "BLOCKED"
+            for r in rows
+            if r.get("publication")
+        ),
     }
 
 
@@ -359,15 +398,7 @@ class Comparison:
             rows = []
             began = monotonic()
             for question in order:
-                if question.denied:
-                    row = {
-                        "case_id": question.case_id,
-                        "category": question.category,
-                        "no_model_dispatch": True,
-                        "application_error_code": "FORBIDDEN",
-                    }
-                else:
-                    row = await generate(client, backend, question)
+                row = await generate(client, backend, question)
                 self.record(backend, "quality_sequential", repeat, row)
                 rows.append(row)
             backend_result["quality_rounds"].append(summarize(rows, monotonic() - began))
@@ -428,6 +459,16 @@ class Comparison:
                     Path(__file__).with_name("business_qa_inputs.py"),
                 )
             },
+            "guard_source_sha256": {
+                name: sha256((ROOT / name).read_bytes()).hexdigest()
+                for name in (
+                    "aegis/core/context.py",
+                    "aegis/rag/support.py",
+                    "aegis/mcp/bnpl_presentation.py",
+                    "apps/business_qa_publication.py",
+                    "infra/business-qa-support.v1.json",
+                )
+            },
             "config": {
                 "quality_repeats": 3,
                 "quality_cases_per_repeat": 38,
@@ -447,6 +488,9 @@ class Comparison:
                 "absolute_latency_slo": None,
                 "cost_usd": None,
                 "quality_gate": "manual rubric, no approved held-out quality threshold",
+                "publication_policy": POLICY_VERSION,
+                "support_policy_sha256": sha256(SUPPORT_POLICY.read_bytes()).hexdigest(),
+                "raw_and_published_answers_separate": True,
                 "embedding_keep_alive": -1,
                 "residency_required": (
                     "embedding fully GPU resident, checked at every round boundary"
@@ -493,6 +537,9 @@ class Comparison:
                         # Native embed defaults can expire before the last round.
                         # Pin AFTER all preparation calls, which reset keep-alive.
                         await self.hold_embedding()
+                        report["expected_quality_generation_count"] = (
+                            sum(not q.denied and not q.abstain for q in questions) * 3 * 2
+                        )
                         self.save("inputs.json", [asdict(q) for q in questions])
                         report["shared_inputs_sha256"] = digest([q.messages() for q in questions])
                         await self.unload_ollama_chat()
@@ -558,7 +605,9 @@ class Comparison:
                 for r in self.rows
                 if r["phase"] == "quality_sequential" and not r.get("no_model_dispatch")
             ]
-            report["paired_prompt_hashes_match"] = len(quality) == 222 and all(
+            report["paired_prompt_hashes_match"] = (
+                bool(quality) and len(quality) == report.get("expected_quality_generation_count")
+            ) and all(
                 len({r["prompt_sha256"] for r in quality if r["case_id"] == case_id}) == 1
                 for case_id in {r["case_id"] for r in quality}
             )

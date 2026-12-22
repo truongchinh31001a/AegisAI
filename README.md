@@ -1,6 +1,7 @@
 # AegisAI
 
 Local model evaluation: [Vietnamese business Q&A, vLLM versus Ollama](docs/local-model-business-comparison.md).
+Latest measured results: [comparison run 03](docs/local-model-business-comparison-results-03.md).
 
 **Secure, Cost-Aware and Evaluation-Driven Agent Harness**
 

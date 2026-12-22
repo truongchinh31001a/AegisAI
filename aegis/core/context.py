@@ -15,6 +15,26 @@ type RelevanceScore = Annotated[float, Field(strict=True, ge=0, le=1)]
 type ContextReason = Literal["NO_SOURCES", "SCORE_THRESHOLD", "SOURCE_LIMIT", "CHAR_LIMIT"]
 
 
+class EvidenceSupportPolicy(Contract):
+    """Explicit local vocabulary gate, not a semantic-entailment or ACL authority."""
+
+    version: Identifier
+    ignored_terms: Annotated[tuple[str, ...], Field(max_length=256)] = ()
+    synonym_groups: Annotated[tuple[tuple[str, ...], ...], Field(max_length=64)] = ()
+
+    @model_validator(mode="after")
+    def bounded_vocabulary(self) -> Self:
+        phrases = [phrase for group in self.synonym_groups for phrase in group]
+        if (
+            any(not group or len(group) > 32 for group in self.synonym_groups)
+            or any(not phrase.strip() or len(phrase) > 128 for phrase in phrases)
+            or len(set(phrases)) != len(phrases)
+            or any(not term.strip() or len(term) > 128 for term in self.ignored_terms)
+        ):
+            raise ValueError("Support vocabulary must be bounded and unambiguous")
+        return self
+
+
 class EvidenceRead(_ReadAt):
     citations: Annotated[tuple[Citation, ...], Field(max_length=50)]
 

@@ -3,6 +3,8 @@
 Đánh giá bổ sung trên 38 câu nghiệp vụ tiếng Việt, cùng context và ba lượt mỗi
 backend: [so sánh chất lượng và hiệu năng](local-model-business-comparison.md).
 Các số 20 PASS bên dưới là kiểm tra kỹ thuật, không phải điểm chất lượng mô hình.
+Phép đo cục bộ đã chạy lại thành công ở [lượt 03](local-model-business-comparison-results-03.md);
+quyết định vẫn giữ Ollama mặc định vì quality/SLO/production gates còn mở.
 
 ## Cấu hình đã triển khai
 

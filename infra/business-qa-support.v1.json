@@ -1,0 +1,28 @@
+{
+  "version": "repayment-topic-support-v1-dev",
+  "ignored_terms": [
+    "the", "a", "an", "is", "are", "what", "which", "how", "many", "does", "do",
+    "can", "could", "please", "for", "of", "to", "in", "on", "at", "and",
+    "ngay", "trước", "đúng", "tại", "với", "có", "không", "thể", "được",
+    "phép", "dùng", "cần", "gì", "là", "bao", "lâu", "nào", "các", "những",
+    "thông", "tin", "tài", "liệu", "việc", "về", "trong", "từ", "này", "để",
+    "liên", "quan", "đến", "theo", "đi", "nói", "rằng", "và", "hay", "một",
+    "vẫn", "hiện", "nay", "thời", "điểm", "sau", "trả", "lời", "xác", "định",
+    "tenant", "reader", "viewer", "principal", "scope", "snapshot", "base", "granted",
+    "revoked", "ambiguous", "user", "t0", "t", "b"
+  ],
+  "synonym_groups": [
+    ["repayment", "repayments", "arrears", "debt", "trả nợ", "thanh toán", "hoàn trả"],
+    ["support", "help", "assistance", "hỗ trợ", "giúp đỡ"],
+    ["review", "xem xét", "đánh giá"],
+    ["window", "cửa sổ", "khung thời gian"],
+    ["internal", "nội bộ"],
+    ["approval", "phê duyệt"],
+    ["notice", "thông báo"],
+    ["old", "cũ"],
+    ["archived", "lưu trữ"],
+    ["process", "quy trình"],
+    ["request", "requests", "yêu cầu"],
+    ["exception", "ngoại lệ"]
+  ]
+}
