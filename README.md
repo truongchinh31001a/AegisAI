@@ -464,6 +464,7 @@ process environment variables are ignored. Local `.env` files are ignored by Git
 | `API_PORT` | `8000` | Integer from 1 to 65535 |
 | `LLM_PROVIDER` | `ollama` | `ollama`, explicit local `vllm`, `fake` (explicit script), or optional `openai` |
 | `LLM_MODEL` | `qwen3:4b-instruct-2507-q4_K_M` | Nonempty model ID used by the explicit generation CLI |
+| `OLLAMA_CONTEXT_TOKENS` | `8192` | Native generation/warm-up `num_ctx` for configured providers; integer 1024–262144, server controlled |
 | `OLLAMA_EMBEDDING_MODEL` | `qwen3-embedding:0.6b` | Installed embedding model |
 | `OLLAMA_EMBEDDING_DIMENSIONS` | `1024` | Embedding space dimension, 1–4096; re-embed when changing space |
 | `OLLAMA_WARMUP_TIMEOUT_SECONDS` | `180` | Deadline per warm-up call, maximum 180 seconds |

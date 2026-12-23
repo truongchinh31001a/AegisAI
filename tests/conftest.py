@@ -18,6 +18,7 @@ def isolated_settings_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
         "OPENAI_API_KEY",
         "LLM_PROVIDER",
         "LLM_MODEL",
+        "OLLAMA_CONTEXT_TOKENS",
         "OLLAMA_BASE_URL",
         "OLLAMA_RETRY",
         "OLLAMA_EMBEDDING_MODEL",

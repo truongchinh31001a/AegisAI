@@ -89,16 +89,28 @@ async def test_readiness_requires_inference_and_current_loaded_digests() -> None
         await service.warmup()
         assert len(server.inference) == 2
         assert server.inference[0]["options"]["num_predict"] == 64
+        assert server.inference[0]["options"]["num_ctx"] == 8192
         assert server.inference[1]["dimensions"] == 1024
         assert server.inference[1]["truncate"] is False
         server.loaded = False
         assert not await service.is_ready()
+
         assert service.report.status == "failed"
         server.loaded = True
         await service.warmup()  # Explicit re-initialization can recover.
         assert len(server.inference) == 4
         server.rows[0]["digest"] = "c" * 64
         assert not await service.is_ready()
+
+
+@pytest.mark.asyncio
+async def test_configured_warmup_uses_the_same_context_as_generation() -> None:
+    server = Server()
+    server.settings = Settings(ollama_context_tokens=16384)
+    async with runtime(server) as service:
+        await service.warmup()
+    assert server.inference[0]["options"]["num_ctx"] == 16384
+    assert "options" not in server.inference[1]
 
 
 @pytest.mark.asyncio

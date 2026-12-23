@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 import httpx
 import pytest
 
+from aegis.core.config import Settings
 from aegis.core.contracts import Usage
 from aegis.core.errors import (
     AegisError,
@@ -16,7 +17,7 @@ from aegis.core.errors import (
     VerificationFailedError,
 )
 from aegis.core.llm import ActionEnvelope, ModelRequest
-from apps.adapters.ollama import OllamaProvider
+from apps.adapters.ollama import OllamaProvider, ollama_provider
 
 
 def request(**updates: object) -> ModelRequest:
@@ -40,6 +41,42 @@ def body(**updates: object) -> dict[str, object]:
         "message": {"role": "assistant", "content": "Synthetic local response"},
         **updates,
     }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("context_tokens", [8192, 16384])
+async def test_composed_provider_pins_the_server_configured_context(
+    monkeypatch: pytest.MonkeyPatch, context_tokens: int
+) -> None:
+    captured: list[dict[str, object]] = []
+
+    def handle(outgoing: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(outgoing.content))
+        return httpx.Response(200, json=body())
+
+    client = httpx.AsyncClient(
+        base_url="http://127.0.0.1:11434", transport=httpx.MockTransport(handle)
+    )
+
+    def create_client(**kwargs: object) -> httpx.AsyncClient:
+        assert kwargs["trust_env"] is False
+        assert kwargs["follow_redirects"] is False
+        return client
+
+    monkeypatch.setattr("apps.adapters.ollama.httpx.AsyncClient", create_client)
+    async with ollama_provider(Settings(ollama_context_tokens=context_tokens)) as provider:
+        await provider.generate(request(max_output_tokens=512))
+    assert captured[0]["options"] == {
+        "num_predict": 512,
+        "temperature": 0,
+        "num_ctx": context_tokens,
+    }
+
+
+@pytest.mark.parametrize("value", [0, 1023, 262145, True, 8192.5, "8192"])
+def test_adapter_rejects_invalid_explicit_context(value: int) -> None:
+    with pytest.raises(InvalidInputError):
+        OllamaProvider(httpx.AsyncClient(), context_tokens=value)
 
 
 @asynccontextmanager

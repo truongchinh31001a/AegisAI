@@ -6,7 +6,6 @@ import {
   Activity,
   ArrowUpRight,
   BookOpen,
-  ChevronDown,
   ChevronRight,
   CircleHelp,
   FlaskConical,
@@ -17,6 +16,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { BrandMark } from "./brand";
+import { ThemeSwitcher } from "./theme-switcher";
+import {
+  ConversationProvider,
+  useConversations,
+} from "./conversation-provider";
+import { ConversationHistory } from "./conversation-history";
 import {
   readinessLabel,
   ServiceProvider,
@@ -33,6 +38,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const navigationPath = pathname === "/demo" ? "/" : pathname;
   const [menuOpen, setMenuOpen] = useState(false);
+  const { store } = useConversations();
   const { health, readiness, checkedAt } = useServices();
   const ready = readiness?.status === "ready";
   const title =
@@ -59,7 +65,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <BrandMark />
           <span>
             Aegis<span className="brand-ai">AI</span>
-            <small>YOUR INTELLIGENCE WORKSPACE</small>
+            <small>INTELLIGENCE WORKSPACE</small>
           </span>
         </Link>
         <button
@@ -74,17 +80,18 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span>
             Không gian cá nhân<small>Local workspace</small>
           </span>
-          <ChevronDown size={15} />
         </div>
         <Link
           href="/?new=1"
           className="new-question"
           onClick={() => {
+            store.newConversation();
             window.dispatchEvent(new Event("aegis:new-question"));
             setMenuOpen(false);
           }}
         >
-          <Plus size={18} /> Câu hỏi mới <span>↗</span>
+          <Plus size={18} aria-hidden="true" /> Hội thoại mới{" "}
+          <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
         <p className="nav-label">KHÔNG GIAN LÀM VIỆC</p>
         <nav>
@@ -102,13 +109,14 @@ function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
+        <ConversationHistory onSelect={() => setMenuOpen(false)} />
         <div className="sidebar-bottom">
           <div className="local-card">
             <span className="local-card-icon">
               <FlaskConical size={18} />
             </span>
-            <strong>Được xây dựng để khám phá</strong>
-            <p>Thử nghiệm AI trong môi trường cục bộ của bạn.</p>
+            <strong>Không gian cho ý tưởng mới</strong>
+            <p>Khám phá, viết và tư duy cùng trợ lý AI cục bộ.</p>
             <Link href="/guide" onClick={() => setMenuOpen(false)}>
               Tìm hiểu bản thử nghiệm <ArrowUpRight size={14} />
             </Link>
@@ -156,9 +164,10 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="topbar-actions">
             <span className="environment">
               <span />
-              Môi trường cục bộ
+              LOCAL WORKSPACE
             </span>
             <span className="topbar-divider" />
+            <ThemeSwitcher />
             <Link href="/guide" className="icon-button" aria-label="Trợ giúp">
               <CircleHelp size={19} />
             </Link>
@@ -174,8 +183,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <ServiceProvider>
-      <Shell>{children}</Shell>
-    </ServiceProvider>
+    <ConversationProvider>
+      <ServiceProvider>
+        <Shell>{children}</Shell>
+      </ServiceProvider>
+    </ConversationProvider>
   );
 }

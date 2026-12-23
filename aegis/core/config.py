@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = Field(default=None, repr=False)
     llm_provider: Literal["ollama", "vllm", "fake", "openai"] = "ollama"
     llm_model: Identifier = "qwen3:4b-instruct-2507-q4_K_M"
+    ollama_context_tokens: int = Field(default=8192, ge=1024, le=262144)
     ollama_embedding_model: Identifier = "qwen3-embedding:0.6b"
     ollama_embedding_dimensions: int = Field(default=1024, ge=1, le=4096)
     ollama_warmup_timeout_seconds: float = Field(default=180.0, gt=0, le=180)

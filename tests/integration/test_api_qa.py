@@ -15,6 +15,7 @@ from aegis.core.contracts import Usage
 from aegis.core.errors import (
     AegisError,
     BudgetExceededError,
+    ErrorCode,
     ForbiddenError,
     InternalError,
     InvalidInputError,
@@ -22,7 +23,7 @@ from aegis.core.errors import (
     ProviderUnavailableError,
     VerificationFailedError,
 )
-from aegis.core.llm import ModelMessage, ModelRequest, ModelResponse, StopAction
+from aegis.core.llm import GenerationAttempt, ModelMessage, ModelRequest, ModelResponse, StopAction
 from apps.adapters.ollama import OllamaProvider
 from apps.api.main import create_app
 from apps.api.qa import DEMO_NOTICE
@@ -92,6 +93,63 @@ async def test_ask_returns_unverified_text_usage_and_pinned_model(api: DemoAPI) 
 
 
 @pytest.mark.asyncio
+async def test_context_policy_and_per_attempt_context_measurements(api: DemoAPI) -> None:
+    ready = await api.client.get("/ready")
+    assert ready.json()["context_policy"] == {"window_tokens": 8192, "max_output_tokens": 512}
+    first = Usage(llm_calls=1, input_tokens=6000, output_tokens=500, total_tokens=6500)
+    last = Usage(llm_calls=1, input_tokens=1000, output_tokens=500, total_tokens=1500)
+    aggregate = Usage(llm_calls=2, input_tokens=7000, output_tokens=1000, total_tokens=8000)
+    api.generator.return_value = completion().model_copy(
+        update={
+            "usage": aggregate,
+            "attempts": (
+                GenerationAttempt(
+                    attempt=1, usage=first, error_code=ErrorCode.PROVIDER_UNAVAILABLE
+                ),
+                GenerationAttempt(attempt=2, usage=last),
+            ),
+        }
+    )
+    response = await api.client.post("/ask", json={"question": "hello"})
+    assert response.status_code == 200
+    assert response.json()["usage"]["total_tokens"] == 8000
+    assert response.json()["context_usage"] == {
+        "window_tokens": 8192,
+        "max_output_tokens": 512,
+        "input_tokens": 1000,
+        "output_tokens": 500,
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("usage", "expected"),
+    [
+        (Usage(llm_calls=1), {"input_tokens": None, "output_tokens": None}),
+        (
+            Usage(llm_calls=1, input_tokens=0, output_tokens=0),
+            {"input_tokens": 0, "output_tokens": 0},
+        ),
+        (Usage(llm_calls=1, input_tokens=7000), {"input_tokens": 7000, "output_tokens": None}),
+        (
+            Usage(llm_calls=2, input_tokens=7000, output_tokens=500),
+            {"input_tokens": None, "output_tokens": None},
+        ),
+    ],
+)
+async def test_context_counts_keep_unknown_and_zero_distinct(
+    api: DemoAPI, usage: Usage, expected: dict[str, int | None]
+) -> None:
+    api.generator.return_value = completion().model_copy(update={"usage": usage})
+    response = await api.client.post("/ask", json={"question": "hello"})
+    assert response.json()["context_usage"] == {
+        "window_tokens": 8192,
+        "max_output_tokens": 512,
+        **expected,
+    }
+
+
+@pytest.mark.asyncio
 async def test_ask_uses_native_adapter_without_model_network_or_gpu(api: DemoAPI) -> None:
     calls: list[dict[str, object]] = []
 
@@ -117,14 +175,112 @@ async def test_ask_uses_native_adapter_without_model_network_or_gpu(api: DemoAPI
     ) as client:
 
         async def generate(settings: Settings, request: ModelRequest) -> ModelResponse:
-            return await OllamaProvider(client).generate(request)
+            return await OllamaProvider(
+                client, context_tokens=settings.ollama_context_tokens
+            ).generate(request)
 
         api.generator.side_effect = generate
-        response = await api.client.post("/ask", json={"question": "Xin chào"})
+        response = await api.client.post(
+            "/ask",
+            json={
+                "question": "Xin chào",
+                "history": [
+                    {"role": "user", "content": "Tên tôi là Lan"},
+                    {"role": "assistant", "content": "Chào Lan"},
+                ],
+            },
+        )
     assert response.status_code == 200
     assert response.json()["answer"] == "Xin chào!"
     assert len(calls) == 1
     assert calls[0]["stream"] is False
+    assert calls[0]["options"] == {"num_predict": 512, "temperature": 0, "num_ctx": 8192}
+    assert calls[0]["messages"] == [
+        {"role": "system", "content": api.generator.call_args.args[1].messages[0].content},
+        {"role": "user", "content": "Tên tôi là Lan"},
+        {"role": "assistant", "content": "Chào Lan"},
+        {"role": "user", "content": "Xin chào"},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_ask_passes_history_in_order_without_persisting_between_requests(
+    api: DemoAPI,
+) -> None:
+    history = [
+        {"role": "user", "content": "Tên tôi là Lan."},
+        {"role": "assistant", "content": "Chào Lan!"},
+    ]
+    response = await api.client.post(
+        "/ask", json={"question": "Tên tôi là gì?", "history": history}
+    )
+    assert response.status_code == 200
+    request = api.generator.call_args.args[1]
+    assert [message.role for message in request.messages] == ["system", "user", "assistant", "user"]
+    assert [message.content for message in request.messages[1:]] == [
+        "Tên tôi là Lan.",
+        "Chào Lan!",
+        "Tên tôi là gì?",
+    ]
+    await api.client.post("/ask", json={"question": "Hội thoại khác"})
+    assert len(api.generator.call_args.args[1].messages) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "history",
+    [
+        None,
+        "PRIVATE_CANARY",
+        [{"role": "user", "content": "PRIVATE_CANARY"}],
+        [{"role": "system", "content": "PRIVATE_CANARY"}, {"role": "assistant", "content": "ok"}],
+        [{"role": "assistant", "content": "PRIVATE_CANARY"}, {"role": "user", "content": "ok"}],
+        [{"role": "user", "content": " "}, {"role": "assistant", "content": "ok"}],
+        [{"role": "user", "content": 123}, {"role": "assistant", "content": "ok"}],
+        [
+            {"role": "user", "content": "PRIVATE_CANARY", "model": "other"},
+            {"role": "assistant", "content": "ok"},
+        ],
+        [{"role": "user", "content": "x" * 6000}, {"role": "assistant", "content": "y" * 6000}],
+        [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a"}] * 13,
+    ],
+)
+async def test_ask_rejects_invalid_history_before_generation(api: DemoAPI, history: object) -> None:
+    response = await api.client.post("/ask", json={"question": "next", "history": history})
+    assert response.status_code == 422
+    assert response.json() == {"error": InvalidInputError().to_dict()}
+    assert "PRIVATE_CANARY" not in response.text
+    api.generator.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_ask_accepts_unicode_context_at_the_character_limit(api: DemoAPI) -> None:
+    response = await api.client.post(
+        "/ask",
+        json={
+            "question": "😀" * 4000,
+            "history": [
+                {"role": "user", "content": "😀" * 4000},
+                {"role": "assistant", "content": "😀" * 4000},
+            ],
+        },
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_ask_accepts_twelve_pairs_and_full_enlarged_context(api: DemoAPI) -> None:
+    history = [
+        {"role": "user" if index % 2 == 0 else "assistant", "content": "x" * 498}
+        for index in range(24)
+    ]
+    response = await api.client.post("/ask", json={"question": "q" * 48, "history": history})
+    assert response.status_code == 200
+    assert len(api.generator.call_args.args[1].messages) == 26
+    api.generator.reset_mock()
+    response = await api.client.post("/ask", json={"question": "q" * 49, "history": history})
+    assert response.status_code == 422
+    api.generator.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -142,6 +298,8 @@ async def test_ask_uses_native_adapter_without_model_network_or_gpu(api: DemoAPI
         {"question": "hello", "tenant_id": "other-tenant"},
         {"question": "hello", "api_key": "PRIVATE_CANARY"},
         {"question": "hello", "base_url": "http://untrusted.test"},
+        {"question": "hello", "num_ctx": 32768},
+        {"question": "hello", "options": {"num_ctx": 32768}},
     ],
 )
 async def test_invalid_ask_is_safe_and_never_dispatches(api: DemoAPI, payload: object) -> None:

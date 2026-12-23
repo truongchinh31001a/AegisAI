@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   MessageSquare,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 
 export const metadata: Metadata = { title: "Hướng dẫn sử dụng" };
@@ -42,7 +43,7 @@ export default function GuidePage() {
         </Link>
         <span className="guide-hero-art" aria-hidden="true">
           <MessageSquare size={110} strokeWidth={0.65} />
-          <span>✦</span>
+          <Sparkles size={28} aria-hidden="true" />
         </span>
       </section>
       <div className="guide-grid">
@@ -109,16 +110,39 @@ export default function GuidePage() {
         <section className="content-card">
           <div className="section-icon-heading">
             <LockKeyhole size={19} />
-            <h2>Dữ liệu trong phiên</h2>
+            <h2>Lịch sử trò chuyện</h2>
           </div>
           <p>
-            Các câu hỏi và câu trả lời chỉ được giữ trong bộ nhớ tab. Tải lại
-            trang, chuyển sang trang khác hoặc chọn “Câu hỏi mới” sẽ xóa nội
-            dung hiển thị.
+            Hội thoại và bản nháp được lưu trên trình duyệt này, giữ lại sau khi
+            tải trang. Chọn hội thoại trong sidebar để mở lại, “Hội thoại mới”
+            để bắt đầu riêng hoặc biểu tượng thùng rác để xóa. Ô tìm kiếm hỗ trợ
+            tìm tên và nội dung không dấu; nút bút chì cho đổi tên dài 1–80 ký
+            tự. Chọn Lưu/Enter để lưu, Hủy/Escape để bỏ thay đổi. Tên mới giữ
+            sau khi tải lại trang. Bấm biểu tượng ghim để đưa hội thoại lên đầu
+            danh sách, bấm lại để bỏ ghim; lựa chọn giữ sau khi tải lại trang.
+            Dữ liệu không đồng bộ giữa thiết bị; xóa dữ liệu trình duyệt sẽ mất
+            lịch sử.
           </p>
           <p>
-            Mỗi câu hỏi là một yêu cầu độc lập. Mô hình không nhận lịch sử hội
-            thoại, kể cả khi bạn thấy các câu trước trên màn hình.
+            Dùng “Xuất JSON” dưới lịch sử để sao lưu nội dung, tên, ghim và bản
+            nháp. “Nhập JSON” cho chọn file, xem số hội thoại rồi xác nhận nhập
+            bổ sung; không ghi đè hội thoại hiện có. File chỉ xử lý trên trình
+            duyệt và chứa nội dung dạng văn bản. Lượt dở trong file không tự gửi
+            lại cho Ollama.
+          </p>
+          <p>
+            Ollama được cấu hình cửa sổ 8.192 token. Mỗi câu hỏi nhận tối đa 12
+            lượt hỏi–đáp hoàn chỉnh gần nhất trong cùng hội thoại; tổng lịch sử
+            và câu hỏi mới tối đa 12.000 ký tự. Đây là giới hạn ký tự, khác cửa
+            sổ token của mô hình. Hội thoại dài có thể mất ngữ cảnh cũ; lượt lỗi
+            hoặc bị hủy không được gửi lại. Lưu tối đa 30 hội thoại và 100 lượt
+            mỗi hội thoại; giao diện cảnh báo khi không lưu được.
+          </p>
+          <p>
+            Để lưu hoặc chia sẻ một hội thoại, mở hội thoại đó và chọn “Xuất
+            Markdown” ở thanh trên khung hỏi–đáp (biểu tượng tải xuống trên
+            mobile). File gồm các lượt đã gửi và trạng thái tại thời điểm xuất;
+            bản nháp chưa gửi vẫn được giữ riêng trong trình duyệt.
           </p>
           <p className="scope-note">
             Chỉ dùng cục bộ với dữ liệu thử nghiệm không nhạy cảm. Backend demo

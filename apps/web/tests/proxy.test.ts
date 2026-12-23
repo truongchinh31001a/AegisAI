@@ -31,6 +31,69 @@ describe("server proxy", () => {
     expect(init.headers).not.toHaveProperty("authorization");
     expect(init.redirect).toBe("error");
   });
+  it("forwards conversation pairs unchanged to the fixed backend", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ answer: "ok" }));
+    vi.stubGlobal("fetch", fetch);
+    const payload = {
+      question: "Tên tôi là gì?",
+      history: [
+        { role: "user", content: "Tên tôi là Lan" },
+        { role: "assistant", content: "Chào Lan" },
+      ],
+    };
+    const input = new Request("http://localhost/api/aegis/ask", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    expect((await forward(input, "ask")).status).toBe(200);
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual(payload);
+  });
+  it.each(
+    [
+      null,
+      [{ role: "user", content: "q" }],
+      [
+        { role: "system", content: "q" },
+        { role: "assistant", content: "a" },
+      ],
+      [
+        { role: "assistant", content: "q" },
+        { role: "user", content: "a" },
+      ],
+      [
+        { role: "user", content: " " },
+        { role: "assistant", content: "a" },
+      ],
+      [
+        { role: "user", content: 42 },
+        { role: "assistant", content: "a" },
+      ],
+      [
+        { role: "user", content: "q", model: "other" },
+        { role: "assistant", content: "a" },
+      ],
+      [
+        { role: "user", content: "q".repeat(6000) },
+        { role: "assistant", content: "a".repeat(6000) },
+      ],
+      Array.from({ length: 26 }, (_, index) => ({
+        role: index % 2 ? "assistant" : "user",
+        content: "q",
+      })),
+    ].map((history) => ({ history })),
+  )(
+    "rejects malformed, privileged or oversized history before dispatch: %j",
+    async ({ history }) => {
+      const fetch = vi.fn();
+      vi.stubGlobal("fetch", fetch);
+      const input = new Request("http://localhost/api/aegis/ask", {
+        method: "POST",
+        body: JSON.stringify({ question: "next", history }),
+      });
+      expect((await forward(input, "ask")).status).toBe(422);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
   it.each(["", " ", "x".repeat(4001), 42, null])(
     "rejects invalid questions before dispatch",
     async (question) => {

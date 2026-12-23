@@ -22,7 +22,15 @@ from aegis.core.errors import (
 )
 from aegis.core.llm import ModelMessage, ModelRequest, ModelResponse
 from apps.api.demo import DEMO_HTML
-from apps.api.qa import ASK_TIMEOUT_SECONDS, DEMO_NOTICE, AskRequest, AskResponse
+from apps.api.qa import (
+    ASK_TIMEOUT_SECONDS,
+    DEMO_NOTICE,
+    MAX_OUTPUT_TOKENS,
+    AskRequest,
+    AskResponse,
+    ContextPolicy,
+    ContextUsage,
+)
 from apps.llm import generate
 from apps.ollama_recovery import OllamaRecovery, RuntimeFactory
 from apps.ollama_runtime import configured_runtime
@@ -82,6 +90,9 @@ def create_app(
                 "status": "ready" if available else recovery.status,
                 "error_code": recovery.error_code,
                 "recovery": recovery.recovery_info(),
+                "context_policy": ContextPolicy(
+                    window_tokens=config.ollama_context_tokens
+                ).model_dump(),
             },
         )
 
@@ -116,20 +127,36 @@ def create_app(
                                         "hoặc công cụ trong demo này."
                                     ),
                                 ),
+                                *(
+                                    ModelMessage(role=message.role, content=message.content)
+                                    for message in payload.history
+                                ),
                                 ModelMessage(role="user", content=payload.question),
                             ),
-                            max_output_tokens=512,
+                            max_output_tokens=MAX_OUTPUT_TOKENS,
                             timeout_seconds=ASK_TIMEOUT_SECONDS,
                         ),
                     )
                 )
                 if result.structured_action is not None or result.model != config.llm_model:
                     raise VerificationFailedError()
+                measured = None
+                if result.attempts:
+                    last_attempt = result.attempts[-1]
+                    if last_attempt.error_code is None and last_attempt.usage.llm_calls == 1:
+                        measured = last_attempt.usage
+                elif result.usage.llm_calls == 1:
+                    measured = result.usage
                 return AskResponse(
                     answer="\n\n".join(message.content for message in result.messages),
                     provider=result.provider,
                     model=result.model,
                     usage=result.usage,
+                    context_usage=ContextUsage(
+                        window_tokens=config.ollama_context_tokens,
+                        input_tokens=measured.input_tokens if measured else None,
+                        output_tokens=measured.output_tokens if measured else None,
+                    ),
                 )
         except TimeoutError:
             failure: AegisError = OperationTimeoutError(retryable=True)

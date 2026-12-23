@@ -17,6 +17,7 @@ def test_settings_defaults() -> None:
         "openai_api_key": None,
         "llm_provider": "ollama",
         "llm_model": "qwen3:4b-instruct-2507-q4_K_M",
+        "ollama_context_tokens": 8192,
         "ollama_embedding_model": "qwen3-embedding:0.6b",
         "ollama_embedding_dimensions": 1024,
         "ollama_warmup_timeout_seconds": 180.0,
@@ -49,6 +50,7 @@ def test_environment_overrides_application_settings(monkeypatch: pytest.MonkeyPa
         "openai_api_key": None,
         "llm_provider": "ollama",
         "llm_model": "qwen3:4b-instruct-2507-q4_K_M",
+        "ollama_context_tokens": 8192,
         "ollama_embedding_model": "qwen3-embedding:0.6b",
         "ollama_embedding_dimensions": 1024,
         "ollama_warmup_timeout_seconds": 180.0,
@@ -89,6 +91,10 @@ def test_dotenv_loading_and_configuration_precedence(
         ("API_PORT", "not-a-port", "api_port"),
         ("LLM_PROVIDER", "invalid", "llm_provider"),
         ("LLM_MODEL", "", "llm_model"),
+        ("OLLAMA_CONTEXT_TOKENS", "1023", "ollama_context_tokens"),
+        ("OLLAMA_CONTEXT_TOKENS", "262145", "ollama_context_tokens"),
+        ("OLLAMA_CONTEXT_TOKENS", "8192.5", "ollama_context_tokens"),
+        ("OLLAMA_CONTEXT_TOKENS", "not-an-integer", "ollama_context_tokens"),
         ("OLLAMA_DRAIN_TIMEOUT_SECONDS", "0", "ollama_drain_timeout_seconds"),
         ("OLLAMA_DRAIN_TIMEOUT_SECONDS", "181", "ollama_drain_timeout_seconds"),
         ("OLLAMA_DRAIN_TIMEOUT_SECONDS", "nan", "ollama_drain_timeout_seconds"),
@@ -117,6 +123,12 @@ def test_invalid_environment_is_rejected(
 @pytest.mark.parametrize("port", [1, 65535])
 def test_valid_port_boundaries(port: int) -> None:
     assert Settings(api_port=port).api_port == port
+
+
+@pytest.mark.parametrize("value", [1024, 8192, 262144])
+def test_context_tokens_environment_override(monkeypatch: pytest.MonkeyPatch, value: int) -> None:
+    monkeypatch.setenv("OLLAMA_CONTEXT_TOKENS", str(value))
+    assert Settings().ollama_context_tokens == value
 
 
 def test_ollama_runtime_defaults_can_be_overridden(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -88,8 +88,13 @@ def _action_wire_schema() -> dict[str, object]:
 class OllamaProvider(LLMProvider):
     """Caller owns the injected HTTP client; there is no implicit pull or fallback."""
 
-    def __init__(self, client: httpx.AsyncClient) -> None:
+    def __init__(self, client: httpx.AsyncClient, *, context_tokens: int | None = None) -> None:
+        if context_tokens is not None and (
+            not isinstance(context_tokens, int) or not 1024 <= context_tokens <= 262144
+        ):
+            raise InvalidInputError()
         self._client = client
+        self._context_tokens = context_tokens
 
     async def generate(self, request: ModelRequest) -> ModelResponse:
         validated = validate_contract(ModelRequest, request).model_copy(deep=True)
@@ -102,11 +107,14 @@ class OllamaProvider(LLMProvider):
             }
             for message in validated.messages
         ]
+        options = {"num_predict": validated.max_output_tokens, "temperature": 0}
+        if self._context_tokens is not None:
+            options["num_ctx"] = self._context_tokens
         body: dict[str, object] = {
             "model": validated.model,
             "messages": messages,
             "stream": False,
-            "options": {"num_predict": validated.max_output_tokens, "temperature": 0},
+            "options": options,
         }
         if validated.output_mode == "action":
             schema = ActionEnvelope.model_json_schema()
@@ -172,4 +180,4 @@ async def ollama_provider(settings: Settings) -> AsyncIterator[OllamaProvider]:
         trust_env=False,
         follow_redirects=False,
     ) as client:
-        yield OllamaProvider(client)
+        yield OllamaProvider(client, context_tokens=settings.ollama_context_tokens)

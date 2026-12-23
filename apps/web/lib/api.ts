@@ -4,6 +4,7 @@ import {
   errorMessages,
   healthSchema,
   readinessSchema,
+  type HistoryMessage,
 } from "./contracts";
 
 export class ApiError extends Error {
@@ -41,11 +42,15 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   }
 }
 
-export async function ask(question: string, signal: AbortSignal) {
+export async function ask(
+  question: string,
+  signal: AbortSignal,
+  history: HistoryMessage[] = [],
+) {
   const response = await request("ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, ...(history.length ? { history } : {}) }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(105_000)]),
   });
   const payload = await readJson(response);

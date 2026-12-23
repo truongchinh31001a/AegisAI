@@ -16,6 +16,7 @@ import {
   Lightbulb,
   LoaderCircle,
   LockKeyhole,
+  Pencil,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -23,11 +24,19 @@ import {
   WandSparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { ConversationMarkdownExport } from "./conversation-markdown-export";
+import { ContextUsageMeter } from "./context-usage-meter";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  conversationContext,
+  conversationTitle,
+  type Exchange,
+} from "@/lib/conversations";
 import { ApiError, ask } from "@/lib/api";
 import type { Answer } from "@/lib/contracts";
 import { BrandMark } from "./brand";
 import { RecoveryStatus } from "./recovery-status";
+import { useConversations } from "./conversation-provider";
 import { readinessLabel, useServices } from "./service-provider";
 
 const suggestions = [
@@ -65,13 +74,7 @@ const suggestions = [
   },
 ];
 
-type Exchange = {
-  id: string;
-  question: string;
-  answer?: Answer;
-  error?: string;
-  cancelled?: boolean;
-};
+const EMPTY_EXCHANGES: Exchange[] = [];
 
 function AnswerCard({ answer }: { answer: Answer }) {
   const [copied, setCopied] = useState(false);
@@ -131,37 +134,63 @@ function AnswerCard({ answer }: { answer: Answer }) {
 
 export function Assistant() {
   const { health, readiness, checking, checkedAt, refresh } = useServices();
-  const [question, setQuestion] = useState("");
-  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const { state, store, active: conversation } = useConversations();
+  const question = conversation?.draft ?? "";
+  const exchanges = conversation?.exchanges ?? EMPTY_EXCHANGES;
+  const setQuestion = (value: string) => {
+    if (conversation) store.setDraft(conversation.id, value);
+  };
   const [busy, setBusy] = useState(false);
   const [validation, setValidation] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
-  const controller = useRef<AbortController | null>(null);
+  const controller = useRef<{
+    abort: AbortController;
+    chatId: string;
+    exchangeId: string;
+    question: string;
+  } | null>(null);
   const output = useRef<HTMLDivElement>(null);
   const ready = readiness?.status === "ready";
   const characterCount = Array.from(question).length;
 
-  const reset = useCallback(() => {
-    controller.current?.abort();
+  const stopPending = useCallback(() => {
+    const pending = controller.current;
+    if (!pending) return;
     controller.current = null;
+    pending.abort.abort();
+    store.finishExchange(pending.chatId, pending.exchangeId, {
+      cancelled: true,
+      error: "Đã dừng chờ câu trả lời trên trình duyệt.",
+    });
+    store.setDraft(pending.chatId, pending.question, true);
     setBusy(false);
-    setExchanges([]);
-    setQuestion("");
+  }, [store]);
+
+  const reset = useCallback(() => {
+    stopPending();
+    store.newConversation();
     setValidation("");
     textarea.current?.focus();
-  }, []);
+  }, [stopPending, store]);
 
   useEffect(() => {
     window.addEventListener("aegis:new-question", reset);
     return () => {
       window.removeEventListener("aegis:new-question", reset);
-      controller.current?.abort();
     };
   }, [reset]);
 
+  useEffect(() => () => stopPending(), [conversation?.id, stopPending]);
+
   useEffect(() => {
     if (exchanges.length)
-      output.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      output.current?.scrollIntoView({
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")
+          .matches
+          ? "instant"
+          : "smooth",
+        block: "end",
+      });
   }, [exchanges, busy]);
 
   async function send(value: string) {
@@ -170,41 +199,44 @@ export function Assistant() {
       setValidation("Nhập câu hỏi từ 1 đến 4.000 ký tự.");
       return;
     }
-    if (!ready || controller.current) return;
+    if (!ready || !conversation || !state.ready || controller.current) return;
     setValidation("");
-    setQuestion("");
-    setBusy(true);
+    const chatId = conversation.id;
+    const history = conversationContext(conversation.exchanges, trimmed);
     const id = crypto.randomUUID();
     const active = new AbortController();
-    controller.current = active;
-    setExchanges((items) => [...items, { id, question: trimmed }]);
+    controller.current = {
+      abort: active,
+      chatId,
+      exchangeId: id,
+      question: value,
+    };
+    if (!store.appendExchange(chatId, { id, question: trimmed })) {
+      controller.current = null;
+      return;
+    }
+    setBusy(true);
     try {
-      const answer = await ask(trimmed, active.signal);
-      if (active.signal.aborted || controller.current !== active) return;
-      setExchanges((items) =>
-        items.map((item) => (item.id === id ? { ...item, answer } : item)),
-      );
+      const answer = history.length
+        ? await ask(trimmed, active.signal, history)
+        : await ask(trimmed, active.signal);
+      if (active.signal.aborted || controller.current?.abort !== active) return;
+      store.finishExchange(chatId, id, { answer });
     } catch (error) {
-      if (controller.current !== active) return;
+      if (controller.current?.abort !== active) return;
       const cancelled = active.signal.aborted;
-      setExchanges((items) =>
-        items.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                cancelled,
-                error: cancelled
-                  ? "Đã dừng chờ câu trả lời trên trình duyệt."
-                  : error instanceof ApiError
-                    ? error.message
-                    : "Đã xảy ra lỗi. Vui lòng thử lại.",
-              }
-            : item,
-        ),
-      );
+      store.setDraft(chatId, value, true);
+      store.finishExchange(chatId, id, {
+        cancelled,
+        error: cancelled
+          ? "Đã dừng chờ câu trả lời trên trình duyệt."
+          : error instanceof ApiError
+            ? error.message
+            : "Đã xảy ra lỗi. Vui lòng thử lại.",
+      });
       if (!cancelled) refresh();
     } finally {
-      if (controller.current === active) {
+      if (controller.current?.abort === active) {
         controller.current = null;
         setBusy(false);
         textarea.current?.focus();
@@ -218,15 +250,31 @@ export function Assistant() {
     textarea.current?.focus();
   }
 
+  if (!state.ready || !conversation)
+    return (
+      <div className="standard-page" role="status">
+        Đang tải lịch sử trò chuyện…
+      </div>
+    );
+
   return (
     <div className="assistant-page">
+      {state.storageError && (
+        <div className="history-warning" role="alert">
+          <CircleAlert size={17} aria-hidden="true" />
+          <span>{state.storageError}</span>
+          <button className="text-button" onClick={store.flush}>
+            Thử lưu lại
+          </button>
+        </div>
+      )}
       <section className="page-heading">
         <div>
-          <div className="eyebrow">KHÔNG GIAN KHÁM PHÁ</div>
+          <div className="eyebrow">KHÔNG GIAN LÀM VIỆC CỦA BẠN</div>
           <h1>
             Trợ lý AI <span className="preview-badge">Bản thử nghiệm</span>
           </h1>
-          <p>Một nơi để đặt câu hỏi, phát triển ý tưởng và tìm góc nhìn mới.</p>
+          <p>Từ một câu hỏi, mở ra những ý tưởng và góc nhìn mới.</p>
         </div>
         <Link className="secondary-button heading-help" href="/guide">
           <BookOpen size={15} /> Hướng dẫn{" "}
@@ -244,26 +292,30 @@ export function Assistant() {
                 <Sparkles size={14} />
               </span>{" "}
               Aegis Assistant <span className="toolbar-divider">/</span>{" "}
-              <span className="muted">Hỏi đáp tự do</span>
+              <span
+                className="conversation-title muted"
+                title={conversationTitle(conversation)}
+              >
+                {conversationTitle(conversation)}
+              </span>
             </span>
-            <span className="session-label">
-              <LockKeyhole size={12} /> Phiên riêng trên tab
-            </span>
+            <div className="conversation-tools">
+              <span className="session-label">
+                <LockKeyhole size={12} /> Lưu trên trình duyệt
+              </span>
+              <ConversationMarkdownExport />
+            </div>
           </div>
           <div
             className={`conversation-body ${exchanges.length ? "has-messages" : ""}`}
           >
             {exchanges.length === 0 ? (
               <div className="welcome">
-                <div className="welcome-symbol">
-                  <div className="orbit orbit-one" />
-                  <div className="orbit orbit-two" />
-                  <BrandMark />
-                  <span className="sparkle-one">✦</span>
-                  <span className="sparkle-two">✧</span>
+                <div className="welcome-symbol" aria-hidden="true">
+                  <Sparkles size={30} strokeWidth={1.6} />
                 </div>
                 <div className="welcome-eyebrow">
-                  <span /> KHÔNG GIAN CHO NHỮNG Ý TƯỞNG MỚI
+                  TRỢ LÝ CỦA BẠN. KHẢ NĂNG CỦA AI.
                 </div>
                 <h2>
                   Bạn muốn khám phá
@@ -275,6 +327,10 @@ export function Assistant() {
                   <br className="desktop-break" /> tổng hợp và sắp xếp những ý
                   tưởng của bạn.
                 </p>
+                <div className="suggestion-label">
+                  <span>BẮT ĐẦU VỚI MỘT GỢI Ý</span>
+                  <span className="tiny-line" />
+                </div>
                 <div className="suggestion-grid">
                   {suggestions.map(
                     ({
@@ -336,15 +392,24 @@ export function Assistant() {
                               Yêu cầu có thể vẫn đang được xử lý ở máy chủ.
                             </small>
                           )}
-                          {!exchange.cancelled && (
+                          <div className="error-actions">
+                            {!exchange.cancelled && (
+                              <button
+                                className="text-button"
+                                disabled={busy || !ready}
+                                onClick={() => void send(exchange.question)}
+                              >
+                                <RefreshCw size={13} /> Thử lại câu hỏi
+                              </button>
+                            )}
                             <button
                               className="text-button"
-                              disabled={busy || !ready}
-                              onClick={() => void send(exchange.question)}
+                              onClick={() => choose(exchange.question)}
                             >
-                              <RefreshCw size={13} /> Thử lại câu hỏi
+                              <Pencil size={13} aria-hidden="true" /> Chỉnh sửa
+                              câu hỏi
                             </button>
-                          )}
+                          </div>
                         </div>
                       </div>
                     ) : (
@@ -365,6 +430,11 @@ export function Assistant() {
             )}
           </div>
           <div className="composer-area">
+            <ContextUsageMeter
+              chat={conversation}
+              busy={busy}
+              policy={readiness?.context_policy}
+            />
             {!ready && (
               <div className="connection-notice" role="status">
                 <span className={`status-dot ${checking ? "checking" : ""}`} />
@@ -394,9 +464,16 @@ export function Assistant() {
                 void send(question);
               }}
             >
-              <label className="sr-only" htmlFor="question">
-                Câu hỏi của bạn
-              </label>
+              <div className="composer-label">
+                <label htmlFor="question">Câu hỏi của bạn</label>
+                <span aria-live="polite">
+                  {busy
+                    ? "Đang trả lời…"
+                    : ready
+                      ? "Ollama sẵn sàng"
+                      : "Đang chờ Ollama"}
+                </span>
+              </div>
               <textarea
                 id="question"
                 ref={textarea}
@@ -434,7 +511,7 @@ export function Assistant() {
                       type="button"
                       className="send-button stop-button"
                       aria-label="Dừng chờ câu trả lời"
-                      onClick={() => controller.current?.abort()}
+                      onClick={stopPending}
                     >
                       <Square size={14} fill="currentColor" />
                     </button>
@@ -476,76 +553,82 @@ export function Assistant() {
           </div>
         </section>
         <aside className="context-panel" aria-label="Thông tin phiên làm việc">
-          <div className="context-title">
-            <span>TRONG PHIÊN NÀY</span>
-            <span className="tiny-line" />
-          </div>
-          <div className="context-status">
-            <div className="context-status-icon">
-              <Activity size={18} />
+          <div className="session-card">
+            <div className="context-title">
+              <span>TRONG PHIÊN NÀY</span>
+              <span className="tiny-line" />
             </div>
-            <div>
-              <strong>Kết nối mô hình</strong>
-              <span className={ready ? "text-ready" : "muted"}>
-                <span className={`status-dot ${ready ? "ready" : ""}`} />
-                {readinessLabel(readiness, !checkedAt)}
-              </span>
-            </div>
-          </div>
-          <div className="context-details">
-            <div>
-              <span>Nhà cung cấp</span>
-              <strong>
-                Ollama <span className="mini-tag">LOCAL</span>
-              </strong>
-            </div>
-            <div>
-              <span>Chế độ</span>
-              <strong>Sinh văn bản</strong>
-            </div>
-            <div>
-              <span>Ngữ cảnh</span>
-              <strong>Từng câu độc lập</strong>
-            </div>
-            <div>
-              <span>Lưu hội thoại</span>
-              <strong>Chỉ trong tab</strong>
-            </div>
-          </div>
-          <Link href="/system" className="context-link">
-            Xem trạng thái hệ thống <ChevronRight size={14} />
-          </Link>
-          <div className="context-separator" />
-          <div className="tip-heading">
-            <Lightbulb size={17} />
-            <h2>Một câu hỏi tốt hơn</h2>
-          </div>
-          <p className="tip-description">
-            Thêm một chút bối cảnh để nhận được câu trả lời hữu ích hơn.
-          </p>
-          <ol className="prompt-tips">
-            <li>
-              <span>01</span>
-              <div>
-                <strong>Nói rõ mục tiêu</strong>
-                <p>Bạn muốn tìm hiểu hay giải quyết điều gì?</p>
+            <div className="context-status">
+              <div className="context-status-icon">
+                <Activity size={18} />
               </div>
-            </li>
-            <li>
-              <span>02</span>
               <div>
-                <strong>Thêm bối cảnh</strong>
-                <p>Nêu đối tượng, tình huống hoặc yêu cầu cụ thể.</p>
+                <strong>Kết nối mô hình</strong>
+                <span className={ready ? "text-ready" : "muted"}>
+                  <span className={`status-dot ${ready ? "ready" : ""}`} />
+                  {readinessLabel(readiness, !checkedAt)}
+                </span>
               </div>
-            </li>
-            <li>
-              <span>03</span>
+            </div>
+            <div className="context-details">
               <div>
-                <strong>Chọn cách trình bày</strong>
-                <p>Thử yêu cầu ví dụ, danh sách hoặc một bản tóm tắt.</p>
+                <span>Nhà cung cấp</span>
+                <strong>
+                  Ollama <span className="mini-tag">LOCAL</span>
+                </strong>
               </div>
-            </li>
-          </ol>
+              <div>
+                <span>Chế độ</span>
+                <strong>Sinh văn bản</strong>
+              </div>
+              <div>
+                <span>Ngữ cảnh</span>
+                <strong title="Tối đa 12 lượt hoàn chỉnh gần nhất; tổng lịch sử và câu hỏi mới không quá 12.000 ký tự. Ollama được cấu hình 8.192 token; ký tự không phải số token.">
+                  {conversationContext(exchanges, question).length / 2} lượt
+                  trước
+                </strong>
+              </div>
+              <div>
+                <span>Lưu hội thoại</span>
+                <strong>Trên trình duyệt</strong>
+              </div>
+            </div>
+            <Link href="/system" className="context-link">
+              Xem trạng thái hệ thống <ChevronRight size={14} />
+            </Link>
+          </div>
+          <div className="tips-card">
+            <div className="tip-heading">
+              <Lightbulb size={17} />
+              <h2>Một câu hỏi tốt hơn</h2>
+            </div>
+            <p className="tip-description">
+              Thêm một chút bối cảnh để nhận được câu trả lời hữu ích hơn.
+            </p>
+            <ol className="prompt-tips">
+              <li>
+                <span>01</span>
+                <div>
+                  <strong>Nói rõ mục tiêu</strong>
+                  <p>Bạn muốn tìm hiểu hay giải quyết điều gì?</p>
+                </div>
+              </li>
+              <li>
+                <span>02</span>
+                <div>
+                  <strong>Thêm bối cảnh</strong>
+                  <p>Nêu đối tượng, tình huống hoặc yêu cầu cụ thể.</p>
+                </div>
+              </li>
+              <li>
+                <span>03</span>
+                <div>
+                  <strong>Chọn cách trình bày</strong>
+                  <p>Thử yêu cầu ví dụ, danh sách hoặc một bản tóm tắt.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
           <div className="demo-note">
             <FlaskConical size={19} strokeWidth={1.6} />
             <strong>Khám phá có trách nhiệm</strong>

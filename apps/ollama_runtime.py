@@ -89,6 +89,7 @@ async def configured_runtime(client: httpx.AsyncClient, settings: Settings) -> "
             dimensions=settings.ollama_embedding_dimensions,
         ),
         generation_digest=selected[settings.llm_model],
+        context_tokens=settings.ollama_context_tokens,
         timeout_seconds=settings.ollama_warmup_timeout_seconds,
         total_seconds=settings.ollama_warmup_total_seconds,
     )
@@ -102,6 +103,7 @@ class OllamaReadiness:
         embedding_model: EmbeddingModel,
         *,
         generation_digest: str,
+        context_tokens: int | None = None,
         timeout_seconds: float = 180.0,
         total_seconds: float = 300.0,
     ) -> None:
@@ -109,6 +111,7 @@ class OllamaReadiness:
         self.generation_model = generation_model
         self.embedding_model = embedding_model
         self.generation_digest = generation_digest
+        self.context_tokens = context_tokens
         # Validate bounds even when used outside Settings (e.g. the live runner).
         self.limits = _WarmupLimits(timeout_seconds=timeout_seconds, total_seconds=total_seconds)
         self.report = WarmupReport()
@@ -159,7 +162,9 @@ class OllamaReadiness:
             step_started = started
             try:
                 async with asyncio.timeout(self.limits.total_seconds):
-                    response = await OllamaProvider(self.client).generate(
+                    response = await OllamaProvider(
+                        self.client, context_tokens=self.context_tokens
+                    ).generate(
                         ModelRequest(
                             model=self.generation_model,
                             messages=(ModelMessage(role="user", content=WARMUP_PROMPT),),

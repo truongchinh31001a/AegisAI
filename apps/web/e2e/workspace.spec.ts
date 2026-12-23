@@ -28,6 +28,17 @@ test("suggestion, answer, navigation and responsive layout", async ({
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+  // All four suggestions must fit inside the conversation, above the composer.
+  const conversationBounds = await page
+    .locator(".conversation-body")
+    .boundingBox();
+  const lastSuggestionBounds = await page
+    .locator(".suggestion-card")
+    .last()
+    .boundingBox();
+  expect(
+    lastSuggestionBounds!.y + lastSuggestionBounds!.height,
+  ).toBeLessThanOrEqual(conversationBounds!.y + conversationBounds!.height + 1);
   await page.screenshot({
     path: testInfo.outputPath("workspace.png"),
     fullPage: true,
@@ -131,6 +142,9 @@ for (const [code, status, message] of [
     await page.getByRole("textbox").fill("Câu hỏi kiểm tra phục hồi");
     await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
     await expect(page.getByText(message, { exact: true })).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveValue(
+      "Câu hỏi kiểm tra phục hồi",
+    );
     const retry = page.getByRole("button", { name: "Thử lại câu hỏi" });
     if (code === "PROVIDER_UNAVAILABLE") {
       await expect(retry).toBeDisabled();
@@ -188,6 +202,81 @@ test("automatically recovers readiness without reload or replaying a question", 
   await send.click();
   await expect(page.getByText(answer.answer)).toBeVisible();
   expect(generations).toBe(1);
+});
+
+test("composer remains readable and usable across workspace widths", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    "The desktop project checks all responsive widths with reduced motion.",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [
+    [375, 950],
+    [768, 950],
+    [1024, 600],
+    [1440, 950],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(
+      page.getByText("Ollama sẵn sàng", { exact: true }),
+    ).toBeVisible();
+    const field = page.getByRole("textbox", { name: "Câu hỏi của bạn" });
+    await expect(page.locator('label[for="question"]')).toBeVisible();
+    expect(
+      await field.evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).fontSize),
+      ),
+    ).toBeGreaterThanOrEqual(16);
+    const send = page.getByRole("button", { name: "Gửi câu hỏi", exact: true });
+    const bounds = await send.boundingBox();
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const contrast = await page
+      .locator(".composer-label > span")
+      .evaluate((element) => {
+        const luminance = (color: string) => {
+          const rgb = color
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number)
+            .map((value) => {
+              const channel = value / 255;
+              return channel <= 0.04045
+                ? channel / 12.92
+                : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+          return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+        };
+        const foreground = luminance(getComputedStyle(element).color);
+        const background = luminance(
+          getComputedStyle(element.closest("form")!).backgroundColor,
+        );
+        return (
+          (Math.max(foreground, background) + 0.05) /
+          (Math.min(foreground, background) + 0.05)
+        );
+      });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    if (width > 760) {
+      const footer = page.locator(".sidebar-footer");
+      await footer.scrollIntoViewIfNeeded();
+      await expect(footer).toBeVisible();
+      const footerBounds = await footer.boundingBox();
+      // Chromium scroll positions may differ by a fraction of a CSS pixel.
+      expect(
+        Math.round(footerBounds!.y + footerBounds!.height),
+      ).toBeLessThanOrEqual(height);
+    }
+  }
 });
 
 test("shows recovery attempts and countdown on assistant and system pages", async ({

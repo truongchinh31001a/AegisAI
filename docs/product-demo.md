@@ -11,9 +11,11 @@ có `verification_status: "unverified"`, kể cả khi HTTP 200.
 Có thể dùng [frontend Next.js](../apps/web/README.md) tại
 [http://127.0.0.1:3000/demo](http://127.0.0.1:3000/demo): chạy API bên dưới, sau đó mở terminal
 khác và chạy `cd apps/web`, `npm ci`, `npm run dev`. Frontend gọi cùng các endpoint
-qua proxy Next.js phía server, có hỏi đáp, trạng thái hệ thống và hướng dẫn. Mọi
-câu vẫn độc lập và chưa xác minh; nội dung chỉ tồn tại trong bộ nhớ tab khi ở trang
-hỏi đáp. Trang HTML `/demo` vẫn có thể sử dụng riêng.
+qua proxy Next.js phía server, có hỏi đáp, trạng thái hệ thống và hướng dẫn.
+Sidebar Next.js lưu từng hội thoại và bản nháp trên trình duyệt, mở lại sau reload
+và gửi ngữ cảnh các lượt hoàn chỉnh gần nhất trong cùng hội thoại cho Ollama.
+Mọi câu trả lời vẫn chưa xác minh. Trang HTML `/demo` ở cổng 8000 có thể dùng
+riêng và tiếp tục gửi từng câu độc lập, không có lịch sử lưu bền.
 
 Từ source checkout đã `uv sync --locked`, chạy Ollama và cài sẵn hai model theo
 [hướng dẫn README](../README.md#run-a-local-llm-with-ollama). API không tự tải model.
@@ -52,17 +54,26 @@ Invoke-RestMethod http://127.0.0.1:8000/ask -Method Post -ContentType 'applicati
 
 ## Hợp đồng HTTP
 
-`POST /ask` nhận JSON chỉ có `question`: chuỗi không trắng, sau trim dài 1–4.000
-ký tự. Không nhận model, endpoint, credentials, principal, tenant hoặc scope từ
+`POST /ask` nhận `question`: chuỗi không trắng, sau trim dài 1–4.000
+Unicode code points, và `history` tùy chọn (mặc định rỗng). History tối đa 24
+message, theo cặp `user` rồi `assistant`, content chuỗi không trắng; không nhận
+role system/developer hay field phụ. Tổng content history và question tối đa
+12.000 code points. API không lưu history giữa các request; client phải gửi lại.
+Không nhận model, endpoint, credentials, principal, tenant hoặc scope từ
 client. Model cố định theo `Settings.llm_model`. Có system instruction tiếng Việt
 riêng, output mode text, tối đa 512 output token. Deadline 90 giây bao gồm kiểm
 readiness, composition provider, retry và generation; không tự fallback cloud.
+Native Ollama nhận `options.num_ctx=8192` từ `OLLAMA_CONTEXT_TOKENS` phía server,
+cùng giá trị cho warm-up generation. Browser không được ghi đè cấu hình này.
 Số attempt/backoff tuân theo `OLLAMA_RETRY` hiện có, trong deadline chung.
 
 HTTP 200 trả `answer`, `provider`, `model`, `usage`,
 `verification_status: "unverified"` và `notice`. Usage giữ `null` khi không đo
-được, không tự ghi chi phí bằng 0. Demo là từng câu độc lập, chưa có lịch sử hội
-thoại hoặc lưu trữ câu trả lời. Không có kiểm chứng số liệu/nghiệp vụ cho văn bản
+được, không tự ghi chi phí bằng 0. Frontend Next.js lưu hội thoại bằng localStorage
+(30 hội thoại, 100 lượt/hội thoại, JSON tối đa 2 triệu ký tự UTF-16), không có
+database hội thoại hoặc đồng bộ tài khoản. Client tự giới hạn ngữ cảnh còn tối đa
+12 cặp gần nhất và ngân sách ký tự; không bảo đảm model nhớ toàn bộ nội dung.
+Không có kiểm chứng số liệu/nghiệp vụ cho văn bản
 tự do trong endpoint này.
 
 | HTTP | Ý nghĩa |

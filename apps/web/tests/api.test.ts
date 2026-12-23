@@ -10,6 +10,18 @@ function mockResponse(payload: unknown, status = 200) {
 }
 
 describe("API contract", () => {
+  it("sends supplied history with the follow-up question", async () => {
+    const fetch = mockResponse(answer);
+    const history = [
+      { role: "user", content: "q" },
+      { role: "assistant", content: "a" },
+    ] as const;
+    await ask("next", new AbortController().signal, [...history]);
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+      question: "next",
+      history,
+    });
+  });
   it("sends a single question and accepts unverified measured output", async () => {
     const fetch = mockResponse(answer);
     expect(await ask("Xin chào", new AbortController().signal)).toEqual(answer);
@@ -183,6 +195,31 @@ describe("API contract", () => {
 });
 
 describe("question validation", () => {
+  it("accepts the 12-turn, 12000-character history boundary and rejects one extra character", () => {
+    const history = Array.from({ length: 24 }, (_, index) => ({
+      role: index % 2 ? "assistant" : "user",
+      content: "x".repeat(498),
+    }));
+    expect(
+      questionSchema.safeParse({ question: "q".repeat(48), history }).success,
+    ).toBe(true);
+    expect(
+      questionSchema.safeParse({ question: "q".repeat(49), history }).success,
+    ).toBe(false);
+    expect(
+      questionSchema.safeParse({
+        question: "q",
+        history: [
+          ...history,
+          { role: "user", content: "q" },
+          { role: "assistant", content: "a" },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      questionSchema.safeParse({ question: "q", num_ctx: 32768 }).success,
+    ).toBe(false);
+  });
   it.each(["", "   ", "x".repeat(4001)])(
     "rejects empty or overlong input",
     (question) => {

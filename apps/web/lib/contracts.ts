@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+export const MAX_HISTORY_MESSAGES = 24;
+export const MAX_CONTEXT_CHARACTERS = 12000;
+export const historyMessageSchema = z
+  .object({
+    role: z.enum(["user", "assistant"]),
+    content: z
+      .string()
+      .min(1)
+      .refine(
+        (value) =>
+          value.trim().length > 0 &&
+          Array.from(value).length <= MAX_CONTEXT_CHARACTERS,
+      ),
+  })
+  .strict();
+export type HistoryMessage = z.infer<typeof historyMessageSchema>;
+
 export const questionSchema = z
   .object({
     question: z
@@ -7,10 +24,41 @@ export const questionSchema = z
       .trim()
       .min(1)
       .refine((value) => Array.from(value).length <= 4000),
+    history: z.array(historyMessageSchema).max(MAX_HISTORY_MESSAGES).optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ question, history = [] }) =>
+      history.length % 2 === 0 &&
+      history.every(
+        (message, index) =>
+          message.role === (index % 2 === 0 ? "user" : "assistant"),
+      ) &&
+      Array.from(question).length +
+        history.reduce(
+          (size, message) => size + Array.from(message.content).length,
+          0,
+        ) <=
+        MAX_CONTEXT_CHARACTERS,
+  );
 
 const measurement = z.number().int().nonnegative().nullable();
+export const contextPolicySchema = z
+  .object({
+    window_tokens: z.number().int().min(1024).max(262144),
+    max_output_tokens: z.number().int().min(1),
+  })
+  .refine((value) => value.max_output_tokens <= value.window_tokens);
+export type ContextPolicy = z.infer<typeof contextPolicySchema>;
+const contextUsageSchema = z
+  .object({
+    window_tokens: z.number().int().min(1024).max(262144),
+    max_output_tokens: z.number().int().min(1),
+    input_tokens: measurement,
+    output_tokens: measurement,
+  })
+  .refine((value) => value.max_output_tokens <= value.window_tokens);
+export type ContextUsage = z.infer<typeof contextUsageSchema>;
 
 export const answerSchema = z.object({
   answer: z.string().min(1),
@@ -18,6 +66,7 @@ export const answerSchema = z.object({
   model: z.string().min(1),
   verification_status: z.literal("unverified"),
   notice: z.string().min(1),
+  context_usage: contextUsageSchema.nullable().optional(),
   usage: z.object({
     llm_calls: measurement,
     tool_calls: measurement,
@@ -60,6 +109,7 @@ export const readinessSchema = z
     error_code: z.string().nullable(),
     // Older API versions have no recovery telemetry; never invent counters for them.
     recovery: recoverySchema.optional(),
+    context_policy: contextPolicySchema.optional(),
   })
   .refine(({ status, recovery }) => {
     if (!recovery) return true;
