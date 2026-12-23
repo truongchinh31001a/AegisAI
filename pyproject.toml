@@ -34,6 +34,7 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["aegis", "apps"]
+exclude = ["/apps/web/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "infra/sandbox/profile.v1.json" = "apps/data/sandbox/profile.v1.json"

@@ -41,10 +41,11 @@ Warm-up dùng input tổng hợp cố định, cap 64 output tokens và hai infe
 tuần tự. API resolves digest từ local inventory, từ chối missing/remote models.
 R1 còn kiểm capability, native dimension và pin digest trước warm-up.
 
-API tạo client và chạy warm-up nền trong lifespan, không gọi mạng khi import.
+API tạo client và chạy `apps/ollama_recovery.py` nền trong lifespan, không gọi mạng khi import.
 `/health` là liveness độc lập; `/ready` là readiness của cặp Ollama. Fake/OpenAI
 trả `503 unsupported_provider` cho readiness này, không suy ra cloud readiness.
-Shutdown hủy task warm-up rồi đóng client. Lỗi được trả bằng safe error code.
+Shutdown hủy worker, warm-up, backoff và metadata probe còn chờ rồi mới đóng client.
+Lỗi được trả bằng safe error code.
 Core `aegis` chỉ chứa cấu hình; không import HTTPX, FastAPI hoặc `apps`.
 
 Các biến giới hạn:
@@ -52,13 +53,52 @@ Các biến giới hạn:
 ```text
 OLLAMA_WARMUP_TIMEOUT_SECONDS=180
 OLLAMA_WARMUP_TOTAL_SECONDS=300
+OLLAMA_RECOVERY_POLL_SECONDS=5
+OLLAMA_RECOVERY_MAX_BACKOFF_SECONDS=60
 ```
 
-Per-call tối đa 180 s, tổng tối đa 360 s; không retry ngầm. Khi timeout hoặc
-model bị unload, API giữ `503 failed`; sau khi khắc phục phải restart API để
-warm-up lại. Readiness không giữ model resident vô thời hạn: Ollama keep-alive
-vẫn áp dụng. Không tự pull, restart daemon hay fallback cloud. Timeout/cancel
-phía client không chứng minh compute phía server đã dừng.
+Per-call tối đa 180 s, tổng mỗi lượt tối đa 360 s, gồm kiểm inventory và warm-up.
+CLI warm-up vẫn là một lượt không retry. API kiểm readiness nền mặc định mỗi 5 s;
+khi lỗi/evict thì worker duy nhất tự warm-up lại, chờ 5, 10, 20, 40 rồi tối đa
+60 s giữa các lượt lỗi, tiếp tục khi daemon hoạt động trở lại. Lượt thành công
+reset backoff. Poll interval tối đa 60 s, backoff cap tối đa 300 s và không nhỏ
+hơn poll interval. Thời gian phục hồi còn phụ thuộc backoff và cold-start thực tế.
+
+`/ready` giữ `503 failed` khi chờ retry, `503 warming` trong warm-up và chỉ trả
+200 sau generation/embedding hợp lệ, đúng các digest đã pin và còn loaded.
+Request đồng thời chia sẻ metadata probe; hủy một HTTP reader không hủy probe
+của worker/readers khác. `/health` vẫn độc lập. Không chạy warm-up trong request
+HTTP hoặc tự retry câu hỏi sau phục hồi. Một lỗi provider từ `/ask` cũng đóng
+readiness cho tới khi worker kiểm tra lại.
+
+`/ready` bổ sung object `recovery` trên cả response 200 và 503:
+
+- `retry_count`: số lượt phục hồi đã bắt đầu trong đợt lỗi hiện tại, gồm lượt
+  đang thực hiện. Không tính warm-up khởi động ban đầu; reset về 0 khi ready
+  hoặc worker dừng, không phải bộ đếm toàn vòng đời API.
+- `retry_in_progress`: đang thực hiện một lượt phục hồi; warm-up ban đầu là
+  false, warm-up phục hồi là true. Khi đang chờ backoff thì false.
+- `next_retry_in_seconds`: thời gian còn lại đến lịch thức của worker khi
+  đang `failed`, tính từ đồng hồ đơn điệu và chặn dưới ở 0. Giá trị null khi
+  đang warm-up, ready, hoặc chưa có lịch; không phải ETA hoàn tất inference.
+
+FE dùng telemetry này để hiển thị **Đang tự phục hồi**, số lần thử và bộ đếm
+ngược tại khung hỏi đáp/trang hệ thống. Countdown được neo tại lúc nhận response
+readiness, không bị cộng thêm thời gian chờ health request chậm và không phụ
+thuộc đồng hồ lịch của máy khách. Đây là ước tính từ snapshot gần nhất; khi về
+0, FE chờ trạng thái mới. Polling và số lượt warm-up không thay đổi do countdown.
+
+Inventory được xác minh lại trước mỗi lượt recovery để từ chối missing/remote/
+duplicate models và digest sai/đổi, trước inference mới. Khi đã chọn, pin
+generation digest và toàn bộ embedding space giữ nguyên cho tới khi API restart;
+không tự đổi revision hoặc re-embed index. Thay model chủ động vẫn cần operator
+xác nhận cấu hình/restart. Không giữ model resident vô thời hạn: keep-alive của
+Ollama vẫn áp dụng. Không tự pull, restart daemon hay fallback cloud. Timeout/
+cancel phía client không chứng minh compute phía server đã dừng. Giới hạn này
+không thay đổi R1/quality acceptance lịch sử bên dưới.
+
+FE Next.js và trang HTML demo tự kiểm tra lại readiness khi đang phục hồi, giữ
+câu hỏi đã soạn và mở nút gửi khi ready, không cần reload hoặc restart API.
 
 Warm-up tự động áp dụng cho API startup và CLI R1. CLI generation `apps.llm`
 giữ request deadline/retry hiện có; có thể warm-up tường minh trước khi dùng:

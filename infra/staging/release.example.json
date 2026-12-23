@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "release_id": "replace-with-unique-release-id",
+  "git_commit": "REPLACE_WITH_40_LOWERCASE_HEX",
+  "api_image": "ghcr.io/owner/repository/api@sha256:REPLACE_WITH_64_LOWERCASE_HEX",
+  "ollama_image": "ollama/ollama@sha256:REPLACE_WITH_64_LOWERCASE_HEX",
+  "generation": {
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "REPLACE_WITH_64_LOWERCASE_HEX_FROM_API_TAGS"
+  },
+  "embedding": {
+    "name": "qwen3-embedding:0.6b",
+    "digest": "REPLACE_WITH_64_LOWERCASE_HEX_FROM_API_TAGS"
+  },
+  "embedding_dimensions": 1024,
+  "api_port": 18000,
+  "gpu": true
+}

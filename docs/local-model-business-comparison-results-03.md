@@ -6,6 +6,13 @@ Ollama có latency request thấp hơn và headroom VRAM lớn hơn trong hai c�
 đang triển khai. vLLM có lợi thế thời gian nhận content đầu dưới tải client 2.
 Cả hai vẫn có lỗi nghiệp vụ nghiêm trọng nên chưa đạt quality gate.
 
+**Trạng thái sản phẩm: nền tảng AI có kiểm thử và thực nghiệm, chưa production-ready.**
+Lần chạy guard tiếp theo `business-qa-guarded-v1-01` kết thúc `FAILED` với
+`TimeoutError`, `backends: {}`; chưa có kết quả hoàn chỉnh chứng minh guard đã
+khắc phục chất lượng. Chưa có held-out acceptance. Xem
+[demo và các cổng nghiệm thu còn mở](product-demo.md); không gộp lần chạy guard
+thất bại vào số đo lượt 03 bên dưới.
+
 Đây là kết quả trên RTX 4060 8188 MiB, driver 617.14, desktop thông thường còn
 chạy; không phải máy GPU cô lập hoặc benchmark chỉ thay riêng engine. vLLM 0.35.0
 trong WSL2 dùng Qwen3-4B-Instruct-2507 AWQ/compressed-tensors; Ollama 0.40.25 dùng

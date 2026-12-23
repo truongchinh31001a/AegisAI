@@ -35,3 +35,15 @@ evals/runs/
 *.log
 .DS_Store
 Thumbs.db
+
+# Next.js frontend
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+apps/web/coverage/
+apps/web/playwright-report/
+apps/web/test-results/
+
+# Staging transaction state (must live outside disposable CI checkouts).
+.staging/

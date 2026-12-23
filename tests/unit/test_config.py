@@ -21,6 +21,8 @@ def test_settings_defaults() -> None:
         "ollama_embedding_dimensions": 1024,
         "ollama_warmup_timeout_seconds": 180.0,
         "ollama_warmup_total_seconds": 300.0,
+        "ollama_recovery_poll_seconds": 5.0,
+        "ollama_recovery_max_backoff_seconds": 60.0,
         "ollama_drain_timeout_seconds": 30.0,
         "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
         "vllm_base_url": HttpUrl("http://127.0.0.1:18080"),
@@ -51,6 +53,8 @@ def test_environment_overrides_application_settings(monkeypatch: pytest.MonkeyPa
         "ollama_embedding_dimensions": 1024,
         "ollama_warmup_timeout_seconds": 180.0,
         "ollama_warmup_total_seconds": 300.0,
+        "ollama_recovery_poll_seconds": 5.0,
+        "ollama_recovery_max_backoff_seconds": 60.0,
         "ollama_drain_timeout_seconds": 30.0,
         "ollama_base_url": HttpUrl("http://127.0.0.1:11434"),
         "vllm_base_url": HttpUrl("http://127.0.0.1:18080"),
@@ -95,6 +99,10 @@ def test_dotenv_loading_and_configuration_precedence(
         ("OLLAMA_WARMUP_TIMEOUT_SECONDS", "0", "ollama_warmup_timeout_seconds"),
         ("OLLAMA_WARMUP_TOTAL_SECONDS", "361", "ollama_warmup_total_seconds"),
         ("OLLAMA_WARMUP_TOTAL_SECONDS", "nan", "ollama_warmup_total_seconds"),
+        ("OLLAMA_RECOVERY_POLL_SECONDS", "0", "ollama_recovery_poll_seconds"),
+        ("OLLAMA_RECOVERY_POLL_SECONDS", "61", "ollama_recovery_poll_seconds"),
+        ("OLLAMA_RECOVERY_POLL_SECONDS", "nan", "ollama_recovery_poll_seconds"),
+        ("OLLAMA_RECOVERY_MAX_BACKOFF_SECONDS", "301", "ollama_recovery_max_backoff_seconds"),
     ],
 )
 def test_invalid_environment_is_rejected(
@@ -128,6 +136,11 @@ def test_unknown_dotenv_key_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValidationError) as error:
         Settings()
     assert error.value.errors()[0]["type"] == "extra_forbidden"
+
+
+def test_recovery_backoff_must_cover_poll_interval() -> None:
+    with pytest.raises(ValidationError):
+        Settings(ollama_recovery_poll_seconds=10, ollama_recovery_max_backoff_seconds=5)
 
 
 @pytest.mark.parametrize(

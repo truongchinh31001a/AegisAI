@@ -3,7 +3,25 @@
 Local model evaluation: [Vietnamese business Q&A, vLLM versus Ollama](docs/local-model-business-comparison.md).
 Latest measured results: [comparison run 03](docs/local-model-business-comparison-results-03.md).
 
-**Secure, Cost-Aware and Evaluation-Driven Agent Harness**
+**Nền tảng AI có kiểm thử và thực nghiệm — chưa production-ready.**
+
+Staging deployment: [API Docker image, Compose with Ollama, release manifests,
+smoke tests and rollback](docs/staging-deployment.md). The workflow requires an
+explicitly provisioned Linux runner; live Ollama/GPU deployment acceptance is pending.
+
+Local user demo: run the API below and open [`/demo`](http://127.0.0.1:8000/demo),
+or call `POST /ask`. This is an unverified Ollama text-generation demo, with no
+RAG, BNPL data or tool access. See [demo usage and acceptance status](docs/product-demo.md).
+
+Next.js frontend: see [setup and checks](apps/web/README.md). Run the backend on
+`127.0.0.1:8000`, then `cd apps/web`, `npm ci`, and `npm run dev`; open
+[the Vietnamese workspace](http://127.0.0.1:3000). The frontend includes Q&A,
+live service status and usage guidance for the same local, unverified demo.
+
+Quality acceptance remains open: comparison run 03 still has serious business
+errors; the subsequent guarded run failed with `TimeoutError`; no held-out
+acceptance has been completed. Automated tests and local experiments do not
+establish production readiness.
 
 AegisAI is an independent AI infrastructure platform whose core product will be a
 reusable agent harness. The first planned business use case is financial risk
@@ -103,7 +121,8 @@ coherence, with additional local crash/recovery regressions.
 P4-09 separates backend epoch/attempt/outcome authority into its own SQLite file;
 authenticated lookup works while the ownership journal is unavailable.
 Live provider acceptance and durable worker integration remain pending.
-Implemented: validated settings, a FastAPI application factory, `/health`,
+Implemented: validated settings, a FastAPI application factory, `/health`, `/ready`,
+the local `/demo` page and `POST /ask` text-generation endpoint,
 shared contracts, typed errors, automated tests, development tooling and a
 GitHub Actions workflow. See [shared contracts and error semantics](docs/contracts.md).
 The LLM foundation has a deterministic fake, native Ollama adapter and optional
@@ -129,8 +148,9 @@ and compatibility cases; 42 reproduced failures on the P5-03 baseline. See the
 P6-01 adds 104 structured-summary verification cases; live acceptance and the
 remaining scope are recorded separately in the test plan.
 R0/R1 adds 40 offline runner/adapter regressions and a separately recorded local live subset.
-The full local suite has **3079 passing tests**; Ruff lint/format and strict mypy
-(125 source files) pass.
+Offline checks use Ruff lint/format, strict mypy and pytest (commands below).
+Historical check counts in acceptance reports apply to their recorded checkouts;
+they do not constitute business-quality or held-out acceptance for this version.
 
 ## Run the opt-in R0/R1 live Ollama subset
 
@@ -448,6 +468,8 @@ process environment variables are ignored. Local `.env` files are ignored by Git
 | `OLLAMA_EMBEDDING_DIMENSIONS` | `1024` | Embedding space dimension, 1–4096; re-embed when changing space |
 | `OLLAMA_WARMUP_TIMEOUT_SECONDS` | `180` | Deadline per warm-up call, maximum 180 seconds |
 | `OLLAMA_WARMUP_TOTAL_SECONDS` | `300` | Total warm-up deadline, maximum 360 seconds |
+| `OLLAMA_RECOVERY_POLL_SECONDS` | `5` | API background readiness interval and initial retry delay, maximum 60 seconds |
+| `OLLAMA_RECOVERY_MAX_BACKOFF_SECONDS` | `60` | Capped exponential warm-up retry delay, at least the poll interval, maximum 300 seconds |
 | `OLLAMA_DRAIN_TIMEOUT_SECONDS` | `30` | Close admission and wait for composed active calls; maximum 180 seconds |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | HTTP(S) origin; no credentials, query, fragment or path |
 | `VLLM_BASE_URL` | `http://127.0.0.1:18080` | Loopback HTTP origin for the opt-in WSL pilot |
@@ -480,8 +502,12 @@ pass on the recorded host; cooperative disconnect has separate runner evidence.
 
 API startup warms both Qwen3 models in the background. `/health` remains liveness;
 `/ready` returns 503 until real chat and embedding inference succeeds, then 200
-while both selected digests remain loaded. After failure or eviction, restart the API
-to initialize again. See [warm-up/readiness and R1 evidence](docs/ollama-warmup-readiness.md).
+while both selected digests remain loaded. An API-owned background worker checks
+readiness and automatically warms both models again after an outage or eviction,
+with bounded attempts and capped exponential retry delays. FE readiness polling
+reenables sending after recovery, without an API restart or replaying questions.
+Selected digests remain pinned; replacing model revisions requires explicit
+operator configuration/restart. See [warm-up, recovery and R1 evidence](docs/ollama-warmup-readiness.md).
 
 ## Run a local LLM with Ollama
 
@@ -551,6 +577,23 @@ Expected HTTP **200**:
 
 This endpoint reports application liveness only. It performs no checks of
 databases, models, GPUs, providers or other external systems.
+
+Open [the Vietnamese demo](http://127.0.0.1:8000/demo) after `/ready` returns 200,
+or ask a question directly:
+
+```powershell
+$body = @{ question = "Giải thích ngắn gọn kiểm thử AI là gì." } | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:8000/ask -Method Post -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+```
+
+Responses include `answer`, `provider`, `model`, measured `usage`,
+`verification_status: "unverified"` and an experimental-status notice. The API
+accepts only `question` (1–4,000 characters), pins the server-configured Ollama
+model and caps output at 512 tokens with a 90-second request deadline. Not-ready
+models return 503; timeouts return 504; invalid completions return 502.
+Only Ollama is supported by this demo; no cloud fallback is selected.
+Keep this unauthenticated development API bound to loopback; use synthetic,
+non-sensitive questions. See [the full contract and limits](docs/product-demo.md).
 
 ## Development checks
 

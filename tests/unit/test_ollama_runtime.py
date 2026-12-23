@@ -214,7 +214,7 @@ async def test_api_liveness_stays_available_while_warming_and_readiness_detects_
 
 
 @pytest.mark.asyncio
-async def test_api_initialization_error_returns_safe_503_until_restart() -> None:
+async def test_api_initialization_error_returns_safe_503_during_recovery_backoff() -> None:
     from apps.api.main import create_app
 
     done = asyncio.Event()
@@ -231,7 +231,11 @@ async def test_api_initialization_error_returns_safe_503_until_restart() -> None
             await done.wait()
             response = await client.get("/ready")
             assert response.status_code == 503
-            assert response.json() == {"status": "failed", "error_code": "INVALID_INPUT"}
+            data = response.json()
+            assert data["status"] == "failed" and data["error_code"] == "INVALID_INPUT"
+            assert data["recovery"]["retry_count"] == 0
+            assert data["recovery"]["retry_in_progress"] is False
+            assert 0 <= data["recovery"]["next_retry_in_seconds"] <= 5
             assert (await client.get("/health")).status_code == 200
 
 

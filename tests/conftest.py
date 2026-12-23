@@ -24,6 +24,8 @@ def isolated_settings_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
         "OLLAMA_EMBEDDING_DIMENSIONS",
         "OLLAMA_WARMUP_TIMEOUT_SECONDS",
         "OLLAMA_WARMUP_TOTAL_SECONDS",
+        "OLLAMA_RECOVERY_POLL_SECONDS",
+        "OLLAMA_RECOVERY_MAX_BACKOFF_SECONDS",
         "OLLAMA_DRAIN_TIMEOUT_SECONDS",
         "VLLM_BASE_URL",
         "VLLM_API_KEY",

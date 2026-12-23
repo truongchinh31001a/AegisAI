@@ -32,3 +32,55 @@ jobs:
           uv run mypy aegis apps --platform win32
       - name: Pytest
         run: uv run pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install locked frontend dependencies
+        run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Vitest
+        run: npm test
+      - name: Next.js production build
+        run: npm run build
+      - name: Install browser for UI checks
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and mobile UI checks
+        run: npm run test:e2e
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.5'
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - name: Validate CPU and GPU Compose profiles
+        run: uv run pytest -q tests/integration/test_staging_compose.py
+      - name: Build API runtime image
+        run: docker build --tag aegis-api:ci .
+      - name: Verify non-root read-only image and HTTP liveness
+        env:
+          STAGING_TEST_IMAGE: aegis-api:ci
+        run: uv run pytest -q tests/integration/test_staging_image.py
