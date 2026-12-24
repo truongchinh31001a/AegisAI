@@ -1,5 +1,10 @@
 # P6-03 versioned summary-verifier conformance evaluation
 
+P6-04 [offline review](phase-six-acceptance.md) adds final-reader deadline/cancel
+guards and preserves independently valid incurred usage even when an observation
+envelope is malformed. Such rows still fail; invalid/missing usage stays unknown.
+Pinned dataset/config and historical P6-03 counts below remain unchanged.
+
 P6-03 implements an offline EVAL-03/04/05 subset over the existing P6-01
 deterministic verifier. It adds a **public synthetic dev dataset**, pinned config,
 one-system evaluation runner and checked report reader. This is verifier

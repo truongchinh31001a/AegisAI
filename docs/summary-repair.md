@@ -1,5 +1,12 @@
 # P6-02 bounded fake summary repair
 
+P6-04 [offline review](phase-six-acceptance.md) tightens release and history
+validation: deadline/cancel guards after final decode, no continued history after
+unsafe evidence/repeated failed output, and per-reply admission before another
+call. Retained ledger/scope/budget, advancing revision and cumulative local charges
+are required; other accepted task work may still settle unused capacity. Existing
+fields/versions/limits and historical P6-02 evidence below remain unchanged.
+
 This local Phase 6 task implements an **offline EVAL-02 subset** over the
 [P6-01 structured-summary verifier](verification.md). It adds a bounded
 verify → repair → reverify loop and an explicit fake-only app composition. It

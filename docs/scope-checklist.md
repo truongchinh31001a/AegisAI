@@ -376,6 +376,10 @@ Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn t
   bounded runner; oracle-free case input, declared family/content split guards,
   all planned cases/denominators, unknown usage và external report pin checks.
   Xem [scope/labels/pending gates](summary-evaluation.md); không đóng dataset 120 tasks.
+- [x] P6-04 offline review: final decode/reader deadline-cancel guards, consistent
+  repair history/receipt admission và malformed-output incurred usage; 34 cases mới,
+  trong đó 21 fail đã tái hiện trên baseline. [Offline matrix](phase-six-acceptance.md)
+  chỉ nghiệm thu named subsets; full Phase 6/S08/FR-08/G5 và gate thật vẫn pending.
 - [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
 - [x] P2-06 subset: deterministic exact-excerpt/schema/citation publication checks;
   không kiểm arbitrary claims, semantic truth/conflicts hoặc numerical derivations.

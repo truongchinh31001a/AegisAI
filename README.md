@@ -153,6 +153,11 @@ P6-02 adds 83 bounded fake repair cases, reusing scoped dispatch/reservations an
 independent verification; its real-model/task-publication gates remain pending.
 P6-03 adds a separate versioned summary-verifier conformance dataset/runner and
 externally pinned report reader; full task/repair/held-out quality acceptance remains open.
+P6-04 adds 34 failure/regression cases and the
+[Phase 6 offline acceptance matrix](docs/phase-six-acceptance.md), including final
+release guards, repair-history admission and preserved malformed-output usage.
+P6-04 validation: **3651 passed, 1 opt-in image test skipped**; Ruff lint/format,
+strict mypy (151 source files), build and three wheel smokes pass.
 P6-03 validation: **3617 passed, 1 opt-in image test skipped**; Ruff lint/format,
 strict mypy (151 source files), build and wheel smoke pass.
 P6-02 validation: **3534 passed, 1 skipped** (opt-in built-container acceptance);
@@ -213,6 +218,11 @@ The separate P6-03 [summary evaluation](docs/summary-evaluation.md) runs with
 including rejection/incomplete/denial behavior. Expected labels stay outside system
 inputs; failed trials remain in metrics and absent held-out data fails explicitly.
 It makes no model call and does not measure financial-answer or repair quality.
+
+P6-04 [reviews these offline boundaries](docs/phase-six-acceptance.md). Final
+validation remains inside deadline/cancel checks, inconsistent repair replies stop
+before another call, and malformed evaluation output retains valid incurred usage.
+The full Phase 6/G5, real task/repair and held-out gates remain pending.
 
 ## Review authorized exact caching
 

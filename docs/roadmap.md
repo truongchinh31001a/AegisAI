@@ -30,6 +30,7 @@ P5-04 reviews local cache/router/dispatch failures and records an offline accept
 P6-01 starts shared verification and independent deterministic synthetic-summary checks.
 P6-02 adds bounded fake repair and fresh verification using retained gateway reservations.
 P6-03 adds a versioned public summary-conformance dataset, bounded runner and external report checks.
+P6-04 reviews Phase 6 failure/regression boundaries and records the offline acceptance matrix.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -39,7 +40,7 @@ P6-03 adds a versioned public summary-conformance dataset, bounded runner and ex
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
-| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P2-05 retrieval; P6-01 verifier, P6-02 fake repair and P6-03 conformance dataset/runner; full task/semantic/live/held-out/benchmark gates pending |
+| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P6-01–04 summary verifier, fake repair, conformance dataset/runner and offline failure review; full task/semantic/live/held-out/benchmark gates pending |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
@@ -719,3 +720,32 @@ build and wheel smoke pass. Full task/repair evaluation,
 source/auth/oracle, semantic/artifact verification and full Phase6/S08/FR08/G5/
 E2E/AT/BEN acceptance remain pending. P6-03 composition uses no Docker daemon,
 Ollama or submitted code. All 18 sandbox isolation scenarios remain NOT_RUN.
+
+## P6-04 Phase 6 failure review and offline acceptance matrix
+
+This local review covers P6-01 structured summaries, P6-02 bounded fake repair and
+P6-03 public conformance evaluation. It adds **34 regression cases**, with **21
+failures observed on baseline e181de5 before fixes** and thirteen further admission,
+error and compatibility controls. Final repair result decoding and final external
+report reading now remain inside elapsed-deadline/cancellation guards. A saved
+repair history cannot continue past unsafe evidence or a repeated failed candidate.
+Each fake reply is admitted before advancing, with retained ledger/scope/budget,
+revision progress, unique local receipts and cumulative charge coverage. Malformed
+evaluation envelopes keep valid incurred usage while still failing the row.
+
+Only three production modules change; fields/versions/limits, fixtures/oracles,
+pinned public dataset/config and live compositions are unchanged. Other task work
+may settle unused capacity, so global tokens/USD are not incorrectly required to
+increase. The focused Phase 6/architecture suite has **317 passing tests**; Ruff
+lint/format and strict mypy (151 source files) pass. Full local suite: **3,651
+passed, 1 skipped** (existing built-container gate needs STAGING_TEST_IMAGE);
+build and all three wheel smokes pass. See the
+[offline acceptance matrix](phase-six-acceptance.md) and
+[ADR 0019](adr/0019-phase-six-failure-review.md).
+
+Only named offline subsets are accepted. Full Phase 6/S08/FR-08/G5, full task/repair
+evaluation, 120-task unseen held-out data, representative model/quality/billing,
+production auth/oracle/BNPL, durable worker/budget/recovery, semantic/artifact
+verification and E2E/AT/BEN remain pending. Prior local live/Compose acceptance
+stays separate; all eighteen sandbox isolation scenarios remain NOT_RUN. This
+review adds no Docker daemon/Ollama connection or submitted code execution.

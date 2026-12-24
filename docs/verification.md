@@ -1,5 +1,9 @@
 # P6-01 deterministic structured-summary verification
 
+P6-04 records the [Phase 6 offline acceptance review](phase-six-acceptance.md).
+The verifier itself and pinned fixtures remain unchanged. Full Phase 6/G5 and
+real/semantic/task-publication gates stay pending.
+
 P6-02 adds a separate [bounded fake repair composition](summary-repair.md), reusing
 this verifier unchanged. Counts and no-repair limits below describe P6-01.
 Real repair/task publication and full G5 remain pending; prior local live/Compose

@@ -82,6 +82,10 @@ P6-03 adds [public summary-verifier conformance evaluation](summary-evaluation.m
 typed independent outcome labels, split guards, bounded oracle-free trials,
 explicit metrics and an externally pinned report reader. Apps composes the actual
 P6-01 verifier; no model or task-production path is added.
+P6-04 [reviews offline release/history/accounting boundaries](phase-six-acceptance.md).
+It adds no module/service: final result/report validation stays inside deadline/
+cancel guards, repair replies are admitted before advancing, and malformed
+evaluation output preserves valid usage while still failing the case.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -483,3 +487,11 @@ runs with fresh synthetic authorities; no model generation occurs. Full task/
 repair/held-out/model-quality/G5 acceptance and prior live/Compose evidence remain
 separate. Pages07-38 are historical snapshots; pages01/06 carry current summaries.
 Diagram validation is structural only; no visual renderer ran.
+
+Page **40 Phase 6 review P6-04** records final validation/release guards, shared
+repair-history consistency, early fake reply admission and retained malformed-
+output usage. It adds no module/service or real composition. The
+[Phase 6 offline matrix](phase-six-acceptance.md) accepts only named subsets and
+keeps full task/real/held-out/G5 gates pending. Prior local live/Compose evidence
+remains separate. Pages07-39 are historical snapshots; pages01/06 summarize current
+status. Diagram checks are structural; no visual renderer ran.

@@ -1,6 +1,7 @@
 """Verify -> bounded fake repair -> reverify, with one shared invocation deadline."""
 
 import asyncio
+from decimal import Context, localcontext
 from hashlib import sha256
 
 from pydantic import ValidationError
@@ -22,6 +23,7 @@ from aegis.core.repair import (
     SummaryRepairRequest,
     SummaryRepairResult,
     SummaryVerifier,
+    summary_repairable,
 )
 from aegis.core.verification import (
     SummaryVerificationReport,
@@ -58,6 +60,41 @@ class BoundedSummaryRepair:
             return sha256(text.encode()).hexdigest()
         except UnicodeError:
             raise InvalidInputError() from None
+
+    @staticmethod
+    def _admit_result(raw: object, prior: list[FakeDispatchResult]) -> FakeDispatchResult:
+        try:
+            result = FakeDispatchResult.model_validate(raw)
+        except ValidationError:
+            raise VerificationFailedError() from None
+        if (
+            len(result.attempts) != 1
+            or len(result.response.messages) != 1
+            or result.response.structured_action is not None
+            or result.attempts[0].target.provider != "fake"
+            or result.attempts[0].target.residency != "local"
+        ):
+            raise VerificationFailedError()
+        current = result.accounting
+        if prior:
+            first, previous = prior[0].accounting, prior[-1].accounting
+            if (current.ledger_id, current.scope_hash, current.budget) != (
+                first.ledger_id,
+                first.scope_hash,
+                first.budget,
+            ) or current.revision <= previous.revision:
+                raise VerificationFailedError()
+        receipts = tuple(r.attempts[0].reservation for r in (*prior, result))
+        with localcontext(Context(prec=50)):
+            cost = sum(r.charged.cost_usd for r in receipts)
+        if (
+            len({r.reservation_id for r in receipts}) != len(receipts)
+            or current.charged.calls < len(receipts)
+            or current.charged.tokens < sum(r.charged.tokens for r in receipts)
+            or current.charged.cost_usd < cost
+        ):
+            raise VerificationFailedError()
+        return result
 
     async def run(
         self, scope: SummaryVerificationScope, text: str, principal: Principal
@@ -109,9 +146,7 @@ class BoundedSummaryRepair:
                     if report.status == "INCOMPLETE":
                         state, reason = "INCOMPLETE", "MISSING_DATA"
                         break
-                    if report.checks[0].outcome == "PASS" and any(
-                        c.outcome != "PASS" for c in report.checks[1:4]
-                    ):
+                    if not summary_repairable(report):
                         state, reason = "FAILED", "UNTRUSTED_EVIDENCE"
                         break
                     if report.candidate_hash in {r.candidate_hash for r in reports[:-1]}:
@@ -133,18 +168,7 @@ class BoundedSummaryRepair:
                     finally:
                         _cancelled()
                     remaining()
-                    try:
-                        result = FakeDispatchResult.model_validate(raw_result)
-                    except ValidationError:
-                        raise VerificationFailedError() from None
-                    if (
-                        len(result.attempts) != 1
-                        or len(result.response.messages) != 1
-                        or result.response.structured_action is not None
-                        or results
-                        and result.accounting.ledger_id != results[0].accounting.ledger_id
-                    ):
-                        raise VerificationFailedError()
+                    result = self._admit_result(raw_result, results)
                     results.append(result)
                     text = result.response.messages[0].content
                     self._text(text)
@@ -153,7 +177,7 @@ class BoundedSummaryRepair:
                 if await verify(text) != report:
                     raise VerificationFailedError()
                 remaining()
-                return SummaryRepairResult.model_validate(
+                result_value = SummaryRepairResult.model_validate(
                     {
                         "config": self._config,
                         "scope": scope,
@@ -166,6 +190,8 @@ class BoundedSummaryRepair:
                         "candidate": text if state == "VERIFIED" else None,
                     }
                 )
+                remaining()
+                return result_value
         except TimeoutError:
             raise OperationTimeoutError() from None
         except AegisError:

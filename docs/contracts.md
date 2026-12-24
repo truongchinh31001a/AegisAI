@@ -399,3 +399,18 @@ the external input plan as well as internal consistency, catching coordinated
 row/plan omissions or changed pins even after rehashing. These are conformance
 artifacts, not authenticated verification results or production policy credentials.
 See [dataset/check semantics and limits](summary-evaluation.md).
+
+## P6-04 semantic validation review
+
+Fields, versions and configured bounds remain unchanged. Core repair requests and
+result histories share the same repairability rule. Every intermediate candidate
+must permit repair and be distinct from preceding failed candidates; saved history
+cannot claim a later success after an earlier required stop. The evaluation loop
+also admits each single local fake receipt before advancing, requiring retained
+ledger/scope/budget, revision progress, unique receipts and cumulative local charge
+coverage. This consistency checking is not receipt authenticity or a new budget.
+
+Final result/report validation is followed by fresh deadline/cancel checks before
+release. A malformed evaluation envelope still fails, but its independently valid
+Usage is retained for aggregation; invalid measurements stay unknown. See the
+[Phase 6 offline acceptance matrix](phase-six-acceptance.md).

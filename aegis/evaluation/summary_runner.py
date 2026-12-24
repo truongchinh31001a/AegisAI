@@ -40,9 +40,9 @@ def _cancelled() -> None:
         raise asyncio.CancelledError()
 
 
-def _error_usage(error: AegisError) -> Usage:
+def _usage(value: object) -> Usage:
     try:
-        return Usage.model_validate(error.usage)
+        return Usage.model_validate(value)
     except ValidationError:
         return Usage()
 
@@ -159,12 +159,20 @@ class SummaryEvaluationRunner:
                     observation = SummaryEvalObservation.model_validate(raw)
                 except ValidationError:
                     invalid = True
-                    observation = SummaryEvalObservation(error_code=ErrorCode.VERIFICATION_FAILED)
+                    measured = (
+                        raw.usage
+                        if isinstance(raw, SummaryEvalObservation)
+                        else (raw.get("usage") if isinstance(raw, dict) else None)
+                    )
+                    observation = SummaryEvalObservation(
+                        error_code=ErrorCode.VERIFICATION_FAILED,
+                        usage=_usage(measured),
+                    )
             except TimeoutError:
                 observation = SummaryEvalObservation(error_code=ErrorCode.TIMEOUT)
             except AegisError as error:
                 observation = SummaryEvalObservation(
-                    error_code=error.code, usage=_error_usage(error)
+                    error_code=error.code, usage=_usage(error.usage)
                 )
             except Exception:
                 observation = SummaryEvalObservation(error_code=ErrorCode.INTERNAL_ERROR)
@@ -204,4 +212,10 @@ class SummaryEvaluationRunner:
         _cancelled()
         if loop.time() >= deadline:
             raise OperationTimeoutError()
-        return validate_summary_report(payload, dataset, config)
+        try:
+            report = validate_summary_report(payload, dataset, config)
+        finally:
+            _cancelled()
+        if loop.time() >= deadline:
+            raise OperationTimeoutError()
+        return report

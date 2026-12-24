@@ -24,6 +24,14 @@ class SummaryRepairConfig(Contract):
     timeout_seconds: Annotated[float, Field(strict=True, gt=0, le=180)] = 20.0
 
 
+def summary_repairable(report: SummaryVerificationReport) -> bool:
+    """Only failed schema/numeric claims may advance to another repair call."""
+    return report.status == "FAILED" and (
+        report.checks[0].outcome != "PASS"
+        or all(check.outcome == "PASS" for check in report.checks[1:4])
+    )
+
+
 class SummaryRepairRequest(Contract):
     scope: SummaryVerificationScope
     candidate: RepairText = Field(repr=False)
@@ -32,11 +40,9 @@ class SummaryRepairRequest(Contract):
     @model_validator(mode="after")
     def failed_candidate(self) -> Self:
         if (
-            self.report.status != "FAILED"
+            not summary_repairable(self.report)
             or self.report.scope_hash != verification_digest(self.scope)
             or self.report.candidate_hash != sha256(self.candidate.encode()).hexdigest()
-            or self.report.checks[0].outcome == "PASS"
-            and any(c.outcome != "PASS" for c in self.report.checks[1:4])
         ):
             raise ValueError("Repair requires a failed report bound to this exact candidate/scope")
         return self
@@ -81,7 +87,8 @@ class SummaryRepairResult(Contract):
         if (
             len(self.reports) != len(self.attempts) + 1
             or len(self.attempts) > self.config.max_repairs
-            or any(report.status != "FAILED" for report in self.reports[:-1])
+            or any(not summary_repairable(report) for report in self.reports[:-1])
+            or len({report.candidate_hash for report in self.reports[:-1]}) != len(self.reports) - 1
             or any(
                 (r.scope_hash, r.principal_hash, r.reference_hash, r.revision)
                 != (

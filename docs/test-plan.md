@@ -1237,6 +1237,42 @@ worker/budget/recovery và full Phase 6/S08/FR-08/G5/E2E/AT/BEN **PENDING**. Kh�
 thay local live/Compose evidence đã có. Composition P6-03 không kết nối Docker
 daemon/Ollama hay chạy submitted code; 18 sandbox isolation cases giữ **NOT_RUN**.
 
+### P6-04 — Phase 6 failure/regression review và offline acceptance matrix
+
+Baseline `e181de5`: **3617 passed, 1 existing opt-in image skip**. Thêm
+[`test_phase_six_regressions.py`](../tests/integration/test_phase_six_regressions.py)
+với **34 cases**: **21 fail đã tái hiện trước khi sửa**, 13 admission/error/
+compatibility controls bổ sung. Focused Phase 6 + architecture: **317 passed**;
+Ruff lint/format và strict mypy **151 source files** pass. Không đổi fixture/oracle,
+pinned dataset/config, schema fields/versions/limits hoặc real execution paths.
+Full suite: **3651 passed, 1 skipped**; Ruff lint/format, mypy, build và ba wheel
+smoke ngoài checkout pass. Built-container acceptance test có sẵn skip vì chưa set
+`STAGING_TEST_IMAGE`; original fixtures/dataset/config và 18 NOT_RUN cases giữ nguyên.
+
+| Plan / reproduced gap | Assertion / evidence |
+| --- | --- |
+| EVAL-02 final release | Virtual elapsed time qua final repair result decode, cả initial-pass và repaired; phải timeout trước caller publication |
+| EVAL-05 final report release | Final external reader vượt deadline/cancel hoặc cancel+throw; không trả completed report sau deadline và không mask cancellation |
+| EVAL-01/02 history consistency | Rehashed history không được tiếp tục sau unsafe SCOPE/PROVENANCE/EVIDENCE hoặc repeated failed candidate; shared repairability rule không bỏ mandatory stop |
+| EVAL-02/GAT-06 admission | Mỗi reply trước call kế: local fake target, retained ledger/scope/budget, advancing revision, unique receipt IDs, cumulative calls/tokens/USD coverage; sai thì stop trước fake call thứ ba |
+| EVAL-04 incurred usage | Malformed dict/model observation vẫn fail nhưng giữ valid known/partial/zero usage; missing/invalid measurement vẫn unknown, không tự zero |
+| Shared-task compatibility | Other accepted work settle unused capacity làm global tokens/USD giảm vẫn hợp lệ; không nhầm với budget identity drift hoặc thiếu local charge |
+
+```powershell
+uv run pytest -q tests/integration/test_phase_six_regressions.py
+uv run python -m apps.verification_smoke
+uv run python -m apps.summary_repair_smoke
+uv run python -m apps.summary_eval
+```
+
+[Phase 6 offline matrix](phase-six-acceptance.md) chỉ nghiệm thu named subsets
+EVAL-01–05. Final-validator/clock fault injection không chứng minh remote atomic
+publication, hard preemption, crash/storage recovery hay receipt authenticity.
+Giữ nguyên prior local live/Compose acceptance và 18 isolation cases NOT_RUN.
+Full Phase 6/S08/FR-08/G5, full task/repair evaluation, 120-task unseen held-out,
+real model/BNPL/auth/oracle/billing, durable worker/budget, semantic/artifact/PDF,
+E2E/AT/BEN **PENDING**. Xem [ADR 0019](adr/0019-phase-six-failure-review.md).
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có
