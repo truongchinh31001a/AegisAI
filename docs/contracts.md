@@ -367,3 +367,19 @@ cannot supply numeric passes. A payload hash validates internal consistency, not
 authenticity or current permission. Reports contain no raw candidate/expected data.
 Saved reports require a fresh verification call before reuse. See
 [verification semantics and limits](verification.md).
+
+## P6-02 bounded fake summary repair
+
+[`aegis.core.repair`](../aegis/core/repair.py) adds SummaryRepairConfig/Request/Result,
+SummaryVerifier and a one-call fake SummaryRepairPort. A request binds an exact
+FAILED report to candidate bytes and scope; checked source/evidence binding errors
+cannot be repaired. Config allows 0–4 repairs, bounded candidate size/deadline.
+Reports retain one scope/principal/reference/revision across attempts. Only a fresh
+PASSED candidate may be returned; incomplete/failed outcomes contain no raw text.
+
+Results require one report per initial/repaired candidate, unique settled receipts,
+the same retained ledger and task charges covering all invocation receipts within
+budget. Reports remain consistency metadata, not a task success or permission
+credential. Apps supplies current source/dispatch checks, existing gateway holds
+and single local fake generation. No SDK, real repair, task-state or durable
+accounting contract is added. See [limits and pending gates](summary-repair.md).

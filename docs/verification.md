@@ -1,5 +1,10 @@
 # P6-01 deterministic structured-summary verification
 
+P6-02 adds a separate [bounded fake repair composition](summary-repair.md), reusing
+this verifier unchanged. Counts and no-repair limits below describe P6-01.
+Real repair/task publication and full G5 remain pending; prior local live/Compose
+acceptance is recorded separately and is unchanged by this offline task.
+
 P6-01 is the first local Phase 6 task breakdown from S08/FR-08 and EVAL-01/02/05.
 It adds shared verification contracts and a bounded deterministic checker for
 **synthetic BNPL per-currency summaries**. It does not complete the evaluation

@@ -1164,6 +1164,42 @@ G3/G4/live auth/source/BNPL/schema/read-only credentials/provider/Ollama/durable
 worker/cache/budget giữ mở; 18 isolation scenarios vẫn **NOT_RUN**. Không Docker
 daemon hoặc submitted code execution.
 
+### P6-02 — Bounded fake summary repair và fresh deterministic verification
+
+Baseline `894ae93` có **3452 collected tests**, gồm các commit demo/conversation/
+local Compose có sẵn. Thêm **83 cases** (13 contracts, 31 unit, 39 integration).
+Focused Phase 6 + architecture: **200 passed**; strict mypy **147 source files**.
+Full suite: **3534 passed, 1 skipped**; Ruff lint/format, mypy và build pass.
+Built-container acceptance test có sẵn skip vì chưa set `STAGING_TEST_IMAGE`.
+Wheel smoke ngoài checkout pass; source/test/docs trong package đối chiếu với checkout.
+
+| Plan / evidence | File / assertion |
+| --- | --- |
+| EVAL-02 bounded repair | `tests/integration/test_summary_repair.py`: fail→repair→pass, malformed→wrong→pass, initial pass không call, 0/1/2/4 repair limits, repeated output stop; failed/incomplete không trả candidate |
+| EVAL-01/02 missing/unsafe evidence | Integration tests: unavailable dừng INCOMPLETE; source/query/evidence sai dừng FAILED không repair; only candidate/check names vào model, không gold/oracle |
+| HAR-03/GAT-06 local subset | Existing gateway/ledger được compose: calls/tokens/USD reserve trước fake call, retained budget qua nhiều run; unknown giữ bound, accepted failure/overrun/cancel/revoke không refund; zero pending khi thoát |
+| EVAL-02 current authorization | Integration/unit: explicit repair/read/route/dispatch grant, revoke trước/sau reserve/completion/final release, fixed principal/source/oracle/revision, safe denial; không retry transient provider failures |
+| Failure/deadline regression | `tests/unit/evaluation/test_repair.py`: shared deadline across verifier/repair, actual cancel, cancel+throw, no-yield/cancel-suppressing late ports, malformed/foreign/drifting report, bad envelope, oversized output và sanitized errors |
+| FND-01/02 reader consistency | `tests/contracts/test_repair_contracts.py` + integration: config bounds/coercion, failed candidate/report/scope pins, fixed history, unique receipts/retained ledger, actual exhausted limit, exact passed text và sufficient global charges |
+
+```powershell
+uv run python -m apps.summary_repair_smoke
+uv run pytest -q tests/contracts/test_repair_contracts.py tests/unit/evaluation/test_repair.py tests/integration/test_summary_repair.py
+```
+
+Smoke là scripted fake correction, không phải measured model repair quality.
+Exceptions/cancellation không trả candidate; caller giữ ledger để đọc incurred task
+usage, không coi optional exception usage là repair-run aggregate. PASSED/VERIFIED
+chỉ thuộc structured summary; chưa wire TaskState.SUCCEEDED hoặc quyền dùng report
+cũ. Xem [scope/limits](summary-repair.md), [ADR 0017](adr/0017-bounded-summary-repair.md).
+
+Full EVAL-02/task-state integration, production repair/provider/oracle/auth, real
+tokenizer/billing bounds, durable/distributed budget/recovery/idempotency, semantic/
+artifact/PDF, 120-task held-out benchmark và full G5 **PENDING**. Không thay evidence
+[local Compose thật](local-compose-acceptance.md) đã có. Composition P6-02 không
+kết nối Docker daemon/Ollama hay chạy submitted code; 18 sandbox isolation
+scenarios vẫn **NOT_RUN**.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

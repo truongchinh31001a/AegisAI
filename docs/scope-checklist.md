@@ -366,6 +366,12 @@ Nguồn: Module 08, FR-08, §0.11, RQ1–RQ3; thiết kế từ Phase 0, hoàn t
 - [x] P6-01: thiếu dữ liệu giữ INCOMPLETE; không nhận judge vote hoặc tự khai verified;
   104 cases mới, không suy ra full task/semantic/artifact verification hoặc G5.
   Xem [scope và pending gates](verification.md).
+- [x] P6-02 offline subset: [bounded fake repair](summary-repair.md), fixed current
+  oracle qua mỗi lần verify, explicit repair/dispatch grants và retained gateway
+  reservation budget; không gửi gold vào model, không publish failed/incomplete text.
+- [x] P6-02: stop khi unavailable/untrusted evidence, repeated output, hết repair/
+  budget/deadline; 83 failure/contract/integration cases. Full task-state, real repair,
+  durable recovery và G5 chưa nghiệm thu; live/Compose evidence cũ giữ riêng.
 - [ ] Dataset v0 120 cases và ground truth được version/checksum; dev/held-out tách theo family/snapshot.
 - [x] P2-06 subset: deterministic exact-excerpt/schema/citation publication checks;
   không kiểm arbitrary claims, semantic truth/conflicts hoặc numerical derivations.

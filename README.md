@@ -91,7 +91,7 @@ or connect to it in this task.
 | Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–11 offline references/review, independent fake backend and optional local interprocess bootstrap coordinator; real runtime/auth/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | P5-01–04 exact cache, metadata routing, bounded fake dispatch/reservations and offline failure review; real/distributed, Redis/semantic/live/benchmark gates pending |
-| Evaluation Framework | `aegis.evaluation` | P2-05 synthetic retrieval oracles/runner; P6-01 independent structured-summary verification; full task/semantic/live/benchmark gates pending |
+| Evaluation Framework | `aegis.evaluation` | P2-05 retrieval runner; P6-01 verifier + P6-02 bounded fake repair; full task/semantic/live/benchmark gates pending |
 | Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
 ## Current status
@@ -149,6 +149,10 @@ and compatibility cases; 42 reproduced failures on the P5-03 baseline. See the
 [Phase 5 offline acceptance matrix](docs/phase-five-acceptance.md).
 P6-01 adds 104 structured-summary verification cases; live acceptance and the
 remaining scope are recorded separately in the test plan.
+P6-02 adds 83 bounded fake repair cases, reusing scoped dispatch/reservations and
+independent verification; its real-model/task-publication gates remain pending.
+P6-02 validation: **3534 passed, 1 skipped** (opt-in built-container acceptance);
+Ruff lint/format, strict mypy (147 source files), build and wheel smoke pass.
 R0/R1 adds 40 offline runner/adapter regressions and a separately recorded local live subset.
 Offline checks use Ruff lint/format, strict mypy and pytest (commands below).
 Historical check counts in acceptance reports apply to their recorded checkouts;
@@ -183,8 +187,20 @@ P6-01 adds [shared verification contracts and an independent deterministic check
 It checks schema, explicit provenance, evidence, per-currency rows/amounts and
 flagged totals against a separately pinned oracle. Current authority is checked
 before comparison and release; missing data stays INCOMPLETE. The smoke uses the
-synthetic MCP producer with zero model calls. Full task evaluation/repair, semantic/
+synthetic MCP producer with zero model calls. Full task evaluation, live repair, semantic/
 artifact checks, production auth/data and G5 remain pending.
+
+## Review bounded fake summary repair
+
+```powershell
+uv run python -m apps.summary_repair_smoke
+```
+
+P6-02 adds a [bounded repair loop](docs/summary-repair.md): verify, perform one
+authorized/reserved fake call, then verify again. It stops on missing/untrusted
+evidence, repeated failures, repair limits or deadline. Only freshly passed text is
+returned. The smoke uses scripted corrections; live repair, task-state integration
+and full G5 remain pending. Existing local live/Compose evidence remains separate.
 
 ## Review authorized exact caching
 

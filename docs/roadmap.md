@@ -28,6 +28,7 @@ P5-02 adds policy-first metadata model selection; dispatch/reservation/fallback 
 P5-03 adds a separate bounded fake dispatch/reservation foundation; real gates remain pending.
 P5-04 reviews local cache/router/dispatch failures and records an offline acceptance matrix.
 P6-01 starts shared verification and independent deterministic synthetic-summary checks.
+P6-02 adds bounded fake repair and fresh verification using retained gateway reservations.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -37,7 +38,7 @@ P6-01 starts shared verification and independent deterministic synthetic-summary
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
-| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P2-05 retrieval foundation; P6-01 independent structured-summary verifier offline; full task/semantic/live/held-out/benchmark gates pending |
+| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P2-05 retrieval foundation; P6-01 verifier and P6-02 bounded fake repair offline; full task/semantic/live/held-out/benchmark gates pending |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
@@ -663,3 +664,30 @@ live auth/oracle/BNPL/schema/read-only credentials and measured benchmarks remai
 pending. Full Phase 6/S08/FR-08/G5 and E2E/AT/BEN are not accepted. G3/G4 and all
 prior real gates remain open; 18 isolation scenarios stay NOT_RUN. No Docker or
 submitted code ran.
+
+## P6-02 bounded fake repair and fresh verification
+
+This EVAL-02 subset adds core bounded repair contracts and an evaluation-domain
+verify/repair/reverify loop. Apps composes a single local FakeDispatchProvider,
+existing BoundedFakeDispatcher (one attempt, no fallback) and retained local task
+ledger. Current oracle/repair/dispatch permission is checked at actual dispatch
+boundaries. Only a fresh passed candidate is returned; missing or untrusted
+evidence, repeated output, limits and deadlines stop without failed candidate data.
+The reference/principal/scope stay fixed, and no independent gold enters model
+messages. No duplicate budget engine or new real-provider path is added.
+
+Baseline `894ae93` includes later demo/conversation/local Compose work and has
+3,452 collected tests. P6-02 adds **83 cases** (13 contracts,31 unit,39 integration);
+the focused Phase6/architecture suite has **200 passing cases** and strict mypy
+checks 147 source files. Full local suite: **3,534 passed,1 skipped**
+(existing built-container acceptance needs STAGING_TEST_IMAGE); Ruff lint/format,
+mypy, build and wheel smoke pass. See [repair scope/limits](summary-repair.md),
+[test plan](test-plan.md) and [ADR0017](adr/0017-bounded-summary-repair.md).
+
+Scripted fake correction is not measured model repair quality. Real repair,
+production identity/oracle/data, task publication/state integration, durable/
+distributed budgets and recovery, semantic/artifact verification and full G5/
+held-out/benchmark acceptance remain pending. Prior local live/Compose acceptance
+is preserved separately; P6-02 composition connects to no Docker daemon/Ollama
+and executes no submitted code. All 18 sandbox
+isolation scenarios remain NOT_RUN.
