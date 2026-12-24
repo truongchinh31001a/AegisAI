@@ -90,6 +90,9 @@ P7-01 adds [scoped task lifecycle metadata](task-lifecycle.md) in core/harness:
 immutable pins/history, local expected-revision CAS, mandatory completion verification
 and current access checks. Apps explicitly composes the P6-01 verifier and synthetic
 policy. The old smoke and live API/conversation/worker paths stay unchanged.
+P7-02 adds an [apps-owned local SQLite reference](task-store.md) behind the same
+repository port: explicit pinned reopen and transactional metadata CAS/capacity
+across cooperating processes. PostgreSQL/worker/checkpoint/action recovery stays pending.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -225,6 +228,7 @@ flowchart TD
     LifecycleCLI[apps.task_lifecycle_smoke: explicit metadata composition] --> Lifecycle[aegis.harness TaskLifecycle: policy / state / expected revision]
     Lifecycle --> TaskRepo[Core repository port: scoped immutable task snapshot]
     TaskRepo --> MemoryTasks[Bounded in-memory repository: local atomic CAS]
+    TaskRepo --> SQLiteTasks[apps SQLite adapter: pinned local durable metadata and transactional CAS]
     Lifecycle --> CompletionPort[Core completion verifier and current source check port]
     CompletionPort --> LifecycleAdapter[apps adapter: independent P6-01 verifier]
     LifecycleAdapter --> SummaryVerify
@@ -288,6 +292,7 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/core/verification.py`, `apps/adapters/verification.py`, `apps/verification_smoke.py` | Typed verification and explicit oracle/MCP composition | Nine mandatory checks; current synthetic reference authority; independent fixed expected values; no judge, repair or worker/API publication |
 | `aegis/harness` | Bounded smoke and scoped lifecycle metadata | P1-06 unchanged; P7-01 policy/pinned records/CAS/verifier completion; durable worker/action integration pending |
 | `aegis/core/task_lifecycle.py`, `apps/adapters/task_lifecycle.py`, `apps/task_lifecycle_smoke.py` | Typed metadata state machine and explicit synthetic composition | No action dispatch; source recheck and saved-result re-verification; approval/retry/lease/checkpoint paths unsupported |
+| `apps/adapters/task_store_sqlite.py`, `apps/task_store_smoke.py` | P7-02 pinned local durable TaskRepository reference | Whole-record transactions, exact schema/store/limits, interprocess metadata CAS/capacity; PostgreSQL/worker/checkpoint/action recovery pending |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Versioned evaluation inputs | 16-case synthetic dev dataset + config/vector pins; no held-out/live benchmark |
 | `fixtures` | Nonsecret test inputs | Prompt golden, synthetic policy v1/v2 and reviewed chunk bundle; retrieval oracles now in evals |
@@ -514,3 +519,12 @@ smoke or live worker/API. Durable ownership/checkpoint/recovery, retry/approval,
 actual action budgets and full Phase7/G5 remain pending. Pages07-40 are historical
 snapshots; pages01/06 carry current summaries. Diagram checks are structural only;
 no visual renderer ran.
+
+
+Page **42 Durable task metadata P7-02** shows the apps SQLite reference behind
+the unchanged repository port: explicit trusted provision/reopen, whole-record
+transactions, bounded integrity checks and interprocess metadata CAS/capacity.
+Storage uncertainty requires explicit fact inspection; current task/source checks
+still gate release. PostgreSQL, workers, checkpoints and real action recovery/G5
+remain pending. Pages07-41 stay historical; pages01/06 carry current summaries.
+Validation checks XML IDs, edges and bounds structurally; no visual renderer ran.

@@ -1,5 +1,9 @@
 # P7-01 scoped task lifecycle foundation
 
+P7-02 adds a separate [local durable SQLite metadata adapter](task-store.md)
+behind the same repository port. The in-memory behavior and historical P7-01
+evidence below are unchanged; worker/checkpoint/action recovery remains pending.
+
 P7-01 is the first local Phase 7 breakdown from S09/FR-09, HAR-01/07/08 and the
 design's pinned task/state-machine boundaries. It adds shared lifecycle contracts,
 a bounded in-memory repository with optimistic revision checks, and an authorized

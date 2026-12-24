@@ -17,6 +17,32 @@ def checked_task_record(value: object) -> TaskRecord:
         raise VerificationFailedError() from None
 
 
+def check_task_bounds(record: TaskRecord, limits: LifecycleLimits) -> None:
+    """Shared logical bounds for trusted ephemeral and durable repositories."""
+    if (
+        len(canonical_json(record.manifest.model_dump(mode="json"))) > limits.max_manifest_chars
+        or len(record.events) > limits.max_events
+        or record.state in {TaskState.QUEUED, TaskState.RUNNING, TaskState.VERIFYING}
+        and len(record.events) >= limits.max_events
+        or record.result is not None
+        and len(canonical_json(record.result)) > limits.max_candidate_chars
+    ):
+        raise BudgetExceededError()
+
+
+def check_task_update(old: TaskRecord, record: TaskRecord, expected_revision: int) -> None:
+    if old.revision != expected_revision:
+        raise InvalidInputError()
+    if (
+        record.key != old.key
+        or record.revision != old.revision + 1
+        or record.manifest != old.manifest
+        or record.manifest_hash != old.manifest_hash
+        or record.events[:-1] != old.events
+    ):
+        raise VerificationFailedError()
+
+
 class InMemoryTaskRepository:
     def __init__(self, limits: LifecycleLimits | None = None) -> None:
         self._limits = validate_contract(
@@ -30,16 +56,7 @@ class InMemoryTaskRepository:
         return self._limits
 
     def _bounded(self, record: TaskRecord) -> None:
-        if (
-            len(canonical_json(record.manifest.model_dump(mode="json")))
-            > self.limits.max_manifest_chars
-            or len(record.events) > self.limits.max_events
-            or record.state in {TaskState.QUEUED, TaskState.RUNNING, TaskState.VERIFYING}
-            and len(record.events) >= self.limits.max_events
-            or record.result is not None
-            and len(canonical_json(record.result)) > self.limits.max_candidate_chars
-        ):
-            raise BudgetExceededError()
+        check_task_bounds(record, self.limits)
 
     async def create(self, record: TaskRecord) -> TaskRecord:
         record = checked_task_record(record)
@@ -75,14 +92,6 @@ class InMemoryTaskRepository:
             if old is None:
                 raise InvalidInputError()
             old = checked_task_record(old)
-            if old.revision != expected_revision:
-                raise InvalidInputError()
-            if (
-                record.revision != old.revision + 1
-                or record.manifest != old.manifest
-                or record.manifest_hash != old.manifest_hash
-                or record.events[:-1] != old.events
-            ):
-                raise VerificationFailedError()
+            check_task_update(old, record, expected_revision)
             self._records[record.key] = record
             return record.model_copy(deep=True)

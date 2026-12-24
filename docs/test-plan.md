@@ -1312,6 +1312,50 @@ P1-06/Phase 6 và prior local live/Compose evidence giữ nguyên; 18 runtime is
 scenarios vẫn NOT_RUN. CAS trong một retained in-memory store không chứng minh
 exactly-once execution hoặc ownership giữa nhiều worker/process/store instances.
 
+### P7-02 — Pinned local durable task metadata
+
+Local breakdown of the persistence design; baseline `8e223f8`: **3769 passed,
+1 existing opt-in image skip**. Adds **62 integration cases** in
+`tests/integration/test_task_store_sqlite.py`; with existing lifecycle/store/core
+contracts and architecture: **193 focused cases pass**. Tests use retained local
+temporary SQLite files, synthetic authority and the actual P6-01 verifier.
+Full suite: **3831 passed, 1 skipped**; Ruff lint/format and strict mypy
+**158 source files** pass. The existing built-container skip requires
+`STAGING_TEST_IMAGE` and is not counted as accepted.
+Build and three wheel smokes outside the checkout pass: P7-02 SQLite reopen,
+P7-01 in-memory lifecycle and unchanged P1-06 (sum 5, two fake LLM calls, one
+fake tool call, 40 tokens, USD 0). Wheel code and sdist code/tests/docs/diagram
+match checkout. Drawio page42 is new; historical pages07-41 remain unchanged;
+XML IDs/edges/bounds validation is structural only, without visual rendering.
+
+| Plan / offline evidence | Assertions |
+| --- | --- |
+| HAR-05 metadata persistence | Exact record/pins/history/result after explicit reopen; independent process exit before COMMIT rolls back; exit after COMMIT retains one revision; no execution replay |
+| HAR-06 metadata concurrency | Two independent processes: exactly one expected-revision CAS commits; capacity cannot overfill; scoped composite keys do not alias; no worker ownership claim |
+| Storage/configuration failures | Missing/existing/empty/replaced/garbage/closed file, wrong store ID/limits, invalid wait/config; never auto-create on reopen, overwrite or repair |
+| Integrity failures | Corrupt strict JSON, duplicate keys, payload/checksum/row key/revision/history, schema version/limits, extra table/trigger, oversized payload; block access, safe errors, preserve file |
+| Bounds and uncertain outcomes | Manifest/history immutable even after rehash; stale/invalid revision, duplicate/nonzero create, missing update, retained terminal capacity/final event slot; lost create/CAS acknowledgement before/after commit retires handle; explicit fact inspection |
+| Authorization and completion | Reopen retains PASSED/FAILED/INCOMPLETE outcomes; only success retains candidate; task/source revoke, tenant/user/scope deny; saved success freshly verified; historical facts remain while release is denied |
+| HAR-07 deadline/cancel subset | Synchronous commit can finish before lifecycle observes timeout/cancellation; reply withheld while authorized reopen sees queued metadata; busy lock fails safely without retry |
+
+```powershell
+uv run python -m apps.task_store_smoke
+uv run pytest -q tests/integration/test_task_store_sqlite.py tests/contracts/test_task_lifecycle_contracts.py tests/unit/harness/test_task_store.py tests/integration/test_task_lifecycle.py tests/unit/test_architecture.py
+```
+
+The smoke uses a temporary file and explicit close/reopen; state SUCCEEDED,
+revision 3, fresh verified saved result and zero provider/tool/runtime calls.
+SQLite synchronization depends on the local filesystem; abrupt process exit is
+not a power-loss/storage certification. Synchronous work has bounded logical
+size/busy wait, not hard disk-I/O preemption. Full records remain privileged.
+See [scope and failures](task-store.md), [ADR 0021](adr/0021-local-durable-task-metadata.md).
+
+Full HAR-01–08/S09/FR-09/Phase7/G5, PostgreSQL/migrations, worker ownership/leases,
+execution checkpoint/resume/reconciliation, actual action/budget integration,
+production identity, approvals/retry/hooks/artifacts and real E2E/AT/BEN gates
+remain **PENDING**. Prior live/Compose acceptance is preserved separately and all
+18 sandbox isolation scenarios remain NOT_RUN.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

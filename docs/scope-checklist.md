@@ -396,6 +396,13 @@ Bằng chứng: `EVAL-*`, `BEN-*`, `E2E-04/10`; báo cáo run thực, không đi
 
 Nguồn: Module 09, FR-09, §0.9, UC-05, RQ3. Ưu tiên P0/P1.
 
+- [x] P7-02 local metadata subset: pinned SQLite store trong apps, explicit
+  provision/reopen, immutable limits và transactional CAS/capacity liên process.
+  62 integration cases: corruption, lock/storage errors, exit trước/sau COMMIT,
+  uncertain create/update, current grants/source, timeout/cancel sau commit.
+  [Scope và giới hạn](task-store.md); chưa nghiệm thu PostgreSQL, worker ownership,
+  execution checkpoint/resume hoặc real side-effect recovery.
+
 - [x] P7-01 subset: typed pinned task lifecycle records/events, owner-scoped policy,
   bounded in-memory expected-revision CAS; success chỉ qua injected verifier,
   saved success được verify lại trước release. [Scope và giới hạn](task-lifecycle.md).

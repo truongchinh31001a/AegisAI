@@ -92,7 +92,7 @@ or connect to it in this task.
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | P5-01–04 exact cache, metadata routing, bounded fake dispatch/reservations and offline failure review; real/distributed, Redis/semantic/live/benchmark gates pending |
 | Evaluation Framework | `aegis.evaluation` | P2-05 retrieval; P6-01 verifier, P6-02 fake repair, P6-03 conformance data/runner; full task/semantic/live/benchmark gates pending |
-| Custom Agent Harness | `aegis.harness` | P1-06 bounded smoke; P7-01 scoped metadata lifecycle/CAS and verifier-gated completion; durable worker/action integration pending |
+| Custom Agent Harness | `aegis.harness` | P1-06 bounded smoke; P7-01/02 scoped verifier-gated lifecycle and apps SQLite metadata/CAS; durable worker/action integration pending |
 
 ## Current status
 
@@ -234,6 +234,14 @@ It performs no model/tool/runtime call. Durable worker/recovery, action-budget
 integration, approval/retry and full Phase 7/G5 remain pending.
 Validation: **3769 passed, 1 opt-in image test skipped**; Ruff lint/format, strict
 mypy (156 source files), build and wheel smoke pass. Durable worker acceptance remains pending.
+
+P7-02 adds a [pinned local SQLite metadata repository](docs/task-store.md), explicit
+reopen, transactional CAS between processes and fail-closed storage recovery.
+Run `uv run python -m apps.task_store_smoke` for temporary-file persistence and
+fresh saved-result verification with zero model/tool/runtime calls. PostgreSQL,
+worker leases, execution checkpoints/resume and all real acceptance gates remain pending.
+P7-02 validation: **3831 passed, 1 existing opt-in image skip**; Ruff lint/format
+and strict mypy (158 source files) pass. The new focused suite has 193 passing cases.
 
 ## Review authorized exact caching
 

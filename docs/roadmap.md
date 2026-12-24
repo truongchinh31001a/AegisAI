@@ -32,6 +32,7 @@ P6-02 adds bounded fake repair and fresh verification using retained gateway res
 P6-03 adds a versioned public summary-conformance dataset, bounded runner and external report checks.
 P6-04 reviews Phase 6 failure/regression boundaries and records the offline acceptance matrix.
 P7-01 starts shared task lifecycle contracts, scoped in-memory CAS and verifier-gated completion.
+P7-02 adds pinned local SQLite metadata persistence, explicit reopen and interprocess CAS.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -42,7 +43,7 @@ P7-01 starts shared task lifecycle contracts, scoped in-memory CAS and verifier-
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P6-01–04 summary verifier, fake repair, conformance dataset/runner and offline failure review; full task/semantic/live/held-out/benchmark gates pending |
-| 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | P7-01 scoped metadata lifecycle/CAS foundation offline; durable worker/action/recovery/approval/retry gates pending |
+| 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | P7-01–02 scoped lifecycle/verifier and local SQLite metadata/CAS offline; PostgreSQL/worker/action/checkpoint/recovery gates pending |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
 ## P1-01 boundary
@@ -783,3 +784,33 @@ remain pending. WAITING_APPROVAL/RETRY_PENDING paths are unsupported. Metadata
 CAS is not exactly-once work or ownership across stores/processes. Prior local
 live/Compose evidence remains separate; all eighteen isolation scenarios retain
 NOT_RUN. This composition opens no daemon/model connection or submitted code path.
+
+
+## P7-02 pinned local durable task metadata
+
+The next local design breakdown implements the TaskRepository port with an apps
+SQLite reference. Explicit exclusive provisioning and trusted store/limits pins
+prevent silent recreate/repair. Whole-record transactions preserve manifest,
+event prefix, revision, verifier outcome and successful result atomically. Shared
+bounds preserve P7-01 behavior; same-file interprocess CAS/capacity is tested.
+
+Reopen validates schema, pins and all bounded rows. Corruption/lock/storage failure
+blocks access; uncertain commit retires the instance without retry. Local child
+process exits before/after COMMIT demonstrate rollback versus retained metadata.
+Current source/task authority and fresh result verification remain in TaskLifecycle;
+reopen never reconstructs authorization. A synchronous late commit may persist
+while the lifecycle suppresses its reply on timeout/cancellation.
+
+Baseline `8e223f8`: 3,769 passed and one opt-in image skip. P7-02 adds **62 cases**;
+focused with existing lifecycle/store/contracts/architecture: **193 passed**.
+Full suite: **3,831 passed, 1 skipped**; Ruff lint/format and strict mypy
+**158 source files** pass. The opt-in built-container gate still requires STAGING_TEST_IMAGE.
+See [scope, failure semantics and gates](task-store.md), [test plan](test-plan.md)
+and [ADR 0021](adr/0021-local-durable-task-metadata.md).
+
+Only local metadata persistence/CAS is accepted offline. PostgreSQL/migrations,
+worker lease/heartbeat/fencing, execution checkpoints/resume, real side-effect
+recovery/budgets, approval/retry/hooks, artifacts and full Phase7/S09/FR09/G5/
+E2E/AT/BEN remain pending. Prior local live/Compose evidence is separate; eighteen
+sandbox isolation cases remain NOT_RUN. No model/daemon connection or submitted
+runtime code is executed by this composition.

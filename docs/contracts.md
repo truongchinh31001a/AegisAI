@@ -431,3 +431,10 @@ privileged input/result data; event payloads are content-free. Typed consistency
 and hashes are not authorization credentials or durable/worker ownership proof.
 Source/task access is fresh at use/release and saved success is reverified on read.
 See [state rules, failure semantics and pending gates](task-lifecycle.md).
+
+P7-02 implements the existing TaskRepository port with an apps-owned SQLite
+reference. No new lifecycle state or execution capability is introduced. Exact
+schema/store/limits pins and scoped canonical records survive explicit reopen;
+shared bounds/history rules and transactional CAS preserve the P7-01 contract.
+Storage uncertainty never grants retry/replay permission. See
+[durable metadata scope and pending gates](task-store.md).
