@@ -1,10 +1,11 @@
 # Staging: API + Ollama
 
 Bộ triển khai này dành cho một máy Linux x86-64 riêng, dùng Docker Compose và
-GitHub Actions runner trên chính máy đó. Chưa có máy staging được provision và
-chưa có live Ollama/GPU acceptance trong phiên triển khai mã này. API image đã
-build và qua container test trên Docker Desktop Linux: UID 10001, filesystem
-read-only, `/health` trả 200, `/ready` trả 503 khi chưa có Ollama. Pipeline
+GitHub Actions runner trên chính máy đó. Chưa có máy staging riêng được provision.
+[Lượt kiểm tra local Compose](local-compose-acceptance.md) đã chạy API + Ollama
+trên GPU, smoke inference thật, rollback thủ công và tự rollback khi smoke lỗi.
+API image chạy UID 10001, filesystem read-only. GitHub Actions deployment trên
+runner staging riêng vẫn chưa chạy. Pipeline
 chỉ chạy khi người vận hành chọn **Run workflow**, trên nhánh `main`.
 
 API hiện là demo sinh văn bản chưa xác minh, chưa có production authentication.
@@ -214,6 +215,8 @@ STAGING_TEST_IMAGE=aegis-api:check uv run pytest -q tests/integration/test_stagi
 ```
 
 CI có job `container` chạy build/image test trên GitHub-hosted Linux. Khi chưa
-đặt `STAGING_TEST_IMAGE`, test này được skip rõ ràng. Live Ollama/GPU, registry
-credentials, GitHub environment, runner provisioning và failure drill trên host
-vẫn cần được xác minh sau khi có hạ tầng. Các test offline không đóng các gate đó.
+đặt `STAGING_TEST_IMAGE`, test này được skip rõ ràng. Live Ollama/GPU và failure
+drill trên Docker Desktop local đã có [evidence riêng](local-compose-acceptance.md).
+Registry credentials cho GHCR, GitHub environment, runner provisioning và deploy
+trên máy staging riêng vẫn cần được xác minh sau khi có hạ tầng. Các test offline
+không đóng các gate đó.

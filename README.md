@@ -7,7 +7,9 @@ Latest measured results: [comparison run 03](docs/local-model-business-compariso
 
 Staging deployment: [API Docker image, Compose with Ollama, release manifests,
 smoke tests and rollback](docs/staging-deployment.md). The workflow requires an
-explicitly provisioned Linux runner; live Ollama/GPU deployment acceptance is pending.
+explicitly provisioned Linux runner. [Local Compose acceptance](docs/local-compose-acceptance.md)
+records real Ollama/GPU smoke, manual rollback and automatic rollback; deployment
+through the staging runner remains pending.
 
 Local user demo: run the API below and open [`/demo`](http://127.0.0.1:8000/demo),
 or call `POST /ask`. This is an unverified Ollama text-generation demo, with no
