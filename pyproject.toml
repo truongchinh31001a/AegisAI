@@ -43,6 +43,8 @@ exclude = ["/apps/web/**"]
 "evals/datasets/retrieval_smoke_v1.json" = "aegis/evaluation/data/datasets/retrieval_smoke_v1.json"
 "evals/configs/retrieval_smoke_v1.json" = "aegis/evaluation/data/configs/retrieval_smoke_v1.json"
 "fixtures/bnpl/oracles_v1.json" = "aegis/evaluation/data/oracles/bnpl_v1.json"
+"evals/datasets/summary_smoke_v1.json" = "aegis/evaluation/data/datasets/summary_smoke_v1.json"
+"evals/configs/summary_smoke_v1.json" = "aegis/evaluation/data/configs/summary_smoke_v1.json"
 
 [tool.hatch.build.targets.sdist]
 include = ["/aegis", "/apps", "/tests", "/fixtures", "/evals", "/docs", "/infra", "/README.md", "/.python-version"]

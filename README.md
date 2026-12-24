@@ -91,7 +91,7 @@ or connect to it in this task.
 | Sandbox Execution | `aegis.sandbox`, `apps.adapters.sandbox_*` | P4-01–11 offline references/review, independent fake backend and optional local interprocess bootstrap coordinator; real runtime/auth/isolation gates open |
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | P5-01–04 exact cache, metadata routing, bounded fake dispatch/reservations and offline failure review; real/distributed, Redis/semantic/live/benchmark gates pending |
-| Evaluation Framework | `aegis.evaluation` | P2-05 retrieval runner; P6-01 verifier + P6-02 bounded fake repair; full task/semantic/live/benchmark gates pending |
+| Evaluation Framework | `aegis.evaluation` | P2-05 retrieval; P6-01 verifier, P6-02 fake repair, P6-03 conformance data/runner; full task/semantic/live/benchmark gates pending |
 | Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
 
 ## Current status
@@ -151,6 +151,10 @@ P6-01 adds 104 structured-summary verification cases; live acceptance and the
 remaining scope are recorded separately in the test plan.
 P6-02 adds 83 bounded fake repair cases, reusing scoped dispatch/reservations and
 independent verification; its real-model/task-publication gates remain pending.
+P6-03 adds a separate versioned summary-verifier conformance dataset/runner and
+externally pinned report reader; full task/repair/held-out quality acceptance remains open.
+P6-03 validation: **3617 passed, 1 opt-in image test skipped**; Ruff lint/format,
+strict mypy (151 source files), build and wheel smoke pass.
 P6-02 validation: **3534 passed, 1 skipped** (opt-in built-container acceptance);
 Ruff lint/format, strict mypy (147 source files), build and wheel smoke pass.
 R0/R1 adds 40 offline runner/adapter regressions and a separately recorded local live subset.
@@ -201,6 +205,14 @@ authorized/reserved fake call, then verify again. It stops on missing/untrusted
 evidence, repeated failures, repair limits or deadline. Only freshly passed text is
 returned. The smoke uses scripted corrections; live repair, task-state integration
 and full G5 remain pending. Existing local live/Compose evidence remains separate.
+
+## Review summary-verifier conformance
+
+The separate P6-03 [summary evaluation](docs/summary-evaluation.md) runs with
+`uv run python -m apps.summary_eval`. It checks 16 public synthetic dev outcomes,
+including rejection/incomplete/denial behavior. Expected labels stay outside system
+inputs; failed trials remain in metrics and absent held-out data fails explicitly.
+It makes no model call and does not measure financial-answer or repair quality.
 
 ## Review authorized exact caching
 

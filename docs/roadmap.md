@@ -29,6 +29,7 @@ P5-03 adds a separate bounded fake dispatch/reservation foundation; real gates r
 P5-04 reviews local cache/router/dispatch failures and records an offline acceptance matrix.
 P6-01 starts shared verification and independent deterministic synthetic-summary checks.
 P6-02 adds bounded fake repair and fresh verification using retained gateway reservations.
+P6-03 adds a versioned public summary-conformance dataset, bounded runner and external report checks.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -38,7 +39,7 @@ P6-02 adds bounded fake repair and fresh verification using retained gateway res
 | 3 | MCP and Tool Engineering | Typed and controlled tool integration | P3-01–05 offline foundation and review; live/durable/auth/mapping/read-only credential gates open |
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
-| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P2-05 retrieval foundation; P6-01 verifier and P6-02 bounded fake repair offline; full task/semantic/live/held-out/benchmark gates pending |
+| 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P2-05 retrieval; P6-01 verifier, P6-02 fake repair and P6-03 conformance dataset/runner; full task/semantic/live/held-out/benchmark gates pending |
 | 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
@@ -691,3 +692,30 @@ held-out/benchmark acceptance remain pending. Prior local live/Compose acceptanc
 is preserved separately; P6-02 composition connects to no Docker daemon/Ollama
 and executes no submitted code. All 18 sandbox
 isolation scenarios remain NOT_RUN.
+
+## P6-03 versioned summary-conformance evaluation
+
+This offline EVAL-03/04/05 subset adds typed public synthetic dev data/config,
+independent per-case outcome labels, source/family/input leakage guards, a bounded
+one-system runner and an external dataset/config report reader. Apps composes the
+actual deterministic summary verifier with fresh synthetic authorities; case
+expected status/check/error labels never enter the evaluated input. Failures and
+case timeouts remain in denominators; missing usage and zero denominators remain
+unknown/null. Shared run expiry cannot publish a complete report from a prefix.
+
+The 16-case fixture has 3 valid, 10 rejected, 1 incomplete and 2 denied inputs. The
+observed smoke matches 16/16 known conformance labels with zero model/tool calls;
+this is not a financial-answer, model-quality or held-out benchmark. Existing
+BNPL/retrieval fixtures and live demo/Compose evidence remain unchanged. See
+[scope/labels/limits](summary-evaluation.md) and
+[ADR0018](adr/0018-summary-conformance-evaluation.md).
+
+Baseline `6b6e56e`: 3534 passed, 1 existing opt-in image skip. P6-03 adds 83 tests
+(32 contracts, 39 unit, 12 integration); the focused suite plus architecture has 96
+passing tests. Full local suite: **3,617 passed, 1 skipped** (existing image gate
+requires STAGING_TEST_IMAGE); Ruff lint/format, strict mypy (151 source files),
+build and wheel smoke pass. Full task/repair evaluation,
+120-task 80/40 held-out data, B0-B3/ablations, representative real models, production
+source/auth/oracle, semantic/artifact verification and full Phase6/S08/FR08/G5/
+E2E/AT/BEN acceptance remain pending. P6-03 composition uses no Docker daemon,
+Ollama or submitted code. All 18 sandbox isolation scenarios remain NOT_RUN.

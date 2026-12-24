@@ -383,3 +383,19 @@ budget. Reports remain consistency metadata, not a task success or permission
 credential. Apps supplies current source/dispatch checks, existing gateway holds
 and single local fake generation. No SDK, real repair, task-state or durable
 accounting contract is added. See [limits and pending gates](summary-repair.md).
+
+## P6-03 summary-verifier conformance evaluation
+
+[`aegis.core.summary_evaluation`](../aegis/core/summary_evaluation.py) adds a versioned
+synthetic SummaryEvalDataset/Config, independent expected check oracle, trusted
+authority registry, oracle-free SummaryEvalInput, report-or-error observation and
+bounded manifest/rows/metrics/report. Only scope/principal/candidate enter the
+evaluated system. Reports omit raw inputs, numeric reference values and exceptions.
+
+Readers require every planned case exactly once, exact expected-oracle/report
+binding pins, mandatory mismatch labels, correct denominator/nullable usage metrics
+and a reproducible digest. `validate_summary_report(value, dataset, config)` checks
+the external input plan as well as internal consistency, catching coordinated
+row/plan omissions or changed pins even after rehashing. These are conformance
+artifacts, not authenticated verification results or production policy credentials.
+See [dataset/check semantics and limits](summary-evaluation.md).

@@ -1200,6 +1200,43 @@ artifact/PDF, 120-task held-out benchmark và full G5 **PENDING**. Không thay e
 kết nối Docker daemon/Ollama hay chạy submitted code; 18 sandbox isolation
 scenarios vẫn **NOT_RUN**.
 
+### P6-03 — Versioned summary-conformance dataset và bounded evaluation runner
+
+Baseline `6b6e56e`: **3534 passed, 1 existing opt-in image skip**. Thêm **83 tests**
+(32 contracts, 39 unit, 12 integration); focused + 13 architecture checks:
+**96 passed**. Dataset dev public gồm 16 expected outcomes (3 valid, 10 failed,
+1 incomplete, 2 denied), không phải 120-task dataset hoặc unseen held-out.
+Full suite: **3617 passed, 1 skipped**; Ruff lint/format, strict mypy **151 source
+files**, build và wheel smoke pass. Built-container acceptance test có sẵn skip vì
+chưa set `STAGING_TEST_IMAGE`; không suy ra gate live từ conformance results.
+
+| Plan / evidence | File / assertions |
+| --- | --- |
+| EVAL-03 subset | `tests/unit/evaluation/test_summary_datasets.py`: raw/canonical dataset/config pins, exact label counts, duplicate/unknown/unused authority/case identity, scope/principal/grant contradictions, duplicate input aliases, normalized family/source-content split leakage; isolated different source split control |
+| EVAL-04 subset | `tests/unit/evaluation/test_summary_runner.py`: failed/timeout/malformed/foreign cases stay in denominators, separate report/denial counts, zero denominator→null, unknown/error usage retained, fixed Decimal aggregation |
+| EVAL-05 subset | `tests/integration/test_summary_evaluation.py`: actual P6-01 verifier composition, repeated evidence/report hash, no case expected labels in system input, always-PASS/foreign report rejection and false-acceptance counts; safe CLI/default/absent held-out/config pins |
+| Report-reader regression | `tests/contracts/test_summary_eval_contracts.py`: omissions/reorder/duplicates, oracle/metric/usage/verdict tampering and rehashing; external dataset/config reader catches coordinated plan+row omission or changed input pins |
+| Failure/cancellation | Runner tests: shared run abort never reports a successful prefix; bounded case await, no-yield/cancel-suppressed late replies, actual cancel and cancel+typed/unknown error preserve cancellation |
+
+```powershell
+uv run python -m apps.summary_eval
+uv run pytest -q tests/contracts/test_summary_eval_contracts.py tests/unit/evaluation/test_summary_datasets.py tests/unit/evaluation/test_summary_runner.py tests/integration/test_summary_evaluation.py tests/unit/test_architecture.py
+```
+
+Default smoke matches **16/16 known conformance labels**, with 14 report outcomes,
+2 denials and zero false acceptances. No model/tool call occurs. Tỷ lệ này đo
+verifier conformance, không phải 100% financial answer accuracy/model quality hoặc
+nghiệm thu numerical target. Public dev fixture và metadata guards không chứng minh
+semantic split independence hoặc unseen held-out. `--split held_out` exit 2 thay vì
+perfect score trên tập rỗng. Xem [scope/labels](summary-evaluation.md),
+[ADR 0018](adr/0018-summary-conformance-evaluation.md).
+
+Full task/repair evaluation, 120-task held-out dataset, B0–B3/ablations, semantic/
+artifact/PDF, representative live models, production auth/oracle/data, durable
+worker/budget/recovery và full Phase 6/S08/FR-08/G5/E2E/AT/BEN **PENDING**. Không
+thay local live/Compose evidence đã có. Composition P6-03 không kết nối Docker
+daemon/Ollama hay chạy submitted code; 18 sandbox isolation cases giữ **NOT_RUN**.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

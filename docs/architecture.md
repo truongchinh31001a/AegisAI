@@ -78,6 +78,10 @@ MCP/apps or fetch data. Full task/semantic/live verification remains pending.
 P6-02 adds [bounded fake summary repair](summary-repair.md) through core ports;
 apps composes existing gateway reservations, one local fake provider and current
 oracle/dispatch checks. Live demo/conversation and task-publication paths are unchanged.
+P6-03 adds [public summary-verifier conformance evaluation](summary-evaluation.md):
+typed independent outcome labels, split guards, bounded oracle-free trials,
+explicit metrics and an externally pinned report reader. Apps composes the actual
+P6-01 verifier; no model or task-production path is added.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -210,6 +214,10 @@ flowchart TD
     RepairLoop --> RepairPort[Core one-call fake repair port]
     RepairPort --> RepairAdapter[apps: current oracle authority plus explicit repair and dispatch grant]
     RepairAdapter --> FakeDispatch
+    SummaryEvalCLI[apps.summary_eval: pinned public dev fixture] --> SummaryRunner[aegis.evaluation: bounded conformance trials and metrics]
+    SummaryRunner --> EvalInput[Core input: scope / principal / candidate; no expected labels]
+    EvalInput --> SummaryVerify
+    SummaryRunner --> ExternalReport[Report reader: compare internal rows and external dataset/config pins]
     MCP -. controlled tools or APIs, future .-> BNPL[External BNPL_BIG_DATA]
 ```
 
@@ -260,7 +268,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `apps/routing_smoke.py` | Explicit routing composition | Synthetic profiles/permissions; zero provider calls; no fallback/worker/API integration |
 | `aegis/core/dispatch.py`, `aegis/gateway/dispatch_budget.py`, `fake_dispatch.py` | Scoped reservations and bounded synthetic generation | P5-03 exact local receipt states, unknown/failed accounting and fresh fallback permissions; no durable/distributed/live integration |
 | `apps/adapters/fake_dispatch_provider.py`, `apps/fake_dispatch_smoke.py` | Single-attempt fake adapter/composition | Existing FakeLLMProvider only; real provider factory remains unchanged |
-| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 retrieval runner; P2-07 report review; P6-01 verifier + P6-02 bounded fake repair; full task/semantic/live verification pending |
+| `aegis/evaluation` | Quality, safety and cost evaluation | P2-05 retrieval runner; P6-01 verifier, P6-02 fake repair, P6-03 conformance dataset/runner; full task/semantic/live verification pending |
+| `aegis/core/summary_evaluation.py`, `apps/summary_eval.py` | Pinned public verifier-conformance trials and reports | Typed independent labels, split guards, explicit denominators and external dataset/config reader; no model call or full task benchmark |
 | `aegis/core/repair.py`, `apps/adapters/summary_repair.py`, `apps/summary_repair_smoke.py` | Explicit scoped repair composition | Existing single-attempt fake gateway and retained budget; fresh oracle checks, no gold in model prompts; no live/task publication wiring |
 | `aegis/core/verification.py`, `apps/adapters/verification.py`, `apps/verification_smoke.py` | Typed verification and explicit oracle/MCP composition | Nine mandatory checks; current synthetic reference authority; independent fixed expected values; no judge, repair or worker/API publication |
 | `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
@@ -466,3 +475,11 @@ stopping conditions cannot publish failed text. Live demo/conversation paths and
 prior local live/Compose evidence remain unchanged. Full task/real repair/durable/
 held-out/G5 gates stay pending. Pages07-37 are historical snapshots; pages01/06
 carry current summaries. Diagram checks are structural; no visual renderer ran.
+
+Page **39 Summary evaluation P6-03** shows versioned public dev labels, declared
+split/input guards, oracle-free bounded trials, explicit denominators and report
+checks against external dataset/config pins. The actual deterministic verifier
+runs with fresh synthetic authorities; no model generation occurs. Full task/
+repair/held-out/model-quality/G5 acceptance and prior live/Compose evidence remain
+separate. Pages07-38 are historical snapshots; pages01/06 carry current summaries.
+Diagram validation is structural only; no visual renderer ran.

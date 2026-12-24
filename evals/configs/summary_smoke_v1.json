@@ -1,0 +1,10 @@
+{
+  "schema_version": "summary-conformance-config-v1",
+  "dataset_hash": "1e51f07543cbd5c5580f61ba07f92d3163102a327ff13e2eba9b6a810c5778d1",
+  "system_version": "independent-summary-conformance-v1",
+  "limits": {
+    "max_trials": 32,
+    "case_timeout_seconds": 5.0,
+    "run_timeout_seconds": 30.0
+  }
+}

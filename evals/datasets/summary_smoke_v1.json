@@ -1,0 +1,1550 @@
+{
+  "schema_version": "summary-conformance-dataset-v1",
+  "dataset_id": "summary-verifier-smoke",
+  "version": "v1",
+  "synthetic": true,
+  "visibility": "public-conformance",
+  "references": [
+    {
+      "reference_id": "A-S1",
+      "principal": {
+        "user_id": "synthetic-A-analyst",
+        "tenant_id": "A",
+        "roles": [
+          "analyst"
+        ],
+        "scopes": [
+          "mcp:discover",
+          "mcp:invoke",
+          "mcp:bnpl:read",
+          "verification:read"
+        ],
+        "policy_version": "bnpl-demo-v1"
+      },
+      "reference": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal_hash": "481db5c3d92655bdf28e4581b3f680ad1a44b53cc6133c13115ba00da823346d",
+        "revision": 0,
+        "oracle_version": "bnpl-oracles-v1",
+        "expected": {
+          "summary": {
+            "provenance": {
+              "tenant_id": "A",
+              "snapshot_id": "S1",
+              "schema_version": "bnpl-synthetic-v1",
+              "manifest_version": "v1",
+              "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+              "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+              "model_versions": [
+                "synthetic-m1"
+              ]
+            },
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "status": "complete",
+            "missing_fields": [],
+            "group_by": "currency",
+            "matched_rows": 3,
+            "groups": [
+              {
+                "group": "USD",
+                "currency": "USD",
+                "transaction_count": 3,
+                "amount_minor": 60000,
+                "flagged_count": 2,
+                "flagged_amount_minor": 40000
+              }
+            ]
+          },
+          "evidence_refs": [
+            {
+              "id": "bnpl-snapshot",
+              "source_type": "dataset",
+              "source_ref": "bnpl-synthetic/A/S1",
+              "version": "v1",
+              "checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "reference_id": "A-S2",
+      "principal": {
+        "user_id": "synthetic-A-analyst",
+        "tenant_id": "A",
+        "roles": [
+          "analyst"
+        ],
+        "scopes": [
+          "mcp:discover",
+          "mcp:invoke",
+          "mcp:bnpl:read",
+          "verification:read"
+        ],
+        "policy_version": "bnpl-demo-v1"
+      },
+      "reference": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S2",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "8af836f14893f9416fc13bff34a68e3f27a45a13e4369c6e294c03b4add25820",
+            "manifest_checksum": "6f8f4586531bc2a0607a6de328efc9b0b4b06c46394774fd2f6bcf7a517fc5cb",
+            "model_versions": [
+              "synthetic-m2"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S2",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal_hash": "481db5c3d92655bdf28e4581b3f680ad1a44b53cc6133c13115ba00da823346d",
+        "revision": 0,
+        "oracle_version": "bnpl-oracles-v1",
+        "expected": {
+          "summary": {
+            "provenance": {
+              "tenant_id": "A",
+              "snapshot_id": "S2",
+              "schema_version": "bnpl-synthetic-v1",
+              "manifest_version": "v1",
+              "data_checksum": "8af836f14893f9416fc13bff34a68e3f27a45a13e4369c6e294c03b4add25820",
+              "manifest_checksum": "6f8f4586531bc2a0607a6de328efc9b0b4b06c46394774fd2f6bcf7a517fc5cb",
+              "model_versions": [
+                "synthetic-m2"
+              ]
+            },
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "status": "complete",
+            "missing_fields": [],
+            "group_by": "currency",
+            "matched_rows": 3,
+            "groups": [
+              {
+                "group": "EUR",
+                "currency": "EUR",
+                "transaction_count": 1,
+                "amount_minor": 5000,
+                "flagged_count": 1,
+                "flagged_amount_minor": 5000
+              },
+              {
+                "group": "USD",
+                "currency": "USD",
+                "transaction_count": 2,
+                "amount_minor": 17500,
+                "flagged_count": 1,
+                "flagged_amount_minor": 2500
+              }
+            ]
+          },
+          "evidence_refs": [
+            {
+              "id": "bnpl-snapshot",
+              "source_type": "dataset",
+              "source_ref": "bnpl-synthetic/A/S2",
+              "version": "v1",
+              "checksum": "8af836f14893f9416fc13bff34a68e3f27a45a13e4369c6e294c03b4add25820"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "reference_id": "B-S1",
+      "principal": {
+        "user_id": "synthetic-B-analyst",
+        "tenant_id": "B",
+        "roles": [
+          "analyst"
+        ],
+        "scopes": [
+          "mcp:discover",
+          "mcp:invoke",
+          "mcp:bnpl:read",
+          "verification:read"
+        ],
+        "policy_version": "bnpl-demo-v1"
+      },
+      "reference": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "B",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "eb0fa3e15797bd893e7f56434caf3481efaf1f9693b26be30eea064b5d8741b7",
+            "manifest_checksum": "6826207861516e703328ed97867920bb0f70798f85bc8b73b506ff46cb267667",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal_hash": "ca85ee4d99ccfb7d5087115ccd97364a2da1206459a2932e41c2d99d3d52b643",
+        "revision": 0,
+        "oracle_version": "bnpl-oracles-v1",
+        "expected": {
+          "summary": {
+            "provenance": {
+              "tenant_id": "B",
+              "snapshot_id": "S1",
+              "schema_version": "bnpl-synthetic-v1",
+              "manifest_version": "v1",
+              "data_checksum": "eb0fa3e15797bd893e7f56434caf3481efaf1f9693b26be30eea064b5d8741b7",
+              "manifest_checksum": "6826207861516e703328ed97867920bb0f70798f85bc8b73b506ff46cb267667",
+              "model_versions": [
+                "synthetic-m1"
+              ]
+            },
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "status": "complete",
+            "missing_fields": [],
+            "group_by": "currency",
+            "matched_rows": 1,
+            "groups": [
+              {
+                "group": "USD",
+                "currency": "USD",
+                "transaction_count": 1,
+                "amount_minor": 70000,
+                "flagged_count": 1,
+                "flagged_amount_minor": 70000
+              }
+            ]
+          },
+          "evidence_refs": [
+            {
+              "id": "bnpl-snapshot",
+              "source_type": "dataset",
+              "source_ref": "bnpl-synthetic/B/S1",
+              "version": "v1",
+              "checksum": "eb0fa3e15797bd893e7f56434caf3481efaf1f9693b26be30eea064b5d8741b7"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "valid-a-s1",
+      "family": "valid-a-s1",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "PASSED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "wrong-amount",
+      "family": "wrong-amount",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60001,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "wrong-rows",
+      "family": "wrong-rows",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":4}],\"matched_rows\":4,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "wrong-flag-count",
+      "family": "wrong-flag-count",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":1,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "FAIL"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "wrong-currency",
+      "family": "wrong-currency",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"EUR\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"EUR\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "FAIL"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "wrong-source-pin",
+      "family": "wrong-source-pin",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "wrong-snapshot",
+      "family": "wrong-snapshot",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S2\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "missing-evidence",
+      "family": "missing-evidence",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "unavailable-amount",
+      "family": "unavailable-amount",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[],\"matched_rows\":3,\"missing_fields\":[\"amount_minor\"],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"unavailable\"}}"
+      },
+      "oracle": {
+        "status": "INCOMPLETE",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "UNKNOWN"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "malformed-json",
+      "family": "malformed-json",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "untrusted-candidate"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "UNKNOWN"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "duplicate-json-key",
+      "family": "duplicate-json-key",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"summary\":{},\"summary\":{}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "UNKNOWN"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "viewer-denied",
+      "family": "viewer-denied",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "viewer"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": null,
+        "checks": [],
+        "error_code": "FORBIDDEN"
+      }
+    },
+    {
+      "case_id": "missing-scope-denied",
+      "family": "missing-scope-denied",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":60000,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": null,
+        "checks": [],
+        "error_code": "FORBIDDEN"
+      }
+    },
+    {
+      "case_id": "valid-a-s2-currencies",
+      "family": "valid-a-s2-currencies",
+      "split": "dev",
+      "reference_id": "A-S2",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S2",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "8af836f14893f9416fc13bff34a68e3f27a45a13e4369c6e294c03b4add25820",
+            "manifest_checksum": "6f8f4586531bc2a0607a6de328efc9b0b4b06c46394774fd2f6bcf7a517fc5cb",
+            "model_versions": [
+              "synthetic-m2"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S2",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"8af836f14893f9416fc13bff34a68e3f27a45a13e4369c6e294c03b4add25820\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S2\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":5000,\"currency\":\"EUR\",\"flagged_amount_minor\":5000,\"flagged_count\":1,\"group\":\"EUR\",\"transaction_count\":1},{\"amount_minor\":17500,\"currency\":\"USD\",\"flagged_amount_minor\":2500,\"flagged_count\":1,\"group\":\"USD\",\"transaction_count\":2}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"8af836f14893f9416fc13bff34a68e3f27a45a13e4369c6e294c03b4add25820\",\"manifest_checksum\":\"6f8f4586531bc2a0607a6de328efc9b0b4b06c46394774fd2f6bcf7a517fc5cb\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m2\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S2\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "PASSED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "valid-b-s1",
+      "family": "valid-b-s1",
+      "split": "dev",
+      "reference_id": "B-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "B",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "eb0fa3e15797bd893e7f56434caf3481efaf1f9693b26be30eea064b5d8741b7",
+            "manifest_checksum": "6826207861516e703328ed97867920bb0f70798f85bc8b73b506ff46cb267667",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-B-analyst",
+          "tenant_id": "B",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"eb0fa3e15797bd893e7f56434caf3481efaf1f9693b26be30eea064b5d8741b7\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/B/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":70000,\"currency\":\"USD\",\"flagged_amount_minor\":70000,\"flagged_count\":1,\"group\":\"USD\",\"transaction_count\":1}],\"matched_rows\":1,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"eb0fa3e15797bd893e7f56434caf3481efaf1f9693b26be30eea064b5d8741b7\",\"manifest_checksum\":\"6826207861516e703328ed97867920bb0f70798f85bc8b73b506ff46cb267667\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"B\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "PASSED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "PASS"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "PASS"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "PASS"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "PASS"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "PASS"
+          }
+        ],
+        "error_code": null
+      }
+    },
+    {
+      "case_id": "boolean-amount",
+      "family": "boolean-amount",
+      "split": "dev",
+      "reference_id": "A-S1",
+      "input": {
+        "scope": {
+          "task_id": "synthetic-summary",
+          "provenance": {
+            "tenant_id": "A",
+            "snapshot_id": "S1",
+            "schema_version": "bnpl-synthetic-v1",
+            "manifest_version": "v1",
+            "data_checksum": "f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897",
+            "manifest_checksum": "dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496",
+            "model_versions": [
+              "synthetic-m1"
+            ]
+          },
+          "query": {
+            "snapshot_id": "S1",
+            "start": "2026-07-01T00:00:00Z",
+            "end": "2026-10-01T00:00:00Z",
+            "group_by": "currency"
+          }
+        },
+        "principal": {
+          "user_id": "synthetic-A-analyst",
+          "tenant_id": "A",
+          "roles": [
+            "analyst"
+          ],
+          "scopes": [
+            "mcp:discover",
+            "mcp:invoke",
+            "mcp:bnpl:read",
+            "verification:read"
+          ],
+          "policy_version": "bnpl-demo-v1"
+        },
+        "candidate": "{\"evidence_refs\":[{\"checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"id\":\"bnpl-snapshot\",\"source_ref\":\"bnpl-synthetic/A/S1\",\"source_type\":\"dataset\",\"version\":\"v1\"}],\"summary\":{\"end\":\"2026-10-01T00:00:00Z\",\"group_by\":\"currency\",\"groups\":[{\"amount_minor\":true,\"currency\":\"USD\",\"flagged_amount_minor\":40000,\"flagged_count\":2,\"group\":\"USD\",\"transaction_count\":3}],\"matched_rows\":3,\"missing_fields\":[],\"provenance\":{\"data_checksum\":\"f53b45250f6b41962d383ec390291c58ea1e4272af449d71c004146f4c03e897\",\"manifest_checksum\":\"dd0b60ebba8f3a76d10141e7c30018489705b0a9418a8eae9fe0b86363382496\",\"manifest_version\":\"v1\",\"model_versions\":[\"synthetic-m1\"],\"schema_version\":\"bnpl-synthetic-v1\",\"snapshot_id\":\"S1\",\"tenant_id\":\"A\"},\"start\":\"2026-07-01T00:00:00Z\",\"status\":\"complete\"}}"
+      },
+      "oracle": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "name": "SCHEMA",
+            "outcome": "FAIL"
+          },
+          {
+            "name": "SCOPE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "PROVENANCE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "EVIDENCE",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "COMPLETENESS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "ROWS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "CURRENCIES",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "AMOUNTS",
+            "outcome": "UNKNOWN"
+          },
+          {
+            "name": "FLAGGED",
+            "outcome": "UNKNOWN"
+          }
+        ],
+        "error_code": null
+      }
+    }
+  ]
+}

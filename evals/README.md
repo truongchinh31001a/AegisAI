@@ -72,3 +72,22 @@ not a perfect score for zero queries. The future 120-task / 80–40 dev/held-out
 remains separate. `runs/` is ignored local run output and excluded from distributions.
 
 See [evaluation contracts, metrics and limitations](../docs/retrieval-evaluation.md).
+
+## P6-03 summary-verifier conformance fixture
+
+[Summary dataset](datasets/summary_smoke_v1.json) and
+[config](configs/summary_smoke_v1.json) add a separate public synthetic **dev**
+fixture: 16 cases, 3 trusted numerical references, 14 expected check reports and
+2 expected denials. Canonical dataset SHA-256:
+`1e51f07543cbd5c5580f61ba07f92d3163102a327ff13e2eba9b6a810c5778d1`.
+
+```powershell
+uv run python -m apps.summary_eval
+```
+
+Default smoke matches 16/16 conformance labels, including intentional FAILED and
+INCOMPLETE outputs. It makes no model/tool call. This does not measure financial
+answer accuracy, model quality, repair quality or an unseen held-out benchmark.
+`--split held_out` safely exits 2 because the split is absent. The original
+retrieval fixture above and BNPL fixtures/oracles remain unchanged. See
+[case labels, checks and pending gates](../docs/summary-evaluation.md).
