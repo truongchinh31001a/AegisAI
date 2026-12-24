@@ -396,6 +396,13 @@ Bằng chứng: `EVAL-*`, `BEN-*`, `E2E-04/10`; báo cáo run thực, không đi
 
 Nguồn: Module 09, FR-09, §0.9, UC-05, RQ3. Ưu tiên P0/P1.
 
+- [x] P7-01 subset: typed pinned task lifecycle records/events, owner-scoped policy,
+  bounded in-memory expected-revision CAS; success chỉ qua injected verifier,
+  saved success được verify lại trước release. [Scope và giới hạn](task-lifecycle.md).
+- [x] P7-01: transition/terminal, detached pins, concurrent update/cancel, revoke,
+  timeout/cancel và uncertain metadata write tests; chưa có lease, checkpoint,
+  durable recovery, retry/approval hoặc actual action execution từ lifecycle này.
+
 - [x] P1-06: bounded in-process smoke loop dùng fake provider/tool, synthetic policy/verifier.
 - [x] P1-06: chỉ candidate qua verifier mới SUCCEEDED; STOP/PARTIAL, forbidden RUN_CODE,
   malformed/repeated actions và terminal failures có tests trong subset state machine.

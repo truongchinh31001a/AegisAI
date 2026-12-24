@@ -92,7 +92,7 @@ or connect to it in this task.
 | Authorization and Policy Engine | `aegis.security` | Planned |
 | Cache and Intelligent Model Router | `aegis.gateway` | P5-01–04 exact cache, metadata routing, bounded fake dispatch/reservations and offline failure review; real/distributed, Redis/semantic/live/benchmark gates pending |
 | Evaluation Framework | `aegis.evaluation` | P2-05 retrieval; P6-01 verifier, P6-02 fake repair, P6-03 conformance data/runner; full task/semantic/live/benchmark gates pending |
-| Custom Agent Harness | `aegis.harness` | P1-06 offline smoke loop, fake policy/tool/verifier, per-run budget and trace; durable worker/runtime planned |
+| Custom Agent Harness | `aegis.harness` | P1-06 bounded smoke; P7-01 scoped metadata lifecycle/CAS and verifier-gated completion; durable worker/action integration pending |
 
 ## Current status
 
@@ -223,6 +223,17 @@ P6-04 [reviews these offline boundaries](docs/phase-six-acceptance.md). Final
 validation remains inside deadline/cancel checks, inconsistent repair replies stop
 before another call, and malformed evaluation output retains valid incurred usage.
 The full Phase 6/G5, real task/repair and held-out gates remain pending.
+
+## Review scoped task lifecycle
+
+The separate [P7-01 task lifecycle foundation](docs/task-lifecycle.md) runs with
+`uv run python -m apps.task_lifecycle_smoke`. It pins task/source/prompt/model/
+config metadata, uses current task/source authorization and local revision CAS,
+and permits success only through the actual deterministic summary verifier.
+It performs no model/tool/runtime call. Durable worker/recovery, action-budget
+integration, approval/retry and full Phase 7/G5 remain pending.
+Validation: **3769 passed, 1 opt-in image test skipped**; Ruff lint/format, strict
+mypy (156 source files), build and wheel smoke pass. Durable worker acceptance remains pending.
 
 ## Review authorized exact caching
 

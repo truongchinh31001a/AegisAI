@@ -1273,6 +1273,45 @@ Full Phase 6/S08/FR-08/G5, full task/repair evaluation, 120-task unseen held-out
 real model/BNPL/auth/oracle/billing, durable worker/budget, semantic/artifact/PDF,
 E2E/AT/BEN **PENDING**. Xem [ADR 0019](adr/0019-phase-six-failure-review.md).
 
+### P7-01 — Shared task lifecycle, authorized in-memory CAS và completion gate
+
+Local Phase 7 breakdown theo S09/FR-09/HAR-01/07/08; baseline `325ef72`:
+**3651 passed, 1 existing opt-in image skip**. Thêm **118 cases** (59 contracts,
+12 repository unit, 47 integration); cùng 13 architecture checks: **131 passed**.
+Ruff lint/format và strict mypy **156 source files** pass.
+Full suite: **3769 passed, 1 skipped** (existing built-container test cần
+`STAGING_TEST_IMAGE`). Build, new lifecycle và unchanged P1-06 wheel smoke ngoài
+checkout pass; new smoke có revision 3 và zero provider/tool/runtime calls.
+
+| Plan / evidence | Files / assertions |
+| --- | --- |
+| HAR-01 metadata subset | `tests/contracts/test_task_lifecycle_contracts.py`: supported transition table, terminal immutability, reject approval/retry/resume and self-requested success, strict limits/revisions/errors, snapshot/pin/history/actor/proof/result consistency |
+| HAR-05/06 local metadata subset | `tests/unit/harness/test_task_store.py`: thread-safe expected-revision CAS, duplicate/create/capacity handling, immutable manifest/history prefix even after rehashing, detached snapshots and invalid/stale revision rejection; not distributed worker ownership or durable recovery |
+| HAR-01/08 completion | `tests/integration/test_task_lifecycle.py`: actual P6-01 independent verifier, PASSED→SUCCEEDED/exact result, FAILED→FAILED/no candidate, INCOMPLETE→PARTIAL/no candidate, candidate verified claim rejected; source/task rights current at commit/read |
+| HAR-07 explicit cancellation / concurrency | Integration: committed cancel wins while verifier awaits; two completions of one revision produce one commit; all terminal states reject further transitions; bounded history keeps a cancellation slot |
+| FND-01/02/03 and auth | Same files + architecture guard: deny tenant/user/role/scope/version before storage, no Admin override, wrong proof/pins and corrupt/misrouted snapshots rejected, event fields omit raw content, unknown errors sanitized |
+| Failure / timeout / uncertainty | Integration: source revoke, storage error before/after commit with no retry/rollback assumption, actual cancellation and cancel+error, late/no-yield/cancel-suppressed verifier, invalid JSON/size and clone mutation; retained metadata is inspected explicitly |
+
+```powershell
+uv run python -m apps.task_lifecycle_smoke
+uv run pytest -q tests/contracts/test_task_lifecycle_contracts.py tests/unit/harness/test_task_store.py tests/integration/test_task_lifecycle.py tests/unit/test_architecture.py
+```
+
+Smoke records QUEUED→RUNNING→VERIFYING→SUCCEEDED with **zero model/tool/runtime
+calls**. Full TaskRecord contains privileged input/result data; only events are
+content-free. Coroutine cancellation is distinct from explicit CANCELLED metadata.
+An uncertain write may already be committed and is never retried automatically.
+Task execution budgets remain pinned metadata; this coordinator dispatches no work.
+Xem [scope và failure semantics](task-lifecycle.md),
+[ADR 0020](adr/0020-task-lifecycle-foundation.md).
+
+Full HAR-01–08/S09/FR-09/Phase 7/G5, worker lease/heartbeat/fencing, checkpoints,
+durable recovery, real action budgets, retries/approval/hooks, artifact publishing,
+real models/tools/BNPL, production identity/policy và E2E/AT/BEN **PENDING**.
+P1-06/Phase 6 và prior local live/Compose evidence giữ nguyên; 18 runtime isolation
+scenarios vẫn NOT_RUN. CAS trong một retained in-memory store không chứng minh
+exactly-once execution hoặc ownership giữa nhiều worker/process/store instances.
+
 ## 3. Fixtures và oracle cần xây dựng
 
 Các fixture chưa có đường dẫn bên dưới vẫn là **thiết kế**. P3-03 hiện có

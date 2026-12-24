@@ -1,5 +1,10 @@
 # Minimal harness — P1-06
 
+P7-01 adds a separate [scoped task lifecycle foundation](task-lifecycle.md), with
+typed pinned records, authorized in-memory CAS and mandatory completion checks.
+The P1-06 loop and its historical limits below are unchanged. Durable worker,
+lease/checkpoint/recovery, retry/approval and full Phase 7/G5 remain pending.
+
 P1-06 is an in-process smoke loop with a scripted fake provider, a pure fake
 addition tool, explicit synthetic policy and a deterministic result verifier.
 It implements a small part of the target harness, independently of API/worker

@@ -414,3 +414,20 @@ Final result/report validation is followed by fresh deadline/cancel checks befor
 release. A malformed evaluation envelope still fails, but its independently valid
 Usage is retained for aggregation; invalid measurements stay unknown. See the
 [Phase 6 offline acceptance matrix](phase-six-acceptance.md).
+
+## P7-01 scoped task lifecycle contracts
+
+[`aegis.core.task_lifecycle`](../aegis/core/task_lifecycle.py) adds TaskKey/Manifest,
+model pin, bounded limits/commands/events, internal verification outcome and
+TaskRecord, plus policy/completion-verifier/repository ports. Records bind exact
+task/source/prompt/model/config/verifier pins to a contiguous state/revision history.
+Only VERIFYING plus the injected verifier's PASSED outcome may carry a successful
+candidate; generic commands cannot self-attest success. INCOMPLETE/FAILED outcomes
+contain no candidate. Approval/retry/resume states are reserved and unsupported.
+
+Repository updates preserve immutable manifest and history prefix and compare the
+expected revision atomically in the local retained instance. Full records contain
+privileged input/result data; event payloads are content-free. Typed consistency
+and hashes are not authorization credentials or durable/worker ownership proof.
+Source/task access is fresh at use/release and saved success is reverified on read.
+See [state rules, failure semantics and pending gates](task-lifecycle.md).

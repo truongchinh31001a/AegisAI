@@ -31,6 +31,7 @@ P6-01 starts shared verification and independent deterministic synthetic-summary
 P6-02 adds bounded fake repair and fresh verification using retained gateway reservations.
 P6-03 adds a versioned public summary-conformance dataset, bounded runner and external report checks.
 P6-04 reviews Phase 6 failure/regression boundaries and records the offline acceptance matrix.
+P7-01 starts shared task lifecycle contracts, scoped in-memory CAS and verifier-gated completion.
 
 | Phase | Name | Intended outcome | Repository status |
 | --- | --- | --- | --- |
@@ -41,7 +42,7 @@ P6-04 reviews Phase 6 failure/regression boundaries and records the offline acce
 | 4 | Sandbox and Security | Isolated execution and authorization policies | P4-01–11 offline references/review, independent fake backend and local interprocess coordination; real runtime/auth/backend/isolation/recovery gates open |
 | 5 | Cache and Intelligent Router | Cost-aware caching and routing | P5-01–04 exact cache, metadata selector, bounded fake dispatch/reservation and offline failure review; real/distributed/Redis/semantic/benchmark gates pending |
 | 6 | Evaluation Engineering | Quality, safety, cost and regression evaluation | P6-01–04 summary verifier, fake repair, conformance dataset/runner and offline failure review; full task/semantic/live/held-out/benchmark gates pending |
-| 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | Planned |
+| 7 | Agent Harness Engineering | Reusable orchestration and agent lifecycle | P7-01 scoped metadata lifecycle/CAS foundation offline; durable worker/action/recovery/approval/retry gates pending |
 | 8 | Integration, Benchmark and Deployment | Controlled BNPL integration, measured benchmarks and deployment | Planned |
 
 ## P1-01 boundary
@@ -749,3 +750,36 @@ production auth/oracle/BNPL, durable worker/budget/recovery, semantic/artifact
 verification and E2E/AT/BEN remain pending. Prior local live/Compose acceptance
 stays separate; all eighteen sandbox isolation scenarios remain NOT_RUN. This
 review adds no Docker daemon/Ollama connection or submitted code execution.
+
+## P7-01 scoped task lifecycle foundation
+
+The first local Phase 7 breakdown implements shared task lifecycle contracts,
+authorized metadata transitions and a bounded in-memory repository with atomic
+expected-revision CAS. Task/snapshot/prompt/model/config/verifier pins and event
+prefixes cannot change on update. Generic commands cannot request success; an
+injected mandatory verifier binds its outcome to exact candidate/manifest/actor.
+PASSED commits SUCCEEDED with the candidate; FAILED/INCOMPLETE never publish it.
+Saved successful data is freshly verified and source/task-authorized on read.
+
+Apps composes the existing independent P6-01 summary verifier and explicit
+synthetic task policy. No model/tool/runtime is dispatched. The P1-06 smoke and
+live API/conversation/worker paths are unchanged. A committed cancel defeats a
+completion's stale revision; two completions may both verify but only one commits.
+Unknown write outcomes are not replayed or assumed rolled back. One terminal-event
+slot is reserved so bounded metadata history cannot consume cancellation capacity.
+
+Baseline `325ef72`: 3,651 passing tests plus one opt-in image skip. P7-01 adds
+**118 cases** (59 contract, 12 repository unit, 47 integration); focused with
+architecture: **131 passed**. Ruff lint/format and strict mypy (156 source files)
+pass. Full local suite: **3,769 passed, 1 skipped** (existing image gate requires
+STAGING_TEST_IMAGE); build and new/old wheel smokes pass. See
+[lifecycle scope/state/failure semantics](task-lifecycle.md),
+[test plan](test-plan.md) and [ADR 0020](adr/0020-task-lifecycle-foundation.md).
+
+This accepts only a metadata lifecycle foundation. Full Phase 7/S09/FR-09/G5,
+worker lease/heartbeat/fencing, durable checkpoints/recovery/resume, retry/
+approval/hooks, artifact publication and real action/budget/identity integrations
+remain pending. WAITING_APPROVAL/RETRY_PENDING paths are unsupported. Metadata
+CAS is not exactly-once work or ownership across stores/processes. Prior local
+live/Compose evidence remains separate; all eighteen isolation scenarios retain
+NOT_RUN. This composition opens no daemon/model connection or submitted code path.

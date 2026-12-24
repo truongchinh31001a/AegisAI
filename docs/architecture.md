@@ -86,6 +86,10 @@ P6-04 [reviews offline release/history/accounting boundaries](phase-six-acceptan
 It adds no module/service: final result/report validation stays inside deadline/
 cancel guards, repair replies are admitted before advancing, and malformed
 evaluation output preserves valid usage while still failing the case.
+P7-01 adds [scoped task lifecycle metadata](task-lifecycle.md) in core/harness:
+immutable pins/history, local expected-revision CAS, mandatory completion verification
+and current access checks. Apps explicitly composes the P6-01 verifier and synthetic
+policy. The old smoke and live API/conversation/worker paths stay unchanged.
 The product is a reusable agent harness.
 
 ## High-level design
@@ -218,6 +222,12 @@ flowchart TD
     RepairLoop --> RepairPort[Core one-call fake repair port]
     RepairPort --> RepairAdapter[apps: current oracle authority plus explicit repair and dispatch grant]
     RepairAdapter --> FakeDispatch
+    LifecycleCLI[apps.task_lifecycle_smoke: explicit metadata composition] --> Lifecycle[aegis.harness TaskLifecycle: policy / state / expected revision]
+    Lifecycle --> TaskRepo[Core repository port: scoped immutable task snapshot]
+    TaskRepo --> MemoryTasks[Bounded in-memory repository: local atomic CAS]
+    Lifecycle --> CompletionPort[Core completion verifier and current source check port]
+    CompletionPort --> LifecycleAdapter[apps adapter: independent P6-01 verifier]
+    LifecycleAdapter --> SummaryVerify
     SummaryEvalCLI[apps.summary_eval: pinned public dev fixture] --> SummaryRunner[aegis.evaluation: bounded conformance trials and metrics]
     SummaryRunner --> EvalInput[Core input: scope / principal / candidate; no expected labels]
     EvalInput --> SummaryVerify
@@ -276,7 +286,8 @@ been selected. P1-01 does not create connections at startup or import time.
 | `aegis/core/summary_evaluation.py`, `apps/summary_eval.py` | Pinned public verifier-conformance trials and reports | Typed independent labels, split guards, explicit denominators and external dataset/config reader; no model call or full task benchmark |
 | `aegis/core/repair.py`, `apps/adapters/summary_repair.py`, `apps/summary_repair_smoke.py` | Explicit scoped repair composition | Existing single-attempt fake gateway and retained budget; fresh oracle checks, no gold in model prompts; no live/task publication wiring |
 | `aegis/core/verification.py`, `apps/adapters/verification.py`, `apps/verification_smoke.py` | Typed verification and explicit oracle/MCP composition | Nine mandatory checks; current synthetic reference authority; independent fixed expected values; no judge, repair or worker/API publication |
-| `aegis/harness` | Bounded in-process action loop and accounting | P1-06 fake smoke; worker/persistence/recovery remain planned |
+| `aegis/harness` | Bounded smoke and scoped lifecycle metadata | P1-06 unchanged; P7-01 policy/pinned records/CAS/verifier completion; durable worker/action integration pending |
+| `aegis/core/task_lifecycle.py`, `apps/adapters/task_lifecycle.py`, `apps/task_lifecycle_smoke.py` | Typed metadata state machine and explicit synthetic composition | No action dispatch; source recheck and saved-result re-verification; approval/retry/lease/checkpoint paths unsupported |
 | `apps/smoke.py`, `apps/adapters/smoke.py` | Explicit synthetic composition | No settings/network/model server; fake policy/tool/verifier |
 | `evals/datasets`, `evals/configs` | Versioned evaluation inputs | 16-case synthetic dev dataset + config/vector pins; no held-out/live benchmark |
 | `fixtures` | Nonsecret test inputs | Prompt golden, synthetic policy v1/v2 and reviewed chunk bundle; retrieval oracles now in evals |
@@ -495,3 +506,11 @@ output usage. It adds no module/service or real composition. The
 keeps full task/real/held-out/G5 gates pending. Prior local live/Compose evidence
 remains separate. Pages07-39 are historical snapshots; pages01/06 summarize current
 status. Diagram checks are structural; no visual renderer ran.
+
+Page **41 Task lifecycle P7-01** shows owner-scoped pinned records, local optimistic
+CAS, mandatory verifier completion and current access before data release. The
+new composition dispatches no model/tool/runtime and does not wire the existing
+smoke or live worker/API. Durable ownership/checkpoint/recovery, retry/approval,
+actual action budgets and full Phase7/G5 remain pending. Pages07-40 are historical
+snapshots; pages01/06 carry current summaries. Diagram checks are structural only;
+no visual renderer ran.
